@@ -9,7 +9,6 @@ import logging
 import sqlite3
 import tempfile
 import warnings
-import subprocess
 import urllib.parse
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin, urlparse
@@ -30,21 +29,25 @@ try:
 except ImportError:
     OpenAI = None
 
+from web_publisher import fetch_existing_posts, publish_to_website
+
 # ==========================================
 # 1. CONFIGURATION & CREDENTIALS (FROM ENV / GITHUB SECRETS)
 # ==========================================
 IST_TZ = timezone(timedelta(hours=5, minutes=30))
 
-BLOG_ID = os.getenv("BLOG_ID", "6996150531679127159").strip('"\' ')
-BLOG_BASE_URL = os.getenv("BLOG_BASE_URL", "https://marketmunafa.blogspot.com").strip('"\' ').rstrip("/")
+WEB_REPO = (os.getenv("WEB_REPO") or "sr9429743686/marketmunafa-web").strip('"\' ')
+WEB_BRANCH = (os.getenv("WEB_BRANCH") or "main").strip('"\' ')
+BLOG_BASE_URL = (
+    os.getenv("SITE_BASE_URL")
+    or os.getenv("BLOG_BASE_URL")
+    or "https://marketmunafa-web.sr9429743686.workers.dev"
+).strip('"\' ').rstrip("/")
+
 SITE_LOGO_URL = os.getenv(
     "SITE_LOGO_URL",
     "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgXG-GojgyTIZWy4ftRRsgpLsDMxrAEKCRb_BnZsfVTKT0_T9IELdKQYKgACOQkhus69xfx_xg-iVyLvP2-RAki8voVBwja88Dfsg_tQRQR7JvgegMGFfEQfm73oO00WeTo1vPUHghTXmXd_by6k0C-m3Y_5JhoYEjUF8Y8V3KKTbGnUn53dUY-6AN32_A/s1254/1001173067.png",
 ).strip('"\' ')
-
-GOOGLE_CLIENT_ID = (os.getenv("GOOGLE_CLIENT_ID") or os.getenv("CLIENT_ID") or "").strip('"\' ')
-GOOGLE_CLIENT_SECRET = (os.getenv("GOOGLE_CLIENT_SECRET") or os.getenv("CLIENT_SECRET") or "").strip('"\' ')
-GOOGLE_REFRESH_TOKEN = (os.getenv("GOOGLE_REFRESH_TOKEN") or os.getenv("REFRESH_TOKEN") or "").strip('"\' ')
 
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip('"\' ')
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip('"\' ')
@@ -70,9 +73,7 @@ OPENROUTER_MAX_RPM = 5
 OPENROUTER_MAX_RPD = 20
 RATE_WINDOW_SECONDS = 60.0
 
-# GitHub & Thumbnail Settings
-GITHUB_REPO = (os.getenv("GITHUB_REPO") or os.getenv("GITHUB_REPOSITORY") or "").strip('"\' ')
-GITHUB_BRANCH = os.getenv("GITHUB_BRANCH", "main").strip('"\' ')
+# Thumbnail Settings
 THUMBNAIL_DIR = "thumbnails"
 os.makedirs(THUMBNAIL_DIR, exist_ok=True)
 AUTHOR_IMAGE_CANDIDATES = [
@@ -83,7 +84,7 @@ AUTHOR_IMAGE_CANDIDATES = [
     "author.jpeg",
 ]
 
-# Strict 8 Approved Blog Categories
+# Strict 8 Approved Website Categories
 APPROVED_LABELS = [
     "STOCKS RESULT",
     "MARKET NEWS",
@@ -97,7 +98,7 @@ APPROVED_LABELS = [
 
 # Quality, Safety & 200/200 Gate Settings
 MIN_MARKET_CAP_CR = float(os.getenv("MIN_MARKET_CAP_CR", "500.0"))
-MAX_POSTS_PER_RUN = int(os.getenv("MAX_POSTS_PER_RUN", "10"))
+MAX_POSTS_PER_RUN = int(os.getenv("MAX_POSTS_PER_RUN", "5"))
 REQUIRED_TOTAL_SCORE = 200    # 100 Python Hard Gate + 100 Chief Editor Audit = 200/200 ફરજિયાત
 MAX_AUDIT_FIX_ROUNDS = 3
 MIN_ENGLISH_WORDS = 460
@@ -111,11 +112,11 @@ FEEDS = [
 
 DB_PATH = os.getenv("DB_PATH", "marketmunafa_seen.sqlite3")
 MAX_ITEMS_PER_FEED = int(os.getenv("MAX_ITEMS_PER_FEED", "100"))
-MAX_BLOG_POSTS_TO_SCAN = int(os.getenv("MAX_BLOG_POSTS_TO_SCAN", "500"))
+MAX_SITE_POSTS_TO_SCAN = int(os.getenv("MAX_BLOG_POSTS_TO_SCAN", "500"))
 MAX_PDF_PAGES = int(os.getenv("MAX_PDF_PAGES", "20"))
 MAX_TEXT_CHARS = int(os.getenv("MAX_TEXT_CHARS", "20000"))
 REQUEST_TIMEOUT = int(os.getenv("REQUEST_TIMEOUT", "35"))
-POST_TO_BLOGGER = os.getenv("POST_TO_BLOGGER", "true").lower() == "true"
+POST_TO_WEBSITE = os.getenv("POST_TO_WEBSITE", "true").lower() == "true"
 SEND_TO_TELEGRAM = os.getenv("SEND_TO_TELEGRAM", "true").lower() == "true"
 
 BANNED_AI_AND_POLICY_PHRASES = [
@@ -553,7 +554,7 @@ def draw_subtle_market_bg(canvas, th, seed_str):
     return Image.alpha_composite(canvas, overlay)
 
 
-def create_and_push_unique_thumbnail(comp_short, thumb_headline, badge_text, cap_label, price_disp, slug_id, theme_index=0, exchange="BSE"):
+def create_unique_thumbnail(comp_short, thumb_headline, badge_text, cap_label, price_disp, slug_id, theme_index=0, exchange="BSE"):
     W, H = 1280, 720
     th = THUMB_THEMES[theme_index % len(THUMB_THEMES)]
 
@@ -673,28 +674,14 @@ def create_and_push_unique_thumbnail(comp_short, thumb_headline, badge_text, cap
     date_str = get_ist_now().strftime("%d %b %Y").upper()
     draw.text((350, bar_y + 23), f"{exchange} EQUITY RESEARCH   •   {date_str}", font=f_meta, fill=(226, 232, 240, 255))
 
-    filename = f"thumb_{slug_id}.jpg"
+    filename = f"thumb_res_{slug_id}.jpg"
     out_path = os.path.join(THUMBNAIL_DIR, filename)
     canvas.convert("RGB").save(out_path, "JPEG", quality=92, optimize=True)
     log.info("Generated custom unique thumbnail: %s", out_path)
 
-    if GITHUB_REPO:
-        try:
-            subprocess.run(["git", "config", "--local", "user.email", "action@github.com"], check=False)
-            subprocess.run(["git", "config", "--local", "user.name", "MarketMunafa Bot"], check=False)
-            subprocess.run(["git", "add", out_path], check=True)
-            subprocess.run(["git", "commit", "-m", f"Add thumbnail {filename}"], check=False)
-            push_res = subprocess.run(["git", "push"], capture_output=True, text=True)
-            if push_res.returncode == 0:
-                log.info("Pushed thumbnail to GitHub: %s", filename)
-            else:
-                log.warning("Git push thumbnail warning: %s", push_res.stderr.strip())
-            time.sleep(2)
-        except Exception as exc:
-            log.warning("Thumbnail git push failed: %s", exc)
-        return f"https://raw.githubusercontent.com/{GITHUB_REPO}/{GITHUB_BRANCH}/{THUMBNAIL_DIR}/{filename}"
-
-    return ""
+    # web_publisher આ ફાઈલને સીધી marketmunafa-web/thumbnails/ માં અપલોડ કરશે અને HTML URL બદલી દેશે
+    raw_web_thumb_url = f"https://raw.githubusercontent.com/{WEB_REPO}/{WEB_BRANCH}/{THUMBNAIL_DIR}/{filename}"
+    return raw_web_thumb_url, out_path
 
 
 # ==========================================
@@ -794,7 +781,6 @@ def get_screener_fundamentals(comp_title, scrip_code=""):
                 if scrip_code and not re.search(rf"\b{re.escape(str(scrip_code))}\b", page_html):
                     continue
 
-                # જો NSE આઇટમ માટે BSE scrip code ન હોય તો Screener પેજમાંથી મેળવી લો (PDF બેકઅપ માટે)
                 if not info["bse_code"]:
                     m_bse = re.search(r"BSE:\s*(\d{6})", page_html, flags=re.I)
                     if m_bse:
@@ -1027,7 +1013,6 @@ def get_document_payload(item, scrip_code=""):
     url = item.get("link") or ""
     attach_name = item.get("attachment_name") or ""
 
-    # જો સીધી PDF લિંક ન હોય (જેમ કે NSE XML/XBRL), તો BSE કોડ પરથી ઓફિશિયલ PDF મેળવવા ટ્રાય કરો
     if (not url or not urlparse(url).path.lower().endswith(".pdf")) and scrip_code:
         resolved_url, resolved_attach = fetch_bse_pdf_url_by_scrip(scrip_code)
         if resolved_url:
@@ -1894,17 +1879,21 @@ def build_post_html(data, doc_type, screener_info, source_url, thumb_url, relate
     bot_hi = _render_bottom_analysis_panel_html("hi", False, f"{comp_name_raw} शेयर से जुड़े मुख्य प्रश्न (FAQs)", hi_p.get("sections", []), hi_p.get("faqs", []))
     bot_en = _render_bottom_analysis_panel_html("en", False, f"Frequently Asked Questions ({comp_name_raw})", en_p.get("sections", []), en_p.get("faqs", []))
 
-    related_li = "".join(
-        f"<li style='margin-bottom:7px;'><a href='{html.escape(rp['url'], quote=True)}' style='color:#1d4ed8; font-weight:600; text-decoration:none;'>{html.escape(rp['title'])}</a></li>"
-        for rp in (related_posts or [])[:3]
-    )
+    related_li = ""
+    for rp in (related_posts or [])[:3]:
+        rp_url = rp.get("url", "")
+        if rp_url.startswith("/"):
+            rp_url = f"{BLOG_BASE_URL}{rp_url}"
+        related_li += f"<li style='margin-bottom:7px;'><a href='{html.escape(rp_url, quote=True)}' style='color:#1d4ed8; font-weight:600; text-decoration:none;'>{html.escape(rp.get('title', ''))}</a></li>"
+
     internal_links_html = f"""
     <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px 18px; margin: 22px 0; font-size: 14.5px; color: #0f172a;">
       <strong>Also Read on Market Munafa</strong>
       <ul style="margin: 8px 0 0 0; padding-left: 20px; line-height: 1.75;">
         {related_li}
-        <li style="margin-bottom:6px;"><a href="{BLOG_BASE_URL}/search/label/STOCKS%20RESULT" style="color:#1d4ed8; font-weight:600; text-decoration:none;">Latest Quarterly Stocks Results &amp; Analysis</a></li>
-        <li><a href="{BLOG_BASE_URL}/search/label/DEBT%20FREE%2010%20STOCKS" style="color:#1d4ed8; font-weight:600; text-decoration:none;">Debt-Free &amp; Low-Debt Stocks in India</a></li>
+        <li style="margin-bottom:6px;"><a href="{BLOG_BASE_URL}/?cat=STOCKS%20RESULT" style="color:#1d4ed8; font-weight:600; text-decoration:none;">Latest Quarterly Stocks Results &amp; Analysis</a></li>
+        <li style="margin-bottom:6px;"><a href="{BLOG_BASE_URL}/?cat=DEBT%20FREE%2010%20STOCKS" style="color:#1d4ed8; font-weight:600; text-decoration:none;">Debt-Free &amp; Low-Debt Stocks in India</a></li>
+        <li><a href="{BLOG_BASE_URL}/tools.html" style="color:#0f766e; font-weight:700; text-decoration:none;">Free Stock Average, Fundamental Scorecard &amp; SIP Calculators</a></li>
       </ul>
     </div>
     """
@@ -1953,9 +1942,10 @@ def build_post_html(data, doc_type, screener_info, source_url, thumb_url, relate
     thumb_block = ""
     if thumb_url:
         ex_code = f"{exchange}: {html.escape(str(scrip_code))}" if scrip_code else f"{exchange} Listed"
+        esc_hl_attr = html.escape(headline_clean, quote=True)
         thumb_block = f"""
         <figure style="margin: 0 0 18px 0; text-align: center;">
-          <img src="{thumb_url}" alt="{headline_clean}" title="{headline_clean}" width="1280" height="720" fetchpriority="high" style="width: 100%; height: auto; border-radius: 12px; box-shadow: 0 4px 16px rgba(15,23,42,0.12);" />
+          <img src="{thumb_url}" alt="{esc_hl_attr}" title="{esc_hl_attr}" width="1280" height="720" fetchpriority="high" style="width: 100%; height: auto; border-radius: 12px; box-shadow: 0 4px 16px rgba(15,23,42,0.12);" />
           <figcaption style="font-size: 12.5px; color: #64748b; margin-top: 6px;">{comp_name} ({ex_code}) | {cap_label} | Market Munafa</figcaption>
         </figure>
         """
@@ -2032,9 +2022,9 @@ def build_post_html(data, doc_type, screener_info, source_url, thumb_url, relate
 
 
 # ==========================================
-# 9. TELEGRAM & SAFE BLOGGER PUBLISHER
+# 9. TELEGRAM & WEBSITE PUBLISHER (CLOUDFLARE + GITHUB)
 # ==========================================
-def send_telegram_gujarati(data, doc_type, screener_info, blog_url, source_url, thumb_url, chart_url, exchange="BSE"):
+def send_telegram_gujarati(data, doc_type, screener_info, live_url, source_url, thumb_url, chart_url, exchange="BSE"):
     if not SEND_TO_TELEGRAM or not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
         return
     comp_name = html.escape(str(data.get("company_short_name", "Company")))
@@ -2084,8 +2074,8 @@ def send_telegram_gujarati(data, doc_type, screener_info, blog_url, source_url, 
         f"💡 <b>ફંડામેન્ટલ નોંધ:</b> {guj_view}\n"
     )
 
-    if blog_url:
-        msg_html += f"\n🌐 <a href=\"{html.escape(blog_url, quote=True)}\"><b>ગુજરાતી, હિન્દી અને English માં પૂરો રિપોર્ટ વાંચો</b></a>"
+    if live_url:
+        msg_html += f"\n🌐 <a href=\"{html.escape(live_url, quote=True)}\"><b>ગુજરાતી, હિન્દી અને English માં પૂરો રિપોર્ટ વાંચો</b></a>"
     if source_url:
         msg_html += f" | <a href=\"{html.escape(source_url, quote=True)}\"><b>{exchange} PDF</b></a>"
     msg_html += "\n\n✅ <b>Market Munafa</b>"
@@ -2107,101 +2097,38 @@ def send_telegram_gujarati(data, doc_type, screener_info, blog_url, source_url, 
         log.warning("Telegram send warning: %s", exc)
 
 
-def blogger_access_token():
-    required = (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN)
-    if not all(required):
-        raise RuntimeError("Google Blogger OAuth secrets are missing")
-    response = requests.post(
-        "https://oauth2.googleapis.com/token",
-        data={
-            "client_id": GOOGLE_CLIENT_ID,
-            "client_secret": GOOGLE_CLIENT_SECRET,
-            "refresh_token": GOOGLE_REFRESH_TOKEN,
-            "grant_type": "refresh_token",
-        },
-        timeout=20,
-    )
-    response.raise_for_status()
-    return response.json()["access_token"]
-
-
-def _parse_single_blog_post_for_dedup(title_str, content_html, labels_list, state):
-    t_low = title_str.lower()
-    lbl_low = " ".join(str(x).lower() for x in (labels_list or []))
-    p_type = "order" if ("share order" in lbl_low or any(w in t_low for w in ("order", "contract", "award", "loa"))) else "result"
-
-    meta_match = re.search(r"<!--\s*MM_META:([^>]+?)\s*-->", content_html)
-    if meta_match:
-        meta_parts = dict(kv.split("=", 1) for kv in meta_match.group(1).split("|") if "=" in kv)
-        m_type = meta_parts.get("type") or p_type
-        if meta_parts.get("comp_key"):
-            state["comp_keys"].add(meta_parts["comp_key"].strip())
-        if meta_parts.get("scrip"):
-            state["scrip_keys"].add(meta_parts["scrip"].strip())
-        if meta_parts.get("file"):
-            state["file_keys"].add(meta_parts["file"].strip().lower())
-        if meta_parts.get("comp_name"):
-            ck = normalize_company_key(meta_parts["comp_name"], m_type)
-            if ck:
-                state["comp_keys"].add(ck)
-
-    title_ck = normalize_company_key(title_str, p_type)
-    if title_ck:
-        state["comp_keys"].add(title_ck)
-
-
-def get_existing_blogger_posts():
+def get_existing_site_posts():
     state = {"comp_keys": set(), "scrip_keys": set(), "file_keys": set(), "recent_posts": []}
-    if not BLOG_ID:
-        return state
-    total_scanned = 0
     try:
-        token = blogger_access_token()
-        page_token = None
-        while total_scanned < MAX_BLOG_POSTS_TO_SCAN:
-            params = {"maxResults": 100, "fetchBodies": "true"}
-            if page_token:
-                params["pageToken"] = page_token
-            res = requests.get(
-                f"https://www.googleapis.com/blogger/v3/blogs/{BLOG_ID}/posts",
-                headers={"Authorization": f"Bearer {token}"},
-                params=params,
-                timeout=25,
-            )
-            if res.status_code != 200:
-                break
-            data = res.json()
-            items = data.get("items", [])
-            if not items:
-                break
-            for post in items:
-                _parse_single_blog_post_for_dedup(
-                    post.get("title", ""),
-                    post.get("content", ""),
-                    post.get("labels", []),
-                    state,
-                )
-                if len(state["recent_posts"]) < 30 and post.get("title") and post.get("url"):
-                    state["recent_posts"].append({
-                        "title": post.get("title", ""),
-                        "url": post.get("url", ""),
-                        "labels": post.get("labels", []),
-                    })
-                total_scanned += 1
-            page_token = data.get("nextPageToken")
-            if not page_token:
-                break
+        posts = fetch_existing_posts(limit=MAX_SITE_POSTS_TO_SCAN)
+        for post in posts:
+            title_str = post.get("title", "")
+            labels_list = post.get("labels", [])
+            t_low = title_str.lower()
+            lbl_low = " ".join(str(x).lower() for x in (labels_list or []))
+            p_type = "order" if ("share order" in lbl_low or any(w in t_low for w in ("order", "contract", "award", "loa"))) else "result"
+
+            title_ck = normalize_company_key(title_str, p_type)
+            if title_ck:
+                state["comp_keys"].add(title_ck)
+
+            if len(state["recent_posts"]) < 30 and title_str and post.get("url"):
+                state["recent_posts"].append({
+                    "title": title_str,
+                    "url": post.get("url", ""),
+                    "labels": labels_list,
+                })
     except Exception as exc:
-        log.warning("Blogger scan warning: %s", exc)
+        log.warning("Website index scan warning: %s", exc)
     return state
 
 
-def is_already_on_blog_or_db(item_id, comp_key, scrip_key, file_key, blog_state):
-    if file_key and file_key in blog_state["file_keys"]:
+def is_already_on_site_or_db(item_id, comp_key, scrip_key, file_key, site_state):
+    if file_key and file_key in site_state["file_keys"]:
         return True, f"file_key={file_key}"
-    if scrip_key and scrip_key in blog_state["scrip_keys"]:
+    if scrip_key and scrip_key in site_state["scrip_keys"]:
         return True, f"scrip_key={scrip_key}"
-    if comp_key and comp_key in blog_state["comp_keys"]:
+    if comp_key and comp_key in site_state["comp_keys"]:
         return True, f"comp_key={comp_key}"
     if was_posted_in_db(item_id, comp_key, scrip_key, file_key):
         return True, "local_sqlite_db"
@@ -2230,62 +2157,21 @@ def pick_related_posts(recent_posts, labels, max_links=3):
     return [p for _, p in scored[:max_links]]
 
 
-def blogger_publish(title, content_html, labels, meta_description):
-    if not BLOG_ID:
-        raise RuntimeError("BLOG_ID is missing")
-    token = blogger_access_token()
-    clean_title = re.sub(r"[\r\n\t]+", " ", re.sub(r"<[^>]+>", "", html.unescape(str(title)))).strip()[:140]
-    clean_meta = re.sub(r"\s+", " ", html.unescape(meta_description or "")).strip()
-    if len(clean_meta) > 152:
-        clean_meta = clean_meta[:149].rsplit(" ", 1)[0] + "..."
-
-    payload = {
-        "title": clean_title,
-        "content": content_html,
-        "labels": labels,
-        "customMetaData": clean_meta,
-    }
-
-    for attempt in range(2):
-        response = requests.post(
-            f"https://www.googleapis.com/blogger/v3/blogs/{BLOG_ID}/posts/",
-            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-            json=payload,
-            timeout=25,
-        )
-        if response.status_code == 400 and "customMetaData" in response.text:
-            payload.pop("customMetaData", None)
-            response = requests.post(
-                f"https://www.googleapis.com/blogger/v3/blogs/{BLOG_ID}/posts/",
-                headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-                json=payload,
-                timeout=25,
-            )
-        if response.status_code == 429:
-            if attempt == 0:
-                time.sleep(25)
-                continue
-            log.warning("⚠️ Blogger Daily Post Limit (429) reached! Sending to Telegram only.")
-            return None
-        response.raise_for_status()
-        return response.json().get("url", "")
-    return None
-
-
-def publish_item(item, doc_type, ai_data, screener_info, blog_state, item_id, comp_key, scrip_key, file_key, scrip_code, theme_index):
+def publish_item(item, doc_type, ai_data, screener_info, site_state, item_id, comp_key, scrip_key, file_key, scrip_code, theme_index):
     source_url = item["link"]
     exchange = item.get("exchange", "BSE")
     c_short = ai_data.get("company_short_name") or screener_info.get("screener_company_name") or item["title"]
     raw_title = ai_data.get("seo_title") or (
         f"{c_short} Order Win Update & Financial Overview" if doc_type == "order" else f"{c_short} Quarterly Results & Fundamental Analysis"
     )
+    clean_title = re.sub(r"[\r\n\t]+", " ", re.sub(r"<[^>]+>", "", html.unescape(str(raw_title)))).strip()[:120]
     labels = select_approved_labels(doc_type, screener_info)
-    related_posts = pick_related_posts(blog_state.get("recent_posts", []), labels, max_links=3)
+    related_posts = pick_related_posts(site_state.get("recent_posts", []), labels, max_links=3)
 
     slug_id = hashlib.md5(f"{c_short}|{scrip_code}|{item_id}".encode("utf-8")).hexdigest()[:10]
     thumb_badge = ai_data.get("thumb_badge") or ("ORDER WIN" if doc_type == "order" else "Q2 RESULTS")
-    thumb_hl = ai_data.get("thumb_headline") or raw_title[:45]
-    thumb_url = create_and_push_unique_thumbnail(
+    thumb_hl = ai_data.get("thumb_headline") or clean_title[:45]
+    raw_thumb_url, local_thumb_path = create_unique_thumbnail(
         comp_short=c_short,
         thumb_headline=thumb_hl,
         badge_text=thumb_badge,
@@ -2296,12 +2182,12 @@ def publish_item(item, doc_type, ai_data, screener_info, blog_state, item_id, co
         exchange=exchange,
     )
 
-    blog_html, yoy_chart_url, meta_desc = build_post_html(
+    article_html, yoy_chart_url, meta_desc = build_post_html(
         ai_data,
         doc_type,
         screener_info,
         source_url,
-        thumb_url=thumb_url,
+        thumb_url=raw_thumb_url,
         related_posts=related_posts,
         comp_key=comp_key,
         scrip_key=scrip_key,
@@ -2310,20 +2196,23 @@ def publish_item(item, doc_type, ai_data, screener_info, blog_state, item_id, co
         exchange=exchange,
     )
 
-    blog_url = ""
-    blogger_quota_hit = False
-    if POST_TO_BLOGGER:
-        res_url = blogger_publish(raw_title, blog_html, labels, meta_desc)
-        if res_url is None:
-            blogger_quota_hit = True
-        else:
-            blog_url = res_url
+    live_url = ""
+    if POST_TO_WEBSITE:
+        live_url = publish_to_website(
+            title=clean_title,
+            article_html=article_html,
+            labels=labels,
+            meta_desc=meta_desc,
+            thumb_url=raw_thumb_url,
+            local_thumb_path=local_thumb_path,
+        )
+        if live_url:
             mark_posted(item_id, comp_key, scrip_key, file_key, item["title"], source_url)
-            blog_state["recent_posts"].insert(0, {"title": raw_title, "url": blog_url, "labels": labels})
-            log.info("✅ Published 200/200 Verified Post (%s | %s) | Labels: %s | URL: %s", exchange, doc_type, labels, blog_url)
+            site_state["recent_posts"].insert(0, {"title": clean_title, "url": live_url, "labels": labels})
+            log.info("✅ Published 200/200 Verified Post on New Website (%s | %s) | Labels: %s | URL: %s", exchange, doc_type, labels, live_url)
 
-    send_telegram_gujarati(ai_data, doc_type, screener_info, blog_url, source_url, thumb_url, yoy_chart_url, exchange=exchange)
-    return not blogger_quota_hit
+    send_telegram_gujarati(ai_data, doc_type, screener_info, live_url, source_url, raw_thumb_url, yoy_chart_url, exchange=exchange)
+    return bool(live_url)
 
 
 # ==========================================
@@ -2331,8 +2220,8 @@ def publish_item(item, doc_type, ai_data, screener_info, blog_state, item_id, co
 # ==========================================
 def run():
     init_db()
-    log.info("Scanning existing posts on Market Munafa blog...")
-    blog_state = get_existing_blogger_posts()
+    log.info("Scanning existing posts on Market Munafa Website...")
+    site_state = get_existing_site_posts()
 
     all_items = fetch_bse_json_announcements()
     for kind, feed_url in FEEDS:
@@ -2371,7 +2260,7 @@ def run():
             continue
         seen_in_run.add(run_dedup_token)
 
-        is_dup, _ = is_already_on_blog_or_db(item_id, comp_key, scrip_key, file_key, blog_state)
+        is_dup, _ = is_already_on_site_or_db(item_id, comp_key, scrip_key, file_key, site_state)
         if is_dup:
             continue
 
@@ -2382,15 +2271,14 @@ def run():
                 log.info("Skipping Micro-Cap/Unlisted/Mismatched Stock (Mkt Cap: %s): %s", screener_info["market_cap"], item["title"])
                 continue
 
-            # NSE આઇટમમાં BSE કોડ ન હોય તો Screener પરથી મળેલો BSE કોડ PDF બેકઅપ અને ડુપ્લીકેટ ચેક માટે વાપરો
             effective_scrip = scrip_code or screener_info.get("bse_code", "")
             effective_scrip_key = f"{doc_type}_{effective_scrip}" if effective_scrip else scrip_key
-            if effective_scrip_key and effective_scrip_key in blog_state["scrip_keys"]:
+            if effective_scrip_key and effective_scrip_key in site_state["scrip_keys"]:
                 continue
 
             if screener_info.get("screener_company_name"):
                 scr_comp_key = normalize_company_key(screener_info["screener_company_name"], doc_type)
-                if scr_comp_key and scr_comp_key in blog_state["comp_keys"]:
+                if scr_comp_key and scr_comp_key in site_state["comp_keys"]:
                     continue
 
             source_text, pdf_bytes, pdf_text_len = get_document_payload(item, scrip_code=effective_scrip)
@@ -2408,16 +2296,16 @@ def run():
 
             ai_comp_name = str(ai_data.get("company_short_name") or "").strip()
             ai_comp_key = normalize_company_key(ai_comp_name, doc_type) if ai_comp_name else ""
-            if ai_comp_key and ai_comp_key in blog_state["comp_keys"]:
+            if ai_comp_key and ai_comp_key in site_state["comp_keys"]:
                 continue
 
             final_comp_key = ai_comp_key or comp_key
-            blogger_ok = publish_item(
+            ok = publish_item(
                 item=item,
                 doc_type=doc_type,
                 ai_data=ai_data,
                 screener_info=screener_info,
-                blog_state=blog_state,
+                site_state=site_state,
                 item_id=item_id,
                 comp_key=final_comp_key,
                 scrip_key=effective_scrip_key,
@@ -2427,23 +2315,21 @@ def run():
             )
 
             if comp_key:
-                blog_state["comp_keys"].add(comp_key)
+                site_state["comp_keys"].add(comp_key)
             if ai_comp_key:
-                blog_state["comp_keys"].add(ai_comp_key)
+                site_state["comp_keys"].add(ai_comp_key)
             if effective_scrip_key:
-                blog_state["scrip_keys"].add(effective_scrip_key)
+                site_state["scrip_keys"].add(effective_scrip_key)
             if file_key:
-                blog_state["file_keys"].add(file_key)
+                site_state["file_keys"].add(file_key)
 
-            published_count += 1
-            if not blogger_ok:
-                break
-
+            if ok:
+                published_count += 1
             time.sleep(15)
         except Exception:
             log.exception("Item processing failed: %s", item["title"])
 
-    log.info("Run finished cleanly. Total 200/200 verified posts published: %d", published_count)
+    log.info("Run finished cleanly. Total 200/200 verified posts published on website: %d", published_count)
 
 
 if __name__ == "__main__":
