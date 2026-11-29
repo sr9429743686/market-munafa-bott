@@ -56,7 +56,7 @@ jobs:
           SEND_TO_TELEGRAM: "true"
           DB_PATH: "marketmunafa_seen.sqlite3"
         run: |
-          PY_FILE=$(find . -maxdepth 1 -iname "*.py" ! -iname "web_publisher.py" | head -n 1)
+          PY_FILE=$(find . -maxdepth 1 -iname "bse_pdf_bot.py" | head -n 1)
           echo "Running $PY_FILE"
           python "$PY_FILE"
 
