@@ -1,22 +1,23 @@
-name: MarketMunafa BSE PDF Bot
+name: MarketMunafa BSE NSE Results & Orders Bot
 
 on:
   schedule:
-    # દર 2 કલાકે આપમેળે ચાલશે
-    - cron: "0 */2 * * *"
+    # ભારતીય સમય મુજબ સવારે 10:00, બપોરે 2:00, સાંજે 6:00 અને રાત્રે 9:30 IST
+    - cron: "30 4,8,12 * * *"
+    - cron: "0 16 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: marketmunafa-bse-bot
+  group: marketmunafa-bse-nse-results-bot
   cancel-in-progress: false
 
 jobs:
-  run-marketmunafa-bot:
+  run-results-bot:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
 
     steps:
       - name: Checkout Repository
@@ -32,42 +33,41 @@ jobs:
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install curl_cffi requests PyPDF2 beautifulsoup4 google-generativeai openai google-api-python-client google-auth numpy Pillow
+          pip install requests curl_cffi PyPDF2 beautifulsoup4 numpy Pillow google-generativeai openai
 
-      - name: Run MarketMunafa Bot
+      - name: Run BSE NSE Results & Orders Bot
         env:
-          BLOG_ID: ${{ secrets.BLOG_ID }}
-          BLOG_BASE_URL: "https://marketmunafa.blogspot.com"
-          CLIENT_ID: ${{ secrets.CLIENT_ID }}
-          CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
-          REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
-          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          WEB_GH_TOKEN: ${{ secrets.WEB_GH_TOKEN }}
+          WEB_REPO: "sr9429743686/marketmunafa-web"
+          WEB_BRANCH: "main"
+          SITE_BASE_URL: "https://marketmunafa-web.sr9429743686.workers.dev"
+          BLOG_BASE_URL: "https://marketmunafa-web.sr9429743686.workers.dev"
+          POST_TO_WEBSITE: "true"
+          MAX_POSTS_PER_RUN: "5"
+          MIN_MARKET_CAP_CR: "500.0"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
           GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
-          GEMINI_MODEL: "gemini-3.5-flash-lite"
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GEMINI_MODEL: "gemini-3.5-flash-lite"
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          GITHUB_REPO: ${{ github.repository }}
-          GITHUB_BRANCH: "main"
-          MIN_MARKET_CAP_CR: "500.0"
-          MAX_POSTS_PER_RUN: "10"
-          POST_TO_BLOGGER: "true"
           SEND_TO_TELEGRAM: "true"
-        run: python bse_pdf_bot.py
+          DB_PATH: "marketmunafa_seen.sqlite3"
+        run: |
+          PY_FILE=$(find . -maxdepth 1 -iname "*.py" ! -iname "web_publisher.py" | head -n 1)
+          echo "Running $PY_FILE"
+          python "$PY_FILE"
 
-      - name: Save Database & Thumbnails
+      - name: Save Seen DB
         if: always()
         run: |
           git config --local user.name "MarketMunafa Bot"
           git config --local user.email "action@github.com"
-          git add marketmunafa_seen.sqlite3 thumbnails/ 2>/dev/null || true
+          git add marketmunafa_seen.sqlite3 2>/dev/null || true
           if ! git diff --cached --quiet; then
-            git commit -m "Update seen DB and thumbnails"
+            git commit -m "Update results seen DB"
             git pull --rebase origin main || true
             git push origin main
           fi
