@@ -44,7 +44,7 @@ except ImportError:
 from web_publisher import fetch_existing_posts, publish_to_website
 
 # ==========================================
-# 1. CONFIGURATION & CREDENTIALS (FROM ENV / GITHUB SECRETS)
+# 1. CONFIGURATION & CREDENTIALS
 # ==========================================
 IST_TZ = timezone(timedelta(hours=5, minutes=30))
 
@@ -58,7 +58,7 @@ BLOG_BASE_URL = (
 
 SITE_LOGO_URL = os.getenv(
     "SITE_LOGO_URL",
-    f"{BLOG_BASE_URL}/assets/logo.png",
+    f"{BLOG_BASE_URL}/logo.png",
 ).strip('"\' ')
 
 AUTHOR_NAME = os.getenv("AUTHOR_NAME", "Sachin Patel").strip('"\' ')
@@ -89,7 +89,6 @@ OPENROUTER_MAX_RPM = 5
 OPENROUTER_MAX_RPD = 20
 RATE_WINDOW_SECONDS = 60.0
 
-# Thumbnail Settings
 THUMBNAIL_DIR = "thumbnails"
 os.makedirs(THUMBNAIL_DIR, exist_ok=True)
 AUTHOR_IMAGE_CANDIDATES = [
@@ -100,7 +99,6 @@ AUTHOR_IMAGE_CANDIDATES = [
     "author.jpeg",
 ]
 
-# Strict 8 Approved Website Categories
 APPROVED_LABELS = [
     "STOCKS RESULT",
     "MARKET NEWS",
@@ -112,18 +110,16 @@ APPROVED_LABELS = [
     "SILVER",
 ]
 
-# Quality, Safety & 200/200 Gate Settings
 MIN_MARKET_CAP_CR = float(os.getenv("MIN_MARKET_CAP_CR", "500.0"))
 MAX_POSTS_PER_RUN = int(os.getenv("MAX_POSTS_PER_RUN", "4"))
-REQUIRED_TOTAL_SCORE = 200    # 100 Python Hard Gate + 100 Chief Editor Audit = 200/200 ફરજિયાત
+REQUIRED_TOTAL_SCORE = 200    # 100 Python Hard Gate + 100 Chief Editor Audit = 200/200
 MAX_AUDIT_FIX_ROUNDS = 3
 MIN_ENGLISH_WORDS = 460
 
-# સત્તાવાર BSE + NSE RSS ફીડ્સ
+# માત્ર Quarterly Financial Results ફીડ્સ (ઓર્ડર્સ SACHIN_NEWS.py હેન્ડલ કરે છે)
 FEEDS = [
     ("result", "https://www.bseindia.com/Data/XML/FinancialResultsFeed.aspx"),
     ("result", "https://nsearchives.nseindia.com/content/RSS/Financial_Results.xml"),
-    ("announcement", "https://www.bseindia.com/data/xml/announcements.aspx"),
 ]
 
 DB_PATH = os.getenv("DB_PATH", "marketmunafa_seen.sqlite3")
@@ -135,13 +131,16 @@ REQUEST_TIMEOUT = int(os.getenv("REQUEST_TIMEOUT", "35"))
 POST_TO_WEBSITE = os.getenv("POST_TO_WEBSITE", "true").lower() == "true"
 SEND_TO_TELEGRAM = os.getenv("SEND_TO_TELEGRAM", "true").lower() == "true"
 
+# SEBI-અસુરક્ષિત પ્રાઈસ ટાર્ગેટ, બાય-સેલ સલાહ અને AI ક્લિશે બ્લોક કરવા માટે
 BANNED_AI_AND_POLICY_PHRASES = [
     "delve into", "tapestry", "in conclusion", "game-changer", "testament to",
     "ever-evolving", "rollercoaster", "pivotal moment", "underscores the importance",
     "double-edged sword", "landscape of", "in today's fast-paced", "it is worth noting",
     "all eyes are on", "only time will tell", "guaranteed return", "sure shot multibagger",
-    "strong buy recommendation", "buy now", "sell now",
-    "target price 2027", "target price 2028", "target price 2030",
+    "strong buy recommendation", "buy now", "sell now", "must buy", "should buy",
+    "target price", "price target", "multibagger", "will surge", "will rally",
+    "ટાર્ગેટ પ્રાઇસ", "શેર વધશે", "મલ્ટીબેગર", "ખરીદી કરો",
+    "टारगेट प्राइस", "शेयर भागेगा", "मल्टीबैगर", "खरीदारी करें",
     "विकास ऑर्डर", "यह ध्यान देने योग्य है", "निष्कर्ष के तौर पर",
     "અંતમાં કહીએ તો", "એ નોંધવું મહત્વપૂર્ણ છે", "ગેરંટીડ નફો",
 ]
@@ -401,7 +400,7 @@ def clean_company_core_name(raw_title):
     return "".join(words[:2])
 
 
-def normalize_company_key(title, doc_type=""):
+def normalize_company_key(title, doc_type="result"):
     core = clean_company_core_name(title)
     if not core:
         return ""
@@ -467,7 +466,6 @@ def mark_posted(item_id, comp_key, scrip_key, file_key, title, source_url):
 
 
 def get_url(url, extra_headers=None):
-    """NSE અને BSE બંને સર્વર માટે યોગ્ય Referer/Origin હેડર્સ સાથે સુરક્ષિત ફેચ."""
     profiles = ["chrome120", "chrome110", "edge101", "chrome104"]
     is_nse = "nseindia.com" in url.lower()
     last_err = None
@@ -537,18 +535,15 @@ def shorten_period_label(lbl):
 
 
 # ==========================================
-# 4. CUSTOM AUTO-THUMBNAIL GENERATOR (LOCAL -> marketmunafa.com CDN)
+# 4. CUSTOM AUTO-THUMBNAIL GENERATOR (SAFE LEFT MARGIN — NO CROPPING)
 # ==========================================
 def load_author_photo():
     for fname in AUTHOR_IMAGE_CANDIDATES:
         if os.path.exists(fname):
-            log.info("Loaded author photo for thumbnail: %s", fname)
             return Image.open(fname).convert("RGBA")
     for fname in sorted(os.listdir(".")):
         if fname.lower().endswith((".png", ".jpg", ".jpeg", ".webp")) and not fname.startswith("thumb_"):
-            log.info("Auto-detected author photo: %s", fname)
             return Image.open(fname).convert("RGBA")
-    log.warning("Author photo (1001185905_2.png / author.png) not found in repo root.")
     return None
 
 
@@ -597,7 +592,7 @@ def wrap_lines_to_px(draw, text, font, max_w):
     return lines
 
 
-def fit_text_box(draw, text, max_w, start_sz=54, min_sz=28, max_lines=2):
+def fit_text_box(draw, text, max_w, start_sz=50, min_sz=26, max_lines=2):
     for sz in range(start_sz, min_sz - 1, -2):
         fnt = load_thumb_font(sz, bold=True)
         lines = wrap_lines_to_px(draw, text, fnt, max_w)
@@ -641,6 +636,7 @@ def draw_subtle_market_bg(canvas, th, seed_str):
 
 
 def create_local_thumbnail(comp_short, thumb_headline, badge_text, cap_label, price_disp, slug_id, theme_index=0, exchange="BSE"):
+    """FIX: ડાબી બાજુ 125px સેફ માર્જિન રાખ્યું છે જેથી મોબાઈલ/હોમપેજ કાર્ડમાં કોઈ અક્ષર ન કપાય."""
     W, H = 1280, 720
     th = THUMB_THEMES[theme_index % len(THUMB_THEMES)]
 
@@ -657,8 +653,8 @@ def create_local_thumbnail(comp_short, thumb_headline, badge_text, cap_label, pr
 
     lights = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ldraw = ImageDraw.Draw(lights)
-    ldraw.ellipse([710, 30, 1310, 650], fill=(*th["glow"], 95))
-    ldraw.ellipse([800, 110, 1220, 560], fill=(*th["accent"], 75))
+    ldraw.ellipse([730, 30, 1310, 650], fill=(*th["glow"], 95))
+    ldraw.ellipse([820, 110, 1220, 560], fill=(*th["accent"], 75))
     ldraw.ellipse([-120, -80, 780, 740], fill=(4, 10, 22, 145))
     lights = lights.filter(ImageFilter.GaussianBlur(radius=45))
     canvas = Image.alpha_composite(canvas, lights)
@@ -682,16 +678,16 @@ def create_local_thumbnail(comp_short, thumb_headline, badge_text, cap_label, pr
             author_enh.putalpha(author.getchannel("A"))
             author = author_enh
 
-            target_h = 610
+            target_h = 590
             ratio = target_h / author.height
             target_w = int(author.width * ratio)
-            if target_w > 540:
-                scale = 540 / target_w
-                target_w = 540
+            if target_w > 490:
+                scale = 490 / target_w
+                target_w = 490
                 target_h = int(target_h * scale)
 
             author = author.resize((target_w, target_h), Image.Resampling.LANCZOS)
-            paste_x = W - target_w - 16
+            paste_x = W - target_w - 30
             paste_y = H - target_h - 44
 
             rim_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -707,63 +703,63 @@ def create_local_thumbnail(comp_short, thumb_headline, badge_text, cap_label, pr
     draw = ImageDraw.Draw(canvas)
     draw.rectangle([0, 0, W, 9], fill=(*th["accent"], 255))
 
-    TEXT_X = 56
-    MAX_W = 660
+    TEXT_X = 125
+    MAX_W = 585
 
-    clean_badge = re.sub(r"[^A-Za-z0-9\s\-&|]", "", f"{badge_text} | {cap_label}").strip().upper()[:30]
-    f_badge = load_thumb_font(24, bold=True)
+    clean_badge = re.sub(r"[^A-Za-z0-9\s\-&|]", "", f"{badge_text} | {cap_label}").strip().upper()[:28]
+    f_badge = load_thumb_font(22, bold=True)
     tb = draw.textbbox((0, 0), clean_badge, font=f_badge)
-    bw = min(MAX_W, (tb[2] - tb[0]) + 56)
-    draw.rounded_rectangle([TEXT_X, 46, TEXT_X + bw, 98], radius=10, fill=(*th["badge"], 255))
-    draw.text((TEXT_X + 28, 57), clean_badge, font=f_badge, fill=(255, 255, 255, 255))
+    bw = min(MAX_W, (tb[2] - tb[0]) + 48)
+    draw.rounded_rectangle([TEXT_X, 52, TEXT_X + bw, 100], radius=10, fill=(*th["badge"], 255))
+    draw.text((TEXT_X + 24, 62), clean_badge, font=f_badge, fill=(255, 255, 255, 255))
 
-    clean_comp = " ".join(re.sub(r"[^\x20-\x7E&]", "", str(comp_short)).split()).upper()[:26]
-    f_comp, comp_lines = fit_text_box(draw, clean_comp, MAX_W - 28, start_sz=54, min_sz=34, max_lines=2)
-    y_cur = 128
+    clean_comp = " ".join(re.sub(r"[^\x20-\x7E&]", "", str(comp_short)).split()).upper()[:24]
+    f_comp, comp_lines = fit_text_box(draw, clean_comp, MAX_W - 24, start_sz=48, min_sz=30, max_lines=2)
+    y_cur = 132
     for idx, line in enumerate(comp_lines):
         lb = draw.textbbox((0, 0), line, font=f_comp)
         lw, lh = lb[2] - lb[0], lb[3] - lb[1]
         if idx == 0:
-            draw.rounded_rectangle([TEXT_X - 6, y_cur - 6, TEXT_X + lw + 26, y_cur + lh + 18], radius=10, fill=(*th["accent"], 255))
-            draw.text((TEXT_X + 10, y_cur), line, font=f_comp, fill=(*th["accent_txt"], 255))
-            y_cur += lh + 32
+            draw.rounded_rectangle([TEXT_X - 4, y_cur - 6, TEXT_X + lw + 22, y_cur + lh + 16], radius=10, fill=(*th["accent"], 255))
+            draw.text((TEXT_X + 9, y_cur), line, font=f_comp, fill=(*th["accent_txt"], 255))
+            y_cur += lh + 30
         else:
-            draw.text((TEXT_X + 4, y_cur + 4), line, font=f_comp, fill=(0, 0, 0, 220))
+            draw.text((TEXT_X + 3, y_cur + 3), line, font=f_comp, fill=(0, 0, 0, 220))
             draw.text((TEXT_X, y_cur), line, font=f_comp, fill=(255, 255, 255, 255))
-            y_cur += lh + 22
+            y_cur += lh + 20
 
     clean_hl = " ".join(re.sub(r"[^\x20-\x7E₹%+.-]", "", str(thumb_headline)).split()).upper()
-    f_hl, hl_lines = fit_text_box(draw, clean_hl, MAX_W, start_sz=46, min_sz=30, max_lines=3)
-    y_cur += 10
+    f_hl, hl_lines = fit_text_box(draw, clean_hl, MAX_W, start_sz=40, min_sz=26, max_lines=3)
+    y_cur += 12
     for line in hl_lines:
         lb = draw.textbbox((0, 0), line, font=f_hl)
         lh = lb[3] - lb[1]
-        draw.text((TEXT_X + 4, y_cur + 4), line, font=f_hl, fill=(0, 0, 0, 230))
+        draw.text((TEXT_X + 3, y_cur + 3), line, font=f_hl, fill=(0, 0, 0, 230))
         draw.text((TEXT_X, y_cur), line, font=f_hl, fill=(255, 255, 255, 255), stroke_width=2, stroke_fill=(0, 0, 0, 220))
-        y_cur += lh + 20
+        y_cur += lh + 18
 
     clean_price = re.sub(r"[^\x20-\x7E₹,.]", "", str(price_disp)).strip()
     if clean_price and "LIVE" not in clean_price.upper():
-        f_sub = load_thumb_font(25, bold=True)
-        sub_txt = f"SHARE PRICE: {clean_price}   |   OFFICIAL {exchange} FILING"
+        f_sub = load_thumb_font(22, bold=True)
+        sub_txt = f"PRICE: {clean_price}  |  OFFICIAL {exchange} FILING"
         draw.text((TEXT_X, min(H - 122, y_cur + 14)), sub_txt, font=f_sub, fill=(203, 213, 225, 255))
 
     bar_y = H - 72
     draw.rectangle([0, bar_y, W, H], fill=(10, 15, 28, 248))
     draw.rectangle([0, bar_y, W, bar_y + 4], fill=(*th["accent"], 255))
 
-    f_brand = load_thumb_font(27, bold=True)
-    f_meta = load_thumb_font(23, bold=False)
-    draw.rounded_rectangle([46, bar_y + 14, 326, H - 12], radius=7, fill=(*th["accent"], 255))
-    draw.text((64, bar_y + 21), "MARKET MUNAFA", font=f_brand, fill=(15, 23, 42, 255))
+    f_brand = load_thumb_font(25, bold=True)
+    f_meta = load_thumb_font(22, bold=False)
+    draw.rounded_rectangle([TEXT_X, bar_y + 14, TEXT_X + 260, H - 12], radius=7, fill=(*th["accent"], 255))
+    draw.text((TEXT_X + 16, bar_y + 22), "MARKET MUNAFA", font=f_brand, fill=(15, 23, 42, 255))
 
     date_str = get_ist_now().strftime("%d %b %Y").upper()
-    draw.text((350, bar_y + 23), f"{exchange} FILING REPORT   •   {date_str}", font=f_meta, fill=(226, 232, 240, 255))
+    draw.text((TEXT_X + 280, bar_y + 24), f"{exchange} RESULTS  •  {date_str}", font=f_meta, fill=(226, 232, 240, 255))
 
     filename = f"thumb_res_{slug_id}.jpg"
     out_path = os.path.join(THUMBNAIL_DIR, filename)
     canvas.convert("RGB").save(out_path, "JPEG", quality=90, optimize=True)
-    log.info("Generated custom unique thumbnail: %s", out_path)
+    log.info("Generated safe-margin thumbnail: %s", out_path)
     return out_path
 
 
@@ -826,7 +822,8 @@ def get_screener_fundamentals(comp_title, scrip_code=""):
         "high_52w": "N/A", "high_52w_num": 0.0, "low_52w": "N/A", "low_52w_num": 0.0,
         "dist_from_high": "N/A", "dist_from_low": "N/A",
         "market_cap": "N/A", "market_cap_num": 0.0, "cap_label": "Small Cap", "is_eligible_stock": False,
-        "pe_ratio": "N/A", "pb_ratio": "N/A", "industry_pe": "N/A", "roe": "N/A", "roce": "N/A",
+        "pe_ratio": "N/A", "pe_num": 0.0, "pb_ratio": "N/A",
+        "industry_pe": "N/A", "ind_pe_num": 0.0, "roe": "N/A", "roce": "N/A",
         "eps": "N/A", "div_yield": "N/A", "book_value": "N/A",
         "total_debt": "₹0 Cr", "curr_debt_num": 0, "prev_debt_num": 0,
         "debt_to_equity": "0.00", "debt_to_equity_num": 0.0, "face_value": "N/A",
@@ -905,6 +902,7 @@ def get_screener_fundamentals(comp_title, scrip_code=""):
                             info["cap_label"] = classify_market_cap_label(info["market_cap_num"])
                         elif ("Stock P/E" in t or t.startswith("P/E")) and num_txt:
                             info["pe_ratio"] = num_txt
+                            info["pe_num"] = float(to_float(num_txt))
                         elif "Book Value" in t and num_txt:
                             info["book_value"] = f"₹{num_txt}"
                         elif "Div Yield" in t and num_txt:
@@ -920,6 +918,7 @@ def get_screener_fundamentals(comp_title, scrip_code=""):
                             info["debt_to_equity_num"] = float(to_float(num_txt))
                         elif "Industry P/E" in t and num_txt:
                             info["industry_pe"] = num_txt
+                            info["ind_pe_num"] = float(to_float(num_txt))
                         elif "EPS" in t and num_txt:
                             info["eps"] = num_txt
                         elif ("P/B" in t or "Price to book" in t) and num_txt:
@@ -968,7 +967,7 @@ def get_screener_fundamentals(comp_title, scrip_code=""):
 
 
 # ==========================================
-# 6. BSE & NSE FEEDS, PDF RESOLVER
+# 6. BSE & NSE RESULT FEEDS, PDF RESOLVER & 100x UNIT GUARD
 # ==========================================
 def fetch_bse_pdf_url_by_scrip(scrip_code):
     if not scrip_code:
@@ -994,59 +993,58 @@ def fetch_bse_pdf_url_by_scrip(scrip_code):
     return "", ""
 
 
-def fetch_bse_json_announcements():
+def fetch_bse_json_results():
+    """માત્ર BSE Financial Results API (પેજ 1-3) માંથી તાજા રિઝલ્ટ્સ લાવે છે."""
     ist_now = get_ist_now()
     today_str = ist_now.strftime("%Y%m%d")
     prev_str = (ist_now - timedelta(days=2)).strftime("%Y%m%d")
     output = []
+    count = 0
 
-    for kind, cat in [("result", "Result"), ("announcement", "Company+Update")]:
-        count = 0
-        for page_no in (1, 2, 3):
-            api_url = (
-                f"https://api.bseindia.com/BseIndiaAPI/api/AnnSubCategoryGetData/w"
-                f"?pageno={page_no}&strCat={cat}&strPrevDate={prev_str}&strScrip=&strSearch=P&strToDate={today_str}&strType=C&subcategory=-1"
-            )
-            try:
-                res = get_url(api_url)
-                rows = res.json().get("Table", []) if isinstance(res.json(), dict) else []
-                if not rows:
-                    break
-                for r in rows:
-                    comp = str(r.get("SLONGNAME") or "").strip()
-                    scrip = str(r.get("SCRIP_CD") or "").strip()
-                    sub = str(r.get("NEWSSUB") or "").strip()
-                    head = str(r.get("HEADLINE") or "").strip()
-                    more = str(r.get("MORE") or "").strip()
-                    subcat = str(r.get("SUBCATNAME") or "").strip()
-                    attach = str(r.get("ATTACHMENTNAME") or "").strip()
-                    news_id = str(r.get("NEWSID") or "").strip()
-                    title = f"{comp} ({scrip}) - {sub}" if comp else sub
-                    desc = " | ".join(filter(None, [subcat, head, more]))
-                    if not title or is_mutual_fund_nav_spam(title, desc, scrip):
-                        continue
-                    pdf_link = f"https://www.bseindia.com/xml-data/corpfiling/AttachLive/{attach}" if attach else ""
-                    item_kind = "result" if (kind == "result" or "result" in subcat.lower()) else "announcement"
-                    output.append({
-                        "kind": item_kind,
-                        "exchange": "BSE",
-                        "title": html.unescape(re.sub(r"<[^>]+>", " ", title)).strip(),
-                        "company_raw": comp,
-                        "scrip_code": scrip,
-                        "description": html.unescape(re.sub(r"<[^>]+>", " ", desc)).strip(),
-                        "link": pdf_link,
-                        "attachment_name": attach,
-                        "guid": news_id or pdf_link or title,
-                    })
-                    count += 1
-                    if count >= MAX_ITEMS_PER_FEED:
-                        break
+    for page_no in (1, 2, 3):
+        api_url = (
+            f"https://api.bseindia.com/BseIndiaAPI/api/AnnSubCategoryGetData/w"
+            f"?pageno={page_no}&strCat=Result&strPrevDate={prev_str}&strScrip=&strSearch=P&strToDate={today_str}&strType=C&subcategory=-1"
+        )
+        try:
+            res = get_url(api_url)
+            rows = res.json().get("Table", []) if isinstance(res.json(), dict) else []
+            if not rows:
+                break
+            for r in rows:
+                comp = str(r.get("SLONGNAME") or "").strip()
+                scrip = str(r.get("SCRIP_CD") or "").strip()
+                sub = str(r.get("NEWSSUB") or "").strip()
+                head = str(r.get("HEADLINE") or "").strip()
+                more = str(r.get("MORE") or "").strip()
+                subcat = str(r.get("SUBCATNAME") or "").strip()
+                attach = str(r.get("ATTACHMENTNAME") or "").strip()
+                news_id = str(r.get("NEWSID") or "").strip()
+                title = f"{comp} ({scrip}) - {sub}" if comp else sub
+                desc = " | ".join(filter(None, [subcat, head, more]))
+                if not title or is_mutual_fund_nav_spam(title, desc, scrip):
+                    continue
+                pdf_link = f"https://www.bseindia.com/xml-data/corpfiling/AttachLive/{attach}" if attach else ""
+                output.append({
+                    "kind": "result",
+                    "exchange": "BSE",
+                    "title": html.unescape(re.sub(r"<[^>]+>", " ", title)).strip(),
+                    "company_raw": comp,
+                    "scrip_code": scrip,
+                    "description": html.unescape(re.sub(r"<[^>]+>", " ", desc)).strip(),
+                    "link": pdf_link,
+                    "attachment_name": attach,
+                    "guid": news_id or pdf_link or title,
+                })
+                count += 1
                 if count >= MAX_ITEMS_PER_FEED:
                     break
-            except Exception as exc:
-                log.warning("BSE JSON API warning (%s p%d): %s", cat, page_no, exc)
+            if count >= MAX_ITEMS_PER_FEED:
                 break
-        log.info("BSE JSON API (%s): %d items fetched", cat, count)
+        except Exception as exc:
+            log.warning("BSE JSON API warning (Result p%d): %s", page_no, exc)
+            break
+    log.info("BSE JSON API (Result): %d items fetched", count)
     return output
 
 
@@ -1132,15 +1130,8 @@ def get_document_payload(item, scrip_code=""):
     return clean_text("\n\n".join(parts))[:MAX_TEXT_CHARS], pdf_bytes, len(extracted_pdf_text)
 
 
-def classify_item(item):
+def is_valid_result_item(item):
     td = (item["title"] + " " + item["description"]).lower()
-    order_words = (
-        "award_of_order", "receipt_of_order", "award of order", "receipt of order",
-        "receiving of orders", "received an order", "work order", "purchase order",
-        "letter of acceptance", "letter of award", "loa from", "contract worth",
-        "order worth", "orders worth", "bagged an order", "secured an order",
-        "orders / contracts", "order / contract",
-    )
     ignore_words = (
         "investor meet", "earning call", "earnings call", "conference call",
         "audio recording", "transcript of", "prior intimation", "newspaper publication",
@@ -1148,19 +1139,16 @@ def classify_item(item):
         "regulation 74(5)", "independent director", "composition of board",
         "municipal corporation", "iepf", "unclaimed dividend",
         "re-lodgement", "relodgement", "change of address", "corporate office address",
+        "board meeting intimation", "intimation of board meeting", "outcome of agm",
     )
+    if any(w in td for w in ignore_words):
+        return False
     result_words = (
         "financial result", "unaudited financial", "audited financial",
         "quarterly result", "half year result", "annual result", "financial results",
         "standalone result", "consolidated result",
     )
-    if any(w in td for w in ignore_words):
-        return ""
-    if any(w in td for w in order_words):
-        return "order"
-    if item["kind"] == "result" or any(w in td for w in result_words):
-        return "result"
-    return ""
+    return item["kind"] == "result" or any(w in td for w in result_words)
 
 
 def make_item_id(comp_key, file_key, item):
@@ -1168,39 +1156,83 @@ def make_item_id(comp_key, file_key, item):
 
 
 def compute_metric_dict(curr_val, prev_val):
-    c, p = to_float(curr_val), to_float(prev_val)
+    """FIX: નેગેટિવથી પોઝિટિવ થતા +21712% જેવા અવાસ્તવિક આંકડાને બદલે 'Turnaround' બતાવે છે."""
+    c, p = float(to_float(curr_val)), float(to_float(prev_val))
     diff = round(c - p, 2)
     diff_str = f"{'+' if diff > 0 else ''}{fmt_num(diff)} Cr"
-    if p != 0:
-        pct = ((c - p) / abs(p)) * 100
-        g_str = f"{'+' if pct > 0 else ''}{pct:.1f}%"
-    else:
+
+    if p == 0:
         g_str = "N/A"
+    elif p < 0 and c > 0:
+        g_str = "Turnaround"
+    elif p > 0 and c < 0:
+        g_str = "Swing to Loss"
+    elif p < 0 and c < 0:
+        g_str = "Loss Reduced" if c > p else "Loss Widened"
+    else:
+        pct = ((c - p) / abs(p)) * 100.0
+        if pct > 999.0:
+            g_str = "999%+ (Low Base)"
+        elif pct < -999.0:
+            g_str = "-999%+"
+        else:
+            g_str = f"{'+' if pct > 0 else ''}{pct:.1f}%"
+
     return {"curr": fmt_num(c), "prev": fmt_num(p), "difference": diff_str, "growth": g_str}
 
 
-def verify_and_normalize_pdf_result_numbers(ai_data, screener_info):
+def auto_fix_and_verify_units(ai_data, screener_info):
+    """
+    FIX (100x Lakhs-to-Crores Bug Guard):
+    જો PDF ના આંકડા ₹ Lakhs માં હોય અને Gemini 100 થી ભાગવાનું ભૂલી જાય (જેમ Prabhatam Infra માં 8.89 Cr ને બદલે 888.86 Cr થયું),
+    તો Screener ના પાછલા ક્વાર્ટર સાથે સરખાવીને જાતે 100 થી ભાગીને સાચા ₹ Crore કરી દે છે.
+    """
     rev = ai_data.get("revenue") or {}
     gp = ai_data.get("gross_profit") or {}
     np_d = ai_data.get("net_profit") or {}
+
+    r_c, r_p = float(to_float(rev.get("curr"))), float(to_float(rev.get("prev")))
+    g_c, g_p = float(to_float(gp.get("curr"))), float(to_float(gp.get("prev")))
+    n_c, n_p = float(to_float(np_d.get("curr"))), float(to_float(np_d.get("prev")))
+
+    scr_revs = [float(x) for x in (screener_info.get("q_all_rev") or []) if float(x) > 0]
+    mcap_cr = float(screener_info.get("market_cap_num") or 0)
+    scale_div = 1.0
+
+    if scr_revs and r_c > 0:
+        recent_med = sorted(scr_revs[-4:])[len(scr_revs[-4:]) // 2]
+        if recent_med > 0:
+            ratio_100 = (r_c / 100.0) / recent_med
+            ratio_10 = (r_c / 10.0) / recent_med
+            if r_c > recent_med * 15.0 and 0.15 <= ratio_100 <= 5.5:
+                scale_div = 100.0
+                log.warning("UNIT GUARD: Auto-converted PDF figures from Lakhs to Crores (÷100): %.2f -> %.2f Cr (Screener ref: %.2f Cr)", r_c, r_c / 100.0, recent_med)
+            elif r_c > recent_med * 6.0 and 0.3 <= ratio_10 <= 3.0 and "million" in str(ai_data.get("pdf_original_unit", "")).lower():
+                scale_div = 10.0
+                log.warning("UNIT GUARD: Auto-converted PDF figures from Millions to Crores (÷10): %.2f -> %.2f Cr", r_c, r_c / 10.0)
+    elif mcap_cr > 0 and n_c > mcap_cr * 0.45 and "lakh" in str(ai_data.get("pdf_original_unit", "")).lower():
+        scale_div = 100.0
+        log.warning("UNIT GUARD: Single-quarter PAT (%.2f) exceeded 45%% of MCap (%.2f Cr) with Lakhs PDF. Dividing by 100.", n_c, mcap_cr)
+
+    if scale_div > 1.0:
+        r_c, r_p = round(r_c / scale_div, 2), round(r_p / scale_div, 2)
+        g_c, g_p = round(g_c / scale_div, 2), round(g_p / scale_div, 2)
+        n_c, n_p = round(n_c / scale_div, 2), round(n_p / scale_div, 2)
 
     curr_lbl = shorten_period_label(ai_data.get("curr_period_label", "Sep 2026"))
     prev_lbl = shorten_period_label(ai_data.get("prev_period_label", "Sep 2025"))
     ai_data["curr_period_label"] = curr_lbl
     ai_data["prev_period_label"] = prev_lbl
 
-    ai_data["revenue"] = compute_metric_dict(rev.get("curr"), rev.get("prev"))
-    ai_data["gross_profit"] = compute_metric_dict(gp.get("curr"), gp.get("prev"))
-    ai_data["net_profit"] = compute_metric_dict(np_d.get("curr"), np_d.get("prev"))
+    ai_data["revenue"] = compute_metric_dict(r_c, r_p)
+    ai_data["gross_profit"] = compute_metric_dict(g_c, g_p)
+    ai_data["net_profit"] = compute_metric_dict(n_c, n_p)
 
+    # Multi-quarter chart alignment (prevent mixed-scale distortion)
     q_labels = list(screener_info.get("q_labels", []))
     q_rev = list(screener_info.get("q_rev", []))
     q_gp = list(screener_info.get("q_gp", []))
     q_np = list(screener_info.get("q_np", []))
-
-    r_c = to_float(ai_data["revenue"]["curr"])
-    g_c = to_float(ai_data["gross_profit"]["curr"])
-    n_c = to_float(ai_data["net_profit"]["curr"])
 
     if curr_lbl and r_c > 0:
         if not q_labels or shorten_period_label(q_labels[-1]).lower() != curr_lbl.lower():
@@ -1214,15 +1246,81 @@ def verify_and_normalize_pdf_result_numbers(ai_data, screener_info):
             q_np[-1] = n_c
 
     ai_data["quarter_chart_labels"] = q_labels[-6:] if q_labels else [prev_lbl, curr_lbl]
-    ai_data["quarter_chart_revenue"] = q_rev[-6:] if q_rev else [to_float(ai_data["revenue"]["prev"]), r_c]
-    ai_data["quarter_chart_gross_profit"] = q_gp[-6:] if q_gp else [to_float(ai_data["gross_profit"]["prev"]), g_c]
-    ai_data["quarter_chart_net_profit"] = q_np[-6:] if q_np else [to_float(ai_data["net_profit"]["prev"]), n_c]
-
+    ai_data["quarter_chart_revenue"] = q_rev[-6:] if q_rev else [r_p, r_c]
+    ai_data["quarter_chart_gross_profit"] = q_gp[-6:] if q_gp else [g_p, g_c]
+    ai_data["quarter_chart_net_profit"] = q_np[-6:] if q_np else [n_p, n_c]
+    ai_data["_unit_corrected"] = (scale_div > 1.0)
     return ai_data
 
 
 # ==========================================
-# 7. AI API CALLER (14/MIN & 499/DAY ENFORCED) & 200/200 GATE
+# 7. SEBI-SAFE FORWARD DATA OUTLOOK CALCULATOR (NO PRICE TARGETS)
+# ==========================================
+def compute_sebi_safe_result_analytics(ai_data, screener_info):
+    """સંપૂર્ણપણે ફેક્ટ-બેઝ્ડ Margin, Valuation, Debt Health અને 52W Price Zone ગણતરી."""
+    rev_c = float(to_float((ai_data.get("revenue") or {}).get("curr")))
+    rev_p = float(to_float((ai_data.get("revenue") or {}).get("prev")))
+    gp_c = float(to_float((ai_data.get("gross_profit") or {}).get("curr")))
+    gp_p = float(to_float((ai_data.get("gross_profit") or {}).get("prev")))
+    np_c = float(to_float((ai_data.get("net_profit") or {}).get("curr")))
+    np_p = float(to_float((ai_data.get("net_profit") or {}).get("prev")))
+
+    ebitda_m_c = round((gp_c / rev_c) * 100.0, 1) if rev_c > 0 else None
+    ebitda_m_p = round((gp_p / rev_p) * 100.0, 1) if rev_p > 0 else None
+    ebitda_bps = int(round((ebitda_m_c - ebitda_m_p) * 100)) if (ebitda_m_c is not None and ebitda_m_p is not None) else None
+
+    pat_m_c = round((np_c / rev_c) * 100.0, 1) if rev_c > 0 else None
+    pat_m_p = round((np_p / rev_p) * 100.0, 1) if rev_p > 0 else None
+
+    # Debt Health Badge
+    de_num = float(screener_info.get("debt_to_equity_num") or 0.0)
+    if de_num <= 0.15:
+        debt_en, debt_gu, debt_hi, debt_col = "Virtually Debt-Free", "લગભગ દેવામુક્ત (Debt-Free)", "लगभग कर्ज-मुक्त (Debt-Free)", "#059669"
+    elif de_num <= 0.50:
+        debt_en, debt_gu, debt_hi, debt_col = "Low Leverage (Healthy)", "ઓછું દેવું (મજબૂત બેલેન્સ શીટ)", "कम कर्ज (मजबूत बैलेंस शीट)", "#0284c7"
+    elif de_num <= 1.00:
+        debt_en, debt_gu, debt_hi, debt_col = "Moderate Debt", "મધ્યમ દેવું", "मध्यम कर्ज", "#d97706"
+    else:
+        debt_en, debt_gu, debt_hi, debt_col = "High Leverage (Watch Debt)", "વધુ દેવું (સાવચેતી જરૂરી)", "उच्च कर्ज (सावधानी आवश्यक)", "#dc2626"
+
+    # Valuation vs Industry P/E
+    pe_n = float(screener_info.get("pe_num") or 0.0)
+    ind_n = float(screener_info.get("ind_pe_num") or 0.0)
+    if pe_n > 0 and ind_n > 0:
+        if pe_n < ind_n * 0.9:
+            val_en = f"Stock P/E ({pe_n:.1f}x) trades below Industry P/E ({ind_n:.1f}x)"
+            val_gu = f"Stock P/E ({pe_n:.1f}x) હાલ Industry P/E ({ind_n:.1f}x) કરતા નીચો છે"
+            val_hi = f"Stock P/E ({pe_n:.1f}x) वर्तमान में Industry P/E ({ind_n:.1f}x) से कम है"
+        elif pe_n > ind_n * 1.15:
+            val_en = f"Stock P/E ({pe_n:.1f}x) trades at a premium to Industry P/E ({ind_n:.1f}x)"
+            val_gu = f"Stock P/E ({pe_n:.1f}x) હાલ Industry P/E ({ind_n:.1f}x) કરતા પ્રીમિયમ પર છે"
+            val_hi = f"Stock P/E ({pe_n:.1f}x) वर्तमान में Industry P/E ({ind_n:.1f}x) से प्रीमियम पर है"
+        else:
+            val_en = f"Stock P/E ({pe_n:.1f}x) is broadly in line with Industry P/E ({ind_n:.1f}x)"
+            val_gu = f"Stock P/E ({pe_n:.1f}x) લગભગ Industry P/E ({ind_n:.1f}x) ની આસપાસ છે"
+            val_hi = f"Stock P/E ({pe_n:.1f}x) लगभग Industry P/E ({ind_n:.1f}x) के आसपास है"
+    else:
+        val_en = f"Stock P/E: {screener_info.get('pe_ratio', 'N/A')} | ROE: {screener_info.get('roe', 'N/A')}"
+        val_gu = f"Stock P/E: {screener_info.get('pe_ratio', 'N/A')} | ROE: {screener_info.get('roe', 'N/A')}"
+        val_hi = f"Stock P/E: {screener_info.get('pe_ratio', 'N/A')} | ROE: {screener_info.get('roe', 'N/A')}"
+
+    # 52W Price Zone
+    cmp_v = float(screener_info.get("price_num") or 0)
+    h52 = float(screener_info.get("high_52w_num") or 0)
+    l52 = float(screener_info.get("low_52w_num") or 0)
+    from_h = round(((h52 - cmp_v) / h52) * 100.0, 1) if (cmp_v > 0 and h52 > 0) else None
+    from_l = round(((cmp_v - l52) / l52) * 100.0, 1) if (cmp_v > 0 and l52 > 0) else None
+
+    return {
+        "ebitda_m_c": ebitda_m_c, "ebitda_bps": ebitda_bps, "pat_m_c": pat_m_c, "pat_m_p": pat_m_p,
+        "de_num": de_num, "debt_en": debt_en, "debt_gu": debt_gu, "debt_hi": debt_hi, "debt_col": debt_col,
+        "val_en": val_en, "val_gu": val_gu, "val_hi": val_hi,
+        "cmp": cmp_v, "h52": h52, "l52": l52, "from_h": from_h, "from_l": from_l,
+    }
+
+
+# ==========================================
+# 8. AI API CALLER & 200/200 QUALITY GATE
 # ==========================================
 class DummyResponse:
     def __init__(self, text):
@@ -1230,7 +1328,6 @@ class DummyResponse:
 
 
 def _invoke_gemini_once(active_key, model_name, prompt_text, pdf_bytes, temperature):
-    """નવા google-genai SDK ને પ્રાથમિકતા આપે છે; ન હોય તો જૂના google-generativeai પર ચાલે છે."""
     if genai_new is not None and genai_types is not None:
         client = genai_new.Client(api_key=active_key)
         contents = prompt_text
@@ -1239,7 +1336,7 @@ def _invoke_gemini_once(active_key, model_name, prompt_text, pdf_bytes, temperat
                 prompt_text,
                 genai_types.Part.from_bytes(data=pdf_bytes, mime_type="application/pdf"),
             ]
-        resp = client.models.generate_content(
+        return client.models.generate_content(
             model=model_name,
             contents=contents,
             config=genai_types.GenerateContentConfig(
@@ -1247,7 +1344,6 @@ def _invoke_gemini_once(active_key, model_name, prompt_text, pdf_bytes, temperat
                 temperature=temperature,
             ),
         )
-        return resp
 
     if genai_legacy is not None:
         genai_legacy.configure(api_key=active_key)
@@ -1345,7 +1441,7 @@ def script_stats(text, unicode_range):
     return target_chars, (target_chars / total if total > 0 else 0.0)
 
 
-def find_copyright_overlaps(source_text, draft_text, ngram_size=8):
+def find_copyright_overlaps(source_text, draft_text, ngram_size=12):
     if not source_text or len(source_text) < 200:
         return []
     src_w = re.findall(r"[a-z0-9]+", source_text.lower())
@@ -1357,10 +1453,10 @@ def find_copyright_overlaps(source_text, draft_text, ngram_size=8):
     for i in range(len(drf_w) - ngram_size + 1):
         gram = " ".join(drf_w[i:i + ngram_size])
         if gram in src_grams and gram not in matches:
-            if any(legal in gram for legal in ("regulation 30", "sebi listing obligations", "disclosure requirements")):
+            if any(legal in gram for legal in ("regulation 30", "regulation 33", "sebi listing obligations", "disclosure requirements")):
                 continue
             matches.append(gram)
-            if len(matches) >= 6:
+            if len(matches) >= 5:
                 break
     return matches
 
@@ -1369,6 +1465,8 @@ def flatten_lang_pack(pack):
     parts = [str(pack.get("lead", ""))]
     parts.extend(str(x) for x in (pack.get("highlights") or []))
     parts.extend(str(x) for x in (pack.get("hooks") or []))
+    parts.extend(str(x) for x in (pack.get("outlook_triggers") or []))
+    parts.extend(str(x) for x in (pack.get("outlook_risks") or []))
     for sec in (pack.get("sections") or []):
         parts.append(str(sec.get("heading", "")))
         parts.append(str(sec.get("body", "")))
@@ -1378,7 +1476,7 @@ def flatten_lang_pack(pack):
     return " ".join(parts)
 
 
-def run_hard_python_gate(bundle, doc_type, source_text):
+def run_hard_python_gate(bundle, source_text, screener_info):
     failures = []
     packs = bundle.get("lang_packs") or {}
 
@@ -1402,12 +1500,8 @@ def run_hard_python_gate(bundle, doc_type, source_text):
         c, r = script_stats(item, r"\u0A80-\u0AFF")
         if c < 14 or r < 0.25:
             failures.append(f"Gujarati highlight #{idx} leaked into English.")
-    for idx, item in enumerate((gu_pack.get("hooks") or [])[:4], 1):
-        c, r = script_stats(item, r"\u0A80-\u0AFF")
-        if c < 14 or r < 0.25:
-            failures.append(f"Gujarati takeaway #{idx} leaked into English.")
     gu_all_c, gu_all_r = script_stats(flatten_lang_pack(gu_pack), r"\u0A80-\u0AFF")
-    if gu_all_c < 900 or gu_all_r < 0.48:
+    if gu_all_c < 900 or gu_all_r < 0.45:
         failures.append(f"Gujarati full article too short or too much English (gu_chars={gu_all_c}, ratio={gu_all_r:.2f}).")
     if script_stats(bundle.get("gujarati_summary", ""), r"\u0A80-\u0AFF")[0] < 30:
         failures.append("gujarati_summary must be written in natural Gujarati script.")
@@ -1421,7 +1515,7 @@ def run_hard_python_gate(bundle, doc_type, source_text):
         if c < 14 or r < 0.25:
             failures.append(f"Hindi highlight #{idx} leaked into English.")
     hi_all_c, hi_all_r = script_stats(flatten_lang_pack(hi_pack), r"\u0900-\u097F")
-    if hi_all_c < 900 or hi_all_r < 0.48:
+    if hi_all_c < 900 or hi_all_r < 0.45:
         failures.append(f"Hindi full article too short or too much English (hi_chars={hi_all_c}, ratio={hi_all_r:.2f}).")
 
     all_combined = " ".join([en_flat, flatten_lang_pack(gu_pack), flatten_lang_pack(hi_pack), str(bundle.get("seo_title", ""))])
@@ -1430,53 +1524,58 @@ def run_hard_python_gate(bundle, doc_type, source_text):
     low_combined = all_combined.lower()
     banned_hits = [p for p in BANNED_AI_AND_POLICY_PHRASES if p in low_combined]
     if banned_hits:
-        failures.append(f"Robotic AI or policy-violating phrases found: {banned_hits}.")
+        failures.append(f"SEBI-unsafe or robotic AI phrases found: {banned_hits}. Remove completely.")
 
-    overlaps = find_copyright_overlaps(source_text, en_flat, ngram_size=8)
+    overlaps = find_copyright_overlaps(source_text, en_flat, ngram_size=12)
     if overlaps:
-        failures.append(f"Copyright overlap (8+ words matched source): {overlaps[:3]}.")
+        failures.append(f"Copyright overlap (12+ words matched source): {overlaps[:3]}.")
 
     seo_t = str(bundle.get("seo_title", "")).strip()
-    if len(seo_t) < 42 or len(seo_t) > 90:
+    if len(seo_t) < 40 or len(seo_t) > 90:
         failures.append(f"seo_title length ({len(seo_t)}) should be 45-82 chars.")
     th_hl = str(bundle.get("thumb_headline", "")).strip()
     if not th_hl or len(th_hl.split()) > 8:
         failures.append("thumb_headline must be a crisp 3-7 word English headline for the thumbnail.")
 
-    if doc_type == "order":
-        ord_d = bundle.get("order_details") or {}
-        if not str(ord_d.get("order_value", "")).strip() or not str(ord_d.get("client_or_awarder", "")).strip():
-            failures.append("order_details missing client_or_awarder or order_value.")
-    else:
-        r_c = to_float((bundle.get("revenue") or {}).get("curr"))
-        n_c = to_float((bundle.get("net_profit") or {}).get("curr"))
-        if r_c == 0 and n_c == 0:
-            failures.append("Result figures (Revenue and PAT) cannot both be zero.")
+    # આંકડાનું અંતિમ સેનિટી ચેક (Lakhs-vs-Crores 100x ભૂલ રોકવા)
+    r_c = float(to_float((bundle.get("revenue") or {}).get("curr")))
+    n_c = float(to_float((bundle.get("net_profit") or {}).get("curr")))
+    mcap_cr = float(screener_info.get("market_cap_num") or 0)
+    if r_c == 0 and n_c == 0:
+        failures.append("Result figures (Revenue and PAT) cannot both be zero.")
+    if mcap_cr > 0 and n_c > mcap_cr * 0.45:
+        failures.append(f"CRITICAL UNIT ERROR: Single-quarter PAT (₹{n_c} Cr) exceeds 45% of Market Cap (₹{mcap_cr} Cr). Verify PDF unit (Lakhs ÷ 100 = Crores) and fix ALL figures in text & JSON!")
 
     py_score = 100 if not failures else max(0, 100 - len(failures) * 15)
     return py_score, failures
 
 
-def step1_draft_organic_english(company_title, scrip_code, doc_type, source_text, pdf_bytes, screener_info, pdf_text_len, exchange="BSE"):
+def step1_draft_organic_english(company_title, scrip_code, source_text, pdf_bytes, screener_info, pdf_text_len, exchange="BSE"):
     c_clean = screener_info.get("screener_company_name") or re.sub(r"\(\d+\)", "", company_title).split("-")[0].strip()
     ist_today = get_ist_now().strftime("%B %d, %Y")
+    scr_q_ref = screener_info.get("quarters_text") or "No Screener historical quarters available"
 
     prompt = f"""
 You are a senior Indian Chartered Accountant and business journalist (writing in the calm, authoritative, natural human voice of Mint or Business Standard) for 'Market Munafa'.
-Inspect EVERY PAGE of the attached official {exchange} Corporate Filing PDF ({doc_type.upper()}) for {c_clean} ({exchange}{': ' + scrip_code if scrip_code else ''}).
+Inspect EVERY PAGE of the attached official {exchange} Financial Results PDF for {c_clean} ({exchange}{': ' + scrip_code if scrip_code else ''}).
 
-STRICT JOURNALISTIC, SEBI-NEUTRAL, GOOGLE NEWS & ADSENSE RULES:
-1. HUMAN ORGANIC WRITING: Write like an experienced Mumbai financial reporter—direct, specific, natural prose. Zero hype, zero clickbait, zero robotic clichés ('delve', 'tapestry', 'in conclusion', 'game-changer', 'ever-evolving', 'rollercoaster', 'it is worth noting'). Zero markdown (** or ##).
-2. ZERO FAKE TARGETS, ZERO INVESTMENT VERDICT OR BUY/SELL TIPS: Never invent future price targets (2026-2030), never give buy/sell/hold calls, and never write an investment verdict/conclusion. Stick strictly to verified {exchange} PDF facts, Screener ratios, and 52-week positioning.
-3. EXACT PDF ARITHMETIC:
-   - Extract exact figures directly from the attached {exchange} PDF table (prefer Consolidated over Standalone).
-   - Pick the 3-Month Quarter Ended columns: latest quarter (`curr_period_label`, e.g., "Sep 2026") vs same quarter last year (`prev_period_label`, e.g., "Sep 2025").
-   - Convert accurately into ₹ Crores (Lakhs ÷ 100, Millions ÷ 10, Thousands ÷ 10,000).
-   - Extract `revenue` (Revenue from Operations), `gross_profit` (EBITDA = PBT before exceptional + Finance Cost + Depreciation), and `net_profit` (PAT).
-   - Double-check YoY % math: ((curr - prev) / abs(prev)) * 100.
-4. QUALITY FILTER:
-   - Set `"skip_stock": false` ONLY IF the PDF shows strong, material performance (positive YoY PAT growth >= 5%, turnaround to profit, revenue growth >= 15%, or a genuinely material new order win). Otherwise set `"skip_stock": true`.
-5. ZERO COPYRIGHT OVERLAP: Never copy sentences verbatim from the PDF. Express every detail in fresh original reporting prose.
+CRITICAL UNIT CONVERSION RULE (ZERO 100x ERRORS):
+- FIRST check the table header unit in the PDF (e.g., "Rs. in Lakhs", "Rs. in Millions", "Rs. in Thousands", or "Rs. in Crores").
+- Cross-check your extracted Crores figure against Screener's historical quarterly scale below!
+  SCREENER HISTORICAL QUARTERS (IN ₹ CRORES — USE FOR SCALE VERIFICATION):
+  {scr_q_ref}
+- CONVERT STRICTLY INTO ₹ CRORES:
+  • If PDF says "Lakhs" -> DIVIDE BY 100 (e.g., 888.86 Lakhs = 8.89 Cr, NEVER 888.86 Cr!)
+  • If PDF says "Millions" -> DIVIDE BY 10
+  • If PDF says "Thousands" -> DIVIDE BY 10,000
+- Pick the 3-Month Quarter Ended columns: latest quarter (`curr_period_label`, e.g., "Sep 2026") vs same quarter last year (`prev_period_label`, e.g., "Sep 2025"). Prefer Consolidated over Standalone.
+
+STRICT JOURNALISTIC, SEBI-NEUTRAL & GOOGLE NEWS RULES:
+1. HUMAN ORGANIC WRITING: Direct, specific, natural prose. Zero clickbait, zero robotic clichés, zero markdown (** or ##).
+2. STRICT SEBI COMPLIANCE: NEVER give price targets, stock-price predictions ("stock will rally/surge"), multibagger claims, or Buy/Sell/Hold advice.
+3. SEBI-SAFE FORWARD BUSINESS OUTLOOK: Include 2 factual `outlook_triggers` (revenue/margin/order-book/debt drivers to track in upcoming quarters) and 2 factual `outlook_risks` (cost pressure, leverage/D/E ratio, valuation premium, or working-capital checkpoints).
+4. QUALITY FILTER: Set `"skip_stock": false` ONLY IF the PDF shows strong, material performance (positive YoY PAT growth >= 5%, turnaround to profit, or revenue growth >= 15%). Otherwise set `"skip_stock": true`.
+5. ZERO COPYRIGHT OVERLAP: Never copy sentences verbatim from the PDF.
 
 Company: {c_clean} | Exchange: {exchange} | Category: {screener_info['cap_label']}
 Verified Screener Data:
@@ -1488,13 +1587,13 @@ Verified Screener Data:
 Return ONLY valid JSON:
 {{
   "pdf_table_verified": true,
-  "pdf_original_unit": "Lakhs or Crores or Millions",
+  "pdf_original_unit": "Lakhs or Crores or Millions or Thousands",
   "skip_stock": false,
-  "seo_title": "Keyword-first 55-78 char factual English Google News headline starting with '{c_clean}' with exact key figure",
-  "meta_description": "140-152 char crisp English meta summary with exact PDF figure and debt ratio",
+  "seo_title": "Keyword-first 55-78 char factual English Google News headline starting with '{c_clean}' with exact ₹ Cr figure",
+  "meta_description": "140-152 char crisp English meta summary with exact ₹ Cr figure and debt ratio",
   "company_short_name": "Clean short brand name <= 20 chars (e.g., '{c_clean[:20]}')",
-  "thumb_headline": "Factual 3-6 word English headline for thumbnail (e.g., 'PAT UP 42% YoY | REV ₹410 Cr' or 'BAGS ₹185 Cr ORDER WIN')",
-  "thumb_badge": "2-word neutral badge e.g. 'Q2 RESULTS' or 'ORDER FILING'",
+  "thumb_headline": "Factual 3-6 word English headline for thumbnail (e.g., 'PAT UP 42% YoY | REV ₹410 Cr')",
+  "thumb_badge": "2-word neutral badge e.g. 'Q2 RESULTS'",
   "result_date": "{ist_today}",
   "price_display": "{screener_info['price_str']}",
   "quarter_label": "Q2 FY27",
@@ -1505,36 +1604,37 @@ Return ONLY valid JSON:
   "gross_profit": {{"curr": "0", "prev": "0", "growth": "0%", "difference": "0 Cr"}},
   "net_profit": {{"curr": "0", "prev": "0", "growth": "0%", "difference": "0 Cr"}},
   "debt_comparison": {{"curr": "{screener_info['curr_debt_num']}", "prev": "{screener_info['prev_debt_num']}"}},
-  "order_details": {{
-    "client_or_awarder": "Client Name from PDF",
-    "order_value": "Order Value in ₹ Cr from PDF",
-    "order_to_mcap_ratio": "Order Value as % of Market Cap",
-    "scope_of_work": "Project scope from PDF",
-    "execution_timeline": "Execution timeline from PDF"
-  }},
   "fundamental_impact_note": "1-2 calm factual sentences on balance-sheet and earnings data without investment advice.",
   "market_position_note": "1-2 factual sentences noting trading level relative to 52W High ({screener_info['high_52w']}) and Low ({screener_info['low_52w']}).",
   "en_pack": {{
-    "lead": "60-75 word crisp news lead summarizing exact PDF numbers (matching YoY % math), share price ({screener_info['price_str']}), ROE ({screener_info['roe']}), and debt ratio.",
+    "lead": "60-75 word crisp news lead summarizing exact ₹ Cr PDF numbers, share price ({screener_info['price_str']}), ROE ({screener_info['roe']}), and debt ratio.",
     "highlights": [
-      "Exact verified Revenue & PAT YoY figures (in ₹ Cr) or Order Value.",
+      "Exact verified Revenue & PAT YoY figures (in ₹ Cr).",
       "52-Week range ({screener_info['high_52w']} / {screener_info['low_52w']}) vs Current Price ({screener_info['price_str']}).",
       "Balance sheet: Total Debt ({screener_info['total_debt']}) and Debt-to-Equity ({screener_info['debt_to_equity']}).",
       "Valuation: Stock P/E ({screener_info['pe_ratio']}) vs Industry P/E ({screener_info['industry_pe']}) and ROE ({screener_info['roe']})."
     ],
     "hooks": [
-      "Crisp factual point 1 with exact PDF revenue/profit or order figure.",
-      "Crisp factual point 2 on operating margin / EBITDA performance or execution scope.",
+      "Crisp factual point 1 with exact ₹ Cr revenue/profit figure.",
+      "Crisp factual point 2 on operating margin / EBITDA performance.",
       "Crisp factual point 3 on Debt-to-Equity ({screener_info['debt_to_equity']}) and ROE ({screener_info['roe']}).",
       "Crisp factual point 4 comparing valuation metrics with sector peers."
     ],
+    "outlook_triggers": [
+      "SEBI-safe forward business/margin/demand driver 1 to track in coming quarters.",
+      "SEBI-safe operational/balance-sheet strength 2."
+    ],
+    "outlook_risks": [
+      "Key margin, raw-material cost, or debt-servicing risk 1 to monitor.",
+      "Valuation or earnings sustainability checkpoint 2."
+    ],
     "sections": [
-      {{"heading": "{c_clean} {exchange} Filing Breakdown: Core Numbers & Drivers", "body": "150-175 words of organic financial reporting explaining exact verified PDF numbers and operational performance."}},
+      {{"heading": "{c_clean} {exchange} Filing Breakdown: Revenue, EBITDA & PAT", "body": "150-175 words of organic financial reporting explaining exact verified ₹ Cr PDF numbers and margin movement."}},
       {{"heading": "Valuation Check, 52-Week Position & Balance Sheet", "body": "150-175 words objectively comparing Stock P/E ({screener_info['pe_ratio']}), Industry P/E ({screener_info['industry_pe']}), Book Value ({screener_info['book_value']}), ROE ({screener_info['roe']}), and Total Debt ({screener_info['total_debt']})."}},
-      {{"heading": "Key Operational Factors to Track Ahead", "body": "120-150 words on execution milestones, margin stability, and working capital discipline strictly neutrally without buy/sell advice."}}
+      {{"heading": "Business Outlook: Key Operational Factors to Track Ahead", "body": "120-150 words on execution milestones, margin stability, and working capital discipline strictly neutrally without buy/sell advice."}}
     ],
     "faqs": [
-      {{"q": "What did {c_clean} report in its latest {exchange} filing?", "a": "Direct 2-sentence factual answer with exact verified PDF numbers."}},
+      {{"q": "What did {c_clean} report in its latest {exchange} quarterly results?", "a": "Direct 2-sentence factual answer with exact verified ₹ Cr PDF numbers."}},
       {{"q": "What is the debt-to-equity ratio and total debt of {c_clean}?", "a": "Direct factual answer citing Total Debt ({screener_info['total_debt']}) and Debt-to-Equity ({screener_info['debt_to_equity']})."}},
       {{"q": "How is {c_clean} valued compared to its industry peers?", "a": "Direct factual answer comparing Stock P/E ({screener_info['pe_ratio']}), Industry P/E ({screener_info['industry_pe']}), and ROE ({screener_info['roe']})."}}
     ]
@@ -1545,37 +1645,35 @@ Supplementary Extracted Filing Text:
 {source_text[:MAX_TEXT_CHARS]}
 """
     require_vision = (pdf_bytes is not None and pdf_text_len < 400)
-    resp = call_ai_api(prompt, pdf_bytes=pdf_bytes, require_pdf_vision=require_vision, temperature=0.25)
+    resp = call_ai_api(prompt, pdf_bytes=pdf_bytes, require_pdf_vision=require_vision, temperature=0.2)
     parsed = parse_json_safely(getattr(resp, "text", ""))
     if not parsed:
         return None
-    if doc_type == "result":
-        parsed = verify_and_normalize_pdf_result_numbers(parsed, screener_info)
-    return parsed
+    return auto_fix_and_verify_units(parsed, screener_info)
 
 
 def step2_write_native_indic_pack(en_pack, comp_name, lang_code, lang_name):
     style = (
-        "Divya Bhaskar Business / Gujarat Samachar Business (natural everyday Gujarati used by Gujarati readers today, never textbook or translated-sounding)"
+        "Divya Bhaskar Business / Gujarat Samachar Business (natural everyday Gujarati used by Gujarati investors today, never textbook or translated-sounding)"
         if lang_code == "gu"
-        else "Mint Hindi / Economic Times Hindi (natural contemporary Hindi used by Indian readers today, never robotic translations)"
+        else "Mint Hindi / Economic Times Hindi (natural contemporary Hindi used by Indian investors today, never robotic translations)"
     )
     extra_keys = (
-        ',\n  "gujarati_summary": "3 natural neutral Gujarati sentences for Telegram alert summarizing exact PDF figures",\n  "gujarati_balance_view": "2 natural neutral Gujarati sentences on Debt-to-Equity, P/E, and ROE factually without investment advice"'
+        ',\n  "gujarati_summary": "3 natural neutral Gujarati sentences for Telegram alert summarizing exact ₹ Cr figures",\n  "gujarati_balance_view": "2 natural neutral Gujarati sentences on Debt-to-Equity, P/E, and ROE factually without investment advice"'
         if lang_code == "gu"
         else ""
     )
 
     prompt = f"""
 You are a veteran native {lang_name} stock market journalist writing in the crisp, neutral newspaper style of {style}.
-Rewrite the verified English equity report below into 100% authentic, natural, fluent {lang_name}.
+Rewrite the verified English quarterly result report, forward business outlook (triggers & risks), and FAQs below into 100% authentic, natural, fluent {lang_name}.
 
 NON-NEGOTIABLE RULES:
-1. WRITE EVERY SINGLE SENTENCE IN {lang_name} SCRIPT: `lead`, EVERY item in `highlights` and `hooks`, EVERY section `heading` & `body`, and EVERY FAQ `q` & `a` MUST be in natural {lang_name} script.
+1. WRITE EVERY SINGLE SENTENCE IN {lang_name} SCRIPT: `lead`, EVERY item in `highlights`, `hooks`, `outlook_triggers`, `outlook_risks`, EVERY section `heading` & `body`, and EVERY FAQ `q` & `a` MUST be in natural {lang_name} script.
 2. KEEP ENGLISH DIGITS (0-9) & COMPANY/STOCK NAMES ONLY:
-   - Keep ALL numbers in English Arabic digits (`0-9`, e.g., `₹450 Cr`, `+24.5%`, `Q2 FY27`, `52W`).
+   - Keep ALL numbers in English digits (`0-9`, e.g., `₹450 Cr`, `+24.5%`, `Q2 FY27`, `52W`).
    - Keep company/stock names and standard market acronyms in English (`{comp_name}`, `BSE`, `NSE`, `SEBI`, `PAT`, `EBITDA`, `ROE`, `P/E`, `EPS`, `YoY`).
-3. KEEP 100% OF FACTS, LENGTH & STRICT SEBI NEUTRALITY: Do not add buy/sell advice or an investment verdict. Zero markdown (`**`, `##`).
+3. STRICT SEBI NEUTRALITY: Do not add price targets, buy/sell advice, or speculative stock predictions. Zero markdown (`**`, `##`).
 
 VERIFIED ENGLISH REPORT:
 {json.dumps(en_pack, ensure_ascii=False)}
@@ -1586,6 +1684,8 @@ Return ONLY valid JSON:
     "lead": "Natural {lang_name} lead paragraph",
     "highlights": ["Highlight 1", "Highlight 2", "Highlight 3", "Highlight 4"],
     "hooks": ["Point 1", "Point 2", "Point 3", "Point 4"],
+    "outlook_triggers": ["Natural {lang_name} growth driver 1", "Driver 2"],
+    "outlook_risks": ["Natural {lang_name} risk checkpoint 1", "Risk 2"],
     "sections": [
       {{"heading": "Heading 1", "body": "Full natural {lang_name} paragraph"}},
       {{"heading": "Heading 2", "body": "Full natural {lang_name} paragraph"}},
@@ -1604,33 +1704,39 @@ Return ONLY valid JSON:
     return enforce_english_digits(parsed) if parsed else None
 
 
-def step3_chief_editor_audit_and_fix(bundle, doc_type, source_text, screener_info, py_failures, exchange="BSE"):
+def step3_chief_editor_audit_and_fix(bundle, source_text, screener_info, py_failures, exchange="BSE"):
     alerts = (
         "CRITICAL HARD ERRORS FROM PYTHON GATE (MUST FIX 100% OF THESE):\n- " + "\n- ".join(py_failures)
-        if py_failures else "Automated Python Gate passed 100/100! Perform final strict factual, arithmetic, SEBI-neutrality, and readability audit."
+        if py_failures else "Automated Python Gate passed 100/100! Perform final strict factual, unit-conversion (₹ Crores), SEBI-neutrality, and readability audit."
     )
+    unit_note = ""
+    if bundle.get("_unit_corrected"):
+        unit_note = (
+            f"\nIMPORTANT: Python Unit Guard corrected PDF Lakhs figures into ₹ Crores: "
+            f"Revenue=₹{bundle['revenue']['curr']} Cr (prev ₹{bundle['revenue']['prev']} Cr), "
+            f"EBITDA=₹{bundle['gross_profit']['curr']} Cr, PAT=₹{bundle['net_profit']['curr']} Cr. "
+            f"ENSURE seo_title, thumb_headline, meta_description, and ALL 3 language texts use ONLY these exact ₹ Crore numbers!\n"
+        )
 
     prompt = f"""
 You are the Ruthless Chief Editor, Chartered Accountant, and Google News SEO Auditor for 'Market Munafa'.
 Deeply inspect this complete trilingual financial report JSON against the Official {exchange} Filing Text and Verified Screener Ratios, and FIX EVERY SINGLE ISSUE.
 
 {alerts}
+{unit_note}
 
 MANDATORY 100-POINT AUDIT CHECKLIST:
-1. FACT & ARITHMETIC ACCURACY: Verify every ₹ Cr figure, YoY % growth, Order Value, Client Name, Share Price ({screener_info['price_str']}), P/E ({screener_info['pe_ratio']}), ROE ({screener_info['roe']}), and Debt-to-Equity ({screener_info['debt_to_equity']}).
-2. NATURAL HUMAN JOURNALISM (ZERO BOT FEEL): Remove any stiff phrasing, AI clichés, or translated-sounding Gujarati/Hindi.
-3. STRICT SCRIPT PURITY:
-   - `lang_packs.gu` + `gujarati_summary` + `gujarati_balance_view` MUST be 100% Gujarati script (only company/share names & 0-9 digits in English).
-   - `lang_packs.hi` MUST be 100% Devanagari Hindi script (only company/share names & 0-9 digits in English).
-   - `lang_packs.en` MUST be crisp Indian English (>= 460 words total).
-4. ZERO COPYRIGHT, SEBI & ADSENSE SAFETY: Zero 8-word verbatim copies from PDF, zero buy/sell/hold advice, zero investment conclusions, zero fake future price targets, zero markdown (`**` or `##`).
+1. FACT & UNIT ACCURACY (₹ CRORES ONLY): Ensure Revenue (₹{bundle['revenue']['curr']} Cr), EBITDA (₹{bundle['gross_profit']['curr']} Cr), PAT (₹{bundle['net_profit']['curr']} Cr), Share Price ({screener_info['price_str']}), P/E ({screener_info['pe_ratio']}), ROE ({screener_info['roe']}), and Debt-to-Equity ({screener_info['debt_to_equity']}) match 100% across `seo_title`, `thumb_headline`, and all 3 languages.
+2. NATURAL HUMAN JOURNALISM: Remove stiff phrasing, AI clichés, or robotic Gujarati/Hindi.
+3. STRICT SCRIPT PURITY: `lang_packs.gu` in Gujarati script, `lang_packs.hi` in Devanagari Hindi script, `lang_packs.en` in crisp Indian English (>= 460 words).
+4. STRICT SEBI & ADSENSE SAFETY: Zero buy/sell/hold advice, zero price targets, zero multibagger/will-surge claims, zero markdown (`**` or `##`).
 5. HONEST SCORING: Give `"editor_score": 100` ONLY IF every single criterion is genuinely 100% flawless AFTER your fixes.
 
 OFFICIAL {exchange} FILING EXCERPT:
 {source_text[:6500]}
 
 CURRENT REPORT BUNDLE TO AUDIT & FIX:
-{json.dumps(bundle, ensure_ascii=False)}
+{json.dumps({k: v for k, v in bundle.items() if not k.startswith('_')}, ensure_ascii=False)}
 
 Return ONLY valid JSON containing ALL original keys of the bundle PLUS `"editor_score"` (int 0-100) and `"issues_found"` (list of strings).
 """
@@ -1639,20 +1745,19 @@ Return ONLY valid JSON containing ALL original keys of the bundle PLUS `"editor_
     return enforce_english_digits(parsed) if parsed else None
 
 
-def generate_and_verify_200_of_200(company_title, scrip_code, doc_type, source_text, pdf_bytes, screener_info, pdf_text_len, exchange="BSE"):
+def generate_and_verify_200_of_200(company_title, scrip_code, source_text, pdf_bytes, screener_info, pdf_text_len, exchange="BSE"):
     log.info("Step 1/3: Reading official %s PDF & drafting organic English report for %s...", exchange, company_title)
-    en_base = step1_draft_organic_english(company_title, scrip_code, doc_type, source_text, pdf_bytes, screener_info, pdf_text_len, exchange=exchange)
+    en_base = step1_draft_organic_english(company_title, scrip_code, source_text, pdf_bytes, screener_info, pdf_text_len, exchange=exchange)
     if not en_base or en_base.get("pdf_table_verified") is False or en_base.get("skip_stock") is True:
         log.info("Skipping stock (weak result / unverified PDF table): %s", company_title)
         return None
 
-    if doc_type == "result":
-        r_curr = to_float((en_base.get("revenue") or {}).get("curr"))
-        np_curr = to_float((en_base.get("net_profit") or {}).get("curr"))
-        curr_p = str(en_base.get("curr_period_label", "")).lower()
-        if (r_curr == 0 and np_curr == 0) or any(old_q in curr_p for old_q in ("jun 2026", "mar 2026", "dec 2025")):
-            log.warning("Skipping result due to old period (%s) or zero figures: %s", curr_p, company_title)
-            return None
+    r_curr = to_float((en_base.get("revenue") or {}).get("curr"))
+    np_curr = to_float((en_base.get("net_profit") or {}).get("curr"))
+    curr_p = str(en_base.get("curr_period_label", "")).lower()
+    if (r_curr == 0 and np_curr == 0) or any(old_q in curr_p for old_q in ("jun 2026", "mar 2026", "dec 2025")):
+        log.warning("Skipping result due to old period (%s) or zero figures: %s", curr_p, company_title)
+        return None
 
     comp_name = str(en_base.get("company_short_name") or screener_info.get("screener_company_name") or company_title).strip()
     en_pack = en_base.pop("en_pack", {})
@@ -1679,19 +1784,20 @@ def generate_and_verify_200_of_200(company_title, scrip_code, doc_type, source_t
     bundle = enforce_english_digits(bundle)
 
     for rnd in range(1, MAX_AUDIT_FIX_ROUNDS + 1):
-        pre_py_score, pre_py_failures = run_hard_python_gate(bundle, doc_type, source_text)
+        pre_py_score, pre_py_failures = run_hard_python_gate(bundle, source_text, screener_info)
         log.info("Audit Round %d/%d | Pre-Fix Python Gate: %d/100 | Failures: %d", rnd, MAX_AUDIT_FIX_ROUNDS, pre_py_score, len(pre_py_failures))
 
-        audited = step3_chief_editor_audit_and_fix(bundle, doc_type, source_text, screener_info, pre_py_failures, exchange=exchange)
+        audited = step3_chief_editor_audit_and_fix(bundle, source_text, screener_info, pre_py_failures, exchange=exchange)
         if not audited:
             log.warning("Audit Round %d returned invalid JSON; retrying...", rnd)
             time.sleep(2)
             continue
 
+        audited = auto_fix_and_verify_units(audited, screener_info)
         editor_score = int(audited.get("editor_score", 0))
         issues = audited.get("issues_found") or []
 
-        post_py_score, post_py_failures = run_hard_python_gate(audited, doc_type, source_text)
+        post_py_score, post_py_failures = run_hard_python_gate(audited, source_text, screener_info)
         total_score = post_py_score + editor_score
         log.info("Round %d Score -> Python: %d/100 + Editor: %d/100 = %d/200", rnd, post_py_score, editor_score, total_score)
         if post_py_failures:
@@ -1701,8 +1807,6 @@ def generate_and_verify_200_of_200(company_title, scrip_code, doc_type, source_t
 
         if total_score >= REQUIRED_TOTAL_SCORE and post_py_score == 100 and editor_score == 100 and not post_py_failures:
             log.info("✅ PASSED 200/200 ZERO-ERROR ORGANIC QUALITY GATE for %s!", comp_name)
-            if doc_type == "result":
-                audited = verify_and_normalize_pdf_result_numbers(audited, screener_info)
             return audited
 
         bundle = {k: v for k, v in audited.items() if k not in ("editor_score", "issues_found")}
@@ -1713,7 +1817,7 @@ def generate_and_verify_200_of_200(company_title, scrip_code, doc_type, source_t
 
 
 # ==========================================
-# 8. CHARTS & CLEAN NEWSPAPER-STYLE HTML BUILDER (ENGLISH DEFAULT FOR GOOGLE SEO)
+# 9. CHARTS & MOBILE-SAFE NEWSPAPER HTML BUILDER
 # ==========================================
 def build_quarterly_column_chart_url(comp_name, labels, rev_list, gp_list, np_list):
     datasets = [
@@ -1762,6 +1866,103 @@ def build_yoy_comparison_chart_url(comp_name, prev_lbl, curr_lbl, rev, gp, np_d,
     return f"https://quickchart.io/chart?w=750&h=420&bkg=white&c={urllib.parse.quote(json.dumps(chart_config))}"
 
 
+def render_sebi_safe_result_outlook_box(analytics, pack, lang_code, comp_name_raw):
+    """SEBI-સેફ Data-Backed Margin, Valuation, Debt Health, 52W Zone અને Growth Triggers vs Risks બોક્સ."""
+    triggers = [str(x).strip() for x in (pack.get("outlook_triggers") or []) if str(x).strip()]
+    risks = [str(x).strip() for x in (pack.get("outlook_risks") or []) if str(x).strip()]
+
+    eb_str = f"{analytics['ebitda_m_c']:.1f}%" if analytics["ebitda_m_c"] is not None else "N/A"
+    if analytics["ebitda_bps"] is not None:
+        sign = "+" if analytics["ebitda_bps"] > 0 else ""
+        eb_str += f" ({sign}{analytics['ebitda_bps']} bps YoY)"
+    pat_str = f"{analytics['pat_m_c']:.1f}%" if analytics["pat_m_c"] is not None else "N/A"
+
+    if lang_code == "gu":
+        box_title = f"Market Munafa ડેટા આઉટલુક: {comp_name_raw} માટે આગળ શું જોવું?"
+        m_lbl = "પ્રોફિટેબિલિટી અને માર્જિન (EBITDA / PAT)"
+        v_lbl = "વેલ્યુએશન તુલના (P/E vs Industry)"
+        d_lbl = "બેલેન્સ શીટ અને દેવાની સ્થિતિ"
+        z_lbl = "52-સપ્તાહ પ્રાઈસ ઝોન"
+        t_lbl = "આગળના પોઝિટિવ ગ્રોથ ટ્રિગર્સ"
+        r_lbl = "ધ્યાનમાં રાખવાના મુખ્ય જોખમો"
+        val_txt = analytics["val_gu"]
+        debt_badge = analytics["debt_gu"]
+        note_txt = "નોંધ: આ સત્તાવાર ફાઈલિંગ અને પબ્લિક રેશિયો પર આધારિત શૈક્ષણિક વિશ્લેષણ છે — કોઈ શેર પ્રાઈસ ટાર્ગેટ કે ખરીદ-વેચાણની સલાહ નથી."
+        zone_txt = (
+            f"CMP ₹{analytics['cmp']:,.2f} — 52W હાઈ (₹{analytics['h52']:,.2f}) થી {analytics['from_h']:.1f}% નીચે | 52W લો (₹{analytics['l52']:,.2f}) થી {analytics['from_l']:.1f}% ઉપર"
+            if analytics["from_h"] is not None else ""
+        )
+    elif lang_code == "hi":
+        box_title = f"Market Munafa डेटा आउटलुक: {comp_name_raw} में आगे क्या देखें?"
+        m_lbl = "प्रॉफिटेबिलिटी और मार्जिन (EBITDA / PAT)"
+        v_lbl = "वैल्यूएशन तुलना (P/E vs Industry)"
+        d_lbl = "बैलेंस शीट और कर्ज की स्थिति"
+        z_lbl = "52-सप्ताह प्राइस ज़ोन"
+        t_lbl = "आगे के पॉजिटिव ग्रोथ ट्रिगर्स"
+        r_lbl = "ध्यान रखने योग्य मुख्य जोखिम"
+        val_txt = analytics["val_hi"]
+        debt_badge = analytics["debt_hi"]
+        note_txt = "नोट: यह आधिकारिक फाइलिंग और पब्लिक रेशियो पर आधारित शैक्षणिक विश्लेषण है — यह कोई प्राइस टारगेट या खरीद-बिक्री की सलाह नहीं है।"
+        zone_txt = (
+            f"CMP ₹{analytics['cmp']:,.2f} — 52W हाई (₹{analytics['h52']:,.2f}) से {analytics['from_h']:.1f}% नीचे | 52W लो (₹{analytics['l52']:,.2f}) से {analytics['from_l']:.1f}% ऊपर"
+            if analytics["from_h"] is not None else ""
+        )
+    else:
+        box_title = f"Market Munafa Data Outlook: Key Checkpoints for {comp_name_raw}"
+        m_lbl = "Profitability & Margins (EBITDA / PAT)"
+        v_lbl = "Valuation Check (P/E vs Industry)"
+        d_lbl = "Balance Sheet & Debt Health"
+        z_lbl = "52-Week Price Zone Position"
+        t_lbl = "Positive Growth Drivers (What to Track)"
+        r_lbl = "Key Risks to Watch (Checkpoints)"
+        val_txt = analytics["val_en"]
+        debt_badge = analytics["debt_en"]
+        note_txt = "Note: Purely data-backed educational analysis based on official exchange filings and public ratios. Not a price target or buy/sell recommendation."
+        zone_txt = (
+            f"CMP ₹{analytics['cmp']:,.2f} — Trading {analytics['from_h']:.1f}% below 52W High (₹{analytics['h52']:,.2f}) and {analytics['from_l']:.1f}% above 52W Low (₹{analytics['l52']:,.2f})"
+            if analytics["from_h"] is not None else ""
+        )
+
+    trig_li = "".join(f"<li style='margin-bottom:6px;'>{html.escape(t)}</li>" for t in triggers[:2])
+    risk_li = "".join(f"<li style='margin-bottom:6px;'>{html.escape(r)}</li>" for r in risks[:2])
+
+    tr_block = ""
+    if trig_li or risk_li:
+        tr_block = f"""
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px; margin-top:14px;">
+          <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:12px 14px;">
+            <div style="font-size:13.5px; font-weight:800; color:#166534; margin-bottom:7px;">&#9650; {html.escape(t_lbl)}</div>
+            <ul style="margin:0; padding-left:18px; font-size:13.5px; color:#1e293b; line-height:1.65;">{trig_li}</ul>
+          </div>
+          <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:12px 14px;">
+            <div style="font-size:13.5px; font-weight:800; color:#92400e; margin-bottom:7px;">&#9888; {html.escape(r_lbl)}</div>
+            <ul style="margin:0; padding-left:18px; font-size:13.5px; color:#1e293b; line-height:1.65;">{risk_li}</ul>
+          </div>
+        </div>
+        """
+
+    return f"""
+    <div style="margin:22px 0; background:#ffffff; border:1.5px solid #cbd5e1; border-top:4px solid #0f172a; border-radius:10px; padding:16px 18px; box-shadow:0 2px 8px rgba(15,23,42,0.04);">
+      <div style="font-size:17px; font-weight:800; color:#0f172a; margin-bottom:12px;">{html.escape(box_title)}</div>
+      <div style="display:grid; gap:8px; font-size:14px; color:#334155;">
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:9px 12px;">
+          <span style="color:#64748b; font-weight:700;">{html.escape(m_lbl)}:</span> <strong style="color:#0f172a;">EBITDA {html.escape(eb_str)} | PAT {html.escape(pat_str)}</strong>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:9px 12px;">
+          <span style="color:#64748b; font-weight:700;">{html.escape(v_lbl)}:</span> <strong style="color:#0f172a;">{html.escape(val_txt)}</strong>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:9px 12px;">
+          <span style="color:#64748b; font-weight:700;">{html.escape(d_lbl)}:</span> <strong style="color:#0f172a;">D/E {analytics['de_num']:.2f}</strong>
+          <span style="display:inline-block; background:{analytics['debt_col']}; color:#ffffff; font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:4px; margin-left:6px;">{html.escape(debt_badge)}</span>
+        </div>
+        {f'<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:9px 12px;"><span style="color:#64748b; font-weight:700;">{html.escape(z_lbl)}:</span> <strong style="color:#0f172a;">{html.escape(zone_txt)}</strong></div>' if zone_txt else ''}
+      </div>
+      {tr_block}
+      <p style="margin:12px 0 0 0; font-size:12px; color:#64748b; line-height:1.5;">{html.escape(note_txt)}</p>
+    </div>
+    """
+
+
 def _render_top_intro_panel_html(lang_code, is_default, summary_label, highlight_label, badge_title, lead_txt, high_list, hooks_list):
     disp = "block" if is_default else "none"
     hid = "" if is_default else ' hidden="hidden"'
@@ -1786,7 +1987,7 @@ def _render_top_intro_panel_html(lang_code, is_default, summary_label, highlight
     """
 
 
-def _render_bottom_analysis_panel_html(lang_code, is_default, faq_label, sections_list, faqs_list):
+def _render_bottom_analysis_panel_html(lang_code, is_default, faq_label, outlook_html, sections_list, faqs_list):
     disp = "block" if is_default else "none"
     hid = "" if is_default else ' hidden="hidden"'
     h2_tag = "h2" if is_default else "div"
@@ -1811,6 +2012,7 @@ def _render_bottom_analysis_panel_html(lang_code, is_default, faq_label, section
 
     return f"""
     <div class="mm-lang-pane" data-lang="{lang_code}" lang="{lang_code}" style="display:{disp};"{hid}>
+      {outlook_html}
       {sec_html}
       <div style="margin: 24px 0;">
         <{h2_tag} style="font-size: 19px; font-weight: 800; color: #0f172a; margin-bottom: 12px; border-left:4px solid #0f766e; padding-left:10px;">{html.escape(faq_label)}</{h2_tag}>
@@ -1820,7 +2022,7 @@ def _render_bottom_analysis_panel_html(lang_code, is_default, faq_label, section
     """
 
 
-def build_post_html(data, doc_type, screener_info, source_url, related_posts, comp_key="", scrip_key="", file_key="", scrip_code="", exchange="BSE"):
+def build_post_html(data, screener_info, analytics, source_url, related_posts, comp_key="", scrip_key="", file_key="", scrip_code="", exchange="BSE"):
     comp_name_raw = html.unescape(str(data.get("company_short_name", "Company"))).strip()
     comp_name = html.escape(comp_name_raw)
     res_date = html.escape(str(data.get("result_date", get_ist_now().strftime("%B %d, %Y"))))
@@ -1854,152 +2056,126 @@ def build_post_html(data, doc_type, screener_info, source_url, related_posts, co
     market_pos = html.escape(str(data.get("market_position_note", "")))
 
     uid = hashlib.md5((comp_name_raw + res_date + scrip_code + exchange).encode("utf-8")).hexdigest()[:8]
-    # __MM_THUMB_URL__ ને web_publisher.py દ્વારા સીધું https://marketmunafa.com/assets/thumbs/... થી બદલાશે
     hero_placeholder = "__MM_THUMB_URL__"
 
-    universal_data_blocks = []
+    rev = data.get("revenue", {"curr": "0", "prev": "0", "growth": "N/A", "difference": "0 Cr"})
+    gp = data.get("gross_profit", {"curr": "0", "prev": "0", "growth": "N/A", "difference": "0 Cr"})
+    np_d = data.get("net_profit", {"curr": "0", "prev": "0", "growth": "N/A", "difference": "0 Cr"})
+    debt_comp = data.get("debt_comparison") or {"curr": screener_info["curr_debt_num"], "prev": screener_info["prev_debt_num"]}
 
-    if doc_type == "order":
-        ord_info = data.get("order_details", {}) or {}
-        order_card = f"""
-        <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 18px; margin-bottom: 24px;">
-          <h2 style="margin: 0 0 12px 0; font-size: 18.5px; color: #0f172a; border-left:4px solid #0f766e; padding-left:10px;">{comp_name} Official {exchange} Order &amp; Contract Details</h2>
-          <table style="width:100%; border-collapse:collapse; font-size:14px;">
-            <tbody>
-              <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:9px 8px; color:#475569; font-weight:600; width:40%;">Company</td><td style="padding:9px 8px; color:#0f172a; font-weight:700;">{comp_name} ({price_disp})</td></tr>
-              <tr style="border-bottom:1px solid #e2e8f0; background:#f8fafc;"><td style="padding:9px 8px; color:#475569; font-weight:600;">Client / Awarding Entity</td><td style="padding:9px 8px; color:#0f172a;">{html.escape(str(ord_info.get("client_or_awarder", "Disclosed in Filing")))}</td></tr>
-              <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:9px 8px; color:#475569; font-weight:600;">Order Value</td><td style="padding:9px 8px; color:#0f766e; font-weight:700;">{html.escape(str(ord_info.get("order_value", f"As per {exchange} Filing")))}</td></tr>
-              <tr style="border-bottom:1px solid #e2e8f0; background:#f8fafc;"><td style="padding:9px 8px; color:#475569; font-weight:600;">Order Size vs Market Cap</td><td style="padding:9px 8px; color:#0f172a;">{html.escape(str(ord_info.get("order_to_mcap_ratio", "Disclosed in Filing")))}</td></tr>
-              <tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:9px 8px; color:#475569; font-weight:600;">Scope of Work</td><td style="padding:9px 8px; color:#0f172a;">{html.escape(str(ord_info.get("scope_of_work", "Commercial execution contract")))}</td></tr>
-              <tr style="background:#f8fafc;"><td style="padding:9px 8px; color:#475569; font-weight:600;">Execution Timeline</td><td style="padding:9px 8px; color:#0f172a;">{html.escape(str(ord_info.get("execution_timeline", "As per contract terms")))}</td></tr>
-            </tbody>
-          </table>
-        </div>
-        """
-        universal_data_blocks.append(order_card)
-        yoy_chart_url = ""
-    else:
-        rev = data.get("revenue", {"curr": "0", "prev": "0", "growth": "N/A", "difference": "0 Cr"})
-        gp = data.get("gross_profit", {"curr": "0", "prev": "0", "growth": "N/A", "difference": "0 Cr"})
-        np_d = data.get("net_profit", {"curr": "0", "prev": "0", "growth": "N/A", "difference": "0 Cr"})
-        debt_comp = data.get("debt_comparison") or {"curr": screener_info["curr_debt_num"], "prev": screener_info["prev_debt_num"]}
+    q_labels = data.get("quarter_chart_labels") or [prev_lbl, curr_lbl]
+    q_rev = data.get("quarter_chart_revenue") or [to_float(rev.get("prev")), to_float(rev.get("curr"))]
+    q_gp = data.get("quarter_chart_gross_profit") or [to_float(gp.get("prev")), to_float(gp.get("curr"))]
+    q_np = data.get("quarter_chart_net_profit") or [to_float(np_d.get("prev")), to_float(np_d.get("curr"))]
 
-        q_labels = data.get("quarter_chart_labels") or [prev_lbl, curr_lbl]
-        q_rev = data.get("quarter_chart_revenue") or [to_float(rev.get("prev")), to_float(rev.get("curr"))]
-        q_gp = data.get("quarter_chart_gross_profit") or [to_float(gp.get("prev")), to_float(gp.get("curr"))]
-        q_np = data.get("quarter_chart_net_profit") or [to_float(np_d.get("prev")), to_float(np_d.get("curr"))]
+    quarter_chart_url = build_quarterly_column_chart_url(comp_name_raw, q_labels, q_rev, q_gp, q_np)
+    yoy_chart_url = build_yoy_comparison_chart_url(comp_name_raw, prev_lbl, curr_lbl, rev, gp, np_d, debt_comp)
 
-        quarter_chart_url = build_quarterly_column_chart_url(comp_name_raw, q_labels, q_rev, q_gp, q_np)
-        yoy_chart_url = build_yoy_comparison_chart_url(comp_name_raw, prev_lbl, curr_lbl, rev, gp, np_d, debt_comp)
+    def growth_color(growth_str):
+        gs = str(growth_str).lower()
+        return "#b91c1c" if ("-" in gs or "loss" in gs and "reduced" not in gs) else "#0f766e"
 
-        def growth_color(growth_str):
-            return "#b91c1c" if "-" in str(growth_str) else "#0f766e"
+    # FIX: મોબાઈલમાં ડાબી કોલમ ક્યારેય ન કપાય તે માટે 4 ક્લીન કોલમ અને table-layout: fixed
+    result_card = f"""
+    <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 24px; box-sizing: border-box;">
+      <h2 style="margin: 0 0 8px 0; font-size: 18px; color: #0f172a; border-left:4px solid #0f766e; padding-left:10px;">{comp_name} {qtr_lbl} Official {exchange} Results ({res_type})</h2>
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; color: #64748b; font-size: 12.5px; margin-bottom: 10px;">
+        <span>{res_date} | Price: <strong style="color:#0f172a;">{price_disp}</strong></span>
+        <span>Figures in ₹ Crore</span>
+      </div>
+      <table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12.5px; text-align: right;">
+        <thead>
+          <tr style="border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; color: #0f172a; font-weight: 700; background: #f8fafc;">
+            <th style="text-align: left; padding: 8px 4px; width: 28%;">Metric</th>
+            <th style="padding: 8px 4px; width: 24%;">{curr_lbl}</th>
+            <th style="padding: 8px 4px; width: 24%;">{prev_lbl}</th>
+            <th style="padding: 8px 4px; width: 24%;">YoY %</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom: 1px solid #e2e8f0;">
+            <td style="text-align: left; padding: 9px 4px; color: #1e293b; font-weight: 700;">Revenue</td>
+            <td style="padding: 9px 4px; font-weight: 700; color: #0f172a;">₹{html.escape(str(rev.get('curr', '0')))}</td>
+            <td style="padding: 9px 4px; color: #64748b;">₹{html.escape(str(rev.get('prev', '0')))}</td>
+            <td style="padding: 9px 4px; font-weight: 700; color: {growth_color(rev.get('growth', ''))};">{html.escape(str(rev.get('growth', 'N/A')))}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #e2e8f0; background:#f8fafc;">
+            <td style="text-align: left; padding: 9px 4px; color: #1e293b; font-weight: 700;">EBITDA</td>
+            <td style="padding: 9px 4px; font-weight: 700; color: #0f172a;">₹{html.escape(str(gp.get('curr', '0')))}</td>
+            <td style="padding: 9px 4px; color: #64748b;">₹{html.escape(str(gp.get('prev', '0')))}</td>
+            <td style="padding: 9px 4px; font-weight: 700; color: {growth_color(gp.get('growth', ''))};">{html.escape(str(gp.get('growth', 'N/A')))}</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; padding: 9px 4px; color: #1e293b; font-weight: 700;">Net Profit</td>
+            <td style="padding: 9px 4px; font-weight: 700; color: #0f172a;">₹{html.escape(str(np_d.get('curr', '0')))}</td>
+            <td style="padding: 9px 4px; color: #64748b;">₹{html.escape(str(np_d.get('prev', '0')))}</td>
+            <td style="padding: 9px 4px; font-weight: 700; color: {growth_color(np_d.get('growth', ''))};">{html.escape(str(np_d.get('growth', 'N/A')))}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
-        result_card = f"""
-        <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; margin-bottom: 24px; box-sizing: border-box;">
-          <h2 style="margin: 0 0 8px 0; font-size: 18px; color: #0f172a; border-left:4px solid #0f766e; padding-left:10px;">{comp_name} {qtr_lbl} Official {exchange} Results ({res_type})</h2>
-          <div style="display: flex; justify-content: space-between; align-items: center; color: #64748b; font-size: 12.5px; margin-bottom: 10px;">
-            <span>{res_date} | Price: <strong style="color:#0f172a;">{price_disp}</strong></span>
-            <span>Figures in ₹ Crore</span>
-          </div>
-          <div style="width: 100%; overflow-x: auto;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: right;">
-              <thead>
-                <tr style="border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; color: #0f172a; font-weight: 700; background: #f8fafc;">
-                  <th style="text-align: left; padding: 9px 6px; white-space: nowrap;">Metric</th>
-                  <th style="padding: 9px 6px; white-space: nowrap;">{curr_lbl}</th>
-                  <th style="padding: 9px 6px; white-space: nowrap;">{prev_lbl}</th>
-                  <th style="padding: 9px 6px; white-space: nowrap;">Change</th>
-                  <th style="padding: 9px 6px; white-space: nowrap;">YoY %</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr style="border-bottom: 1px solid #e2e8f0;">
-                  <td style="text-align: left; padding: 10px 6px; color: #1e293b; font-weight: 600; white-space: nowrap;">Revenue</td>
-                  <td style="padding: 10px 6px; font-weight: 600; white-space: nowrap;">₹{html.escape(str(rev.get('curr', '0')))}</td>
-                  <td style="padding: 10px 6px; color: #64748b; white-space: nowrap;">₹{html.escape(str(rev.get('prev', '0')))}</td>
-                  <td style="padding: 10px 6px; font-weight: 600; white-space: nowrap;">{html.escape(str(rev.get('difference', '0')))}</td>
-                  <td style="padding: 10px 6px; font-weight: 700; white-space: nowrap; color: {growth_color(rev.get('growth', ''))};">{html.escape(str(rev.get('growth', 'N/A')))}</td>
-                </tr>
-                <tr style="border-bottom: 1px solid #e2e8f0; background:#f8fafc;">
-                  <td style="text-align: left; padding: 10px 6px; color: #1e293b; font-weight: 600; white-space: nowrap;">EBITDA</td>
-                  <td style="padding: 10px 6px; font-weight: 600; white-space: nowrap;">₹{html.escape(str(gp.get('curr', '0')))}</td>
-                  <td style="padding: 10px 6px; color: #64748b; white-space: nowrap;">₹{html.escape(str(gp.get('prev', '0')))}</td>
-                  <td style="padding: 10px 6px; font-weight: 600; white-space: nowrap;">{html.escape(str(gp.get('difference', '0')))}</td>
-                  <td style="padding: 10px 6px; font-weight: 700; white-space: nowrap; color: {growth_color(gp.get('growth', ''))};">{html.escape(str(gp.get('growth', 'N/A')))}</td>
-                </tr>
-                <tr>
-                  <td style="text-align: left; padding: 10px 6px; color: #1e293b; font-weight: 600; white-space: nowrap;">Net Profit (PAT)</td>
-                  <td style="padding: 10px 6px; font-weight: 600; white-space: nowrap;">₹{html.escape(str(np_d.get('curr', '0')))}</td>
-                  <td style="padding: 10px 6px; color: #64748b; white-space: nowrap;">₹{html.escape(str(np_d.get('prev', '0')))}</td>
-                  <td style="padding: 10px 6px; font-weight: 600; white-space: nowrap;">{html.escape(str(np_d.get('difference', '0')))}</td>
-                  <td style="padding: 10px 6px; font-weight: 700; white-space: nowrap; color: {growth_color(np_d.get('growth', ''))};">{html.escape(str(np_d.get('growth', 'N/A')))}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 22px; text-align: center;">
-          <h3 style="margin: 0 0 12px 0; font-size: 16.5px; color: #0f172a;">{comp_name} YoY Revenue, PAT &amp; Debt Comparison</h3>
-          <img src="{yoy_chart_url}" alt="{comp_name} Quarterly Results YoY Chart" width="750" height="420" loading="lazy" style="max-width: 100%; height: auto; border-radius: 8px;" />
-        </div>
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 22px; text-align: center;">
-          <h3 style="margin: 0 0 12px 0; font-size: 16.5px; color: #0f172a;">{comp_name} Multi-Quarter Earnings Trend</h3>
-          <img src="{quarter_chart_url}" alt="{comp_name} Multi-Quarter Profit Trend" width="750" height="420" loading="lazy" style="max-width: 100%; height: auto; border-radius: 8px;" />
-        </div>
-        """
-        universal_data_blocks.append(result_card)
+    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 22px; text-align: center;">
+      <h3 style="margin: 0 0 12px 0; font-size: 16.5px; color: #0f172a;">{comp_name} YoY Revenue, PAT &amp; Debt Comparison</h3>
+      <img src="{yoy_chart_url}" alt="{comp_name} Quarterly Results YoY Chart" width="750" height="420" loading="lazy" style="max-width: 100%; height: auto; border-radius: 8px;" />
+    </div>
+    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 22px; text-align: center;">
+      <h3 style="margin: 0 0 12px 0; font-size: 16.5px; color: #0f172a;">{comp_name} Multi-Quarter Earnings Trend</h3>
+      <img src="{quarter_chart_url}" alt="{comp_name} Multi-Quarter Profit Trend" width="750" height="420" loading="lazy" style="max-width: 100%; height: auto; border-radius: 8px;" />
+    </div>
+    """
 
     fundamentals_card = f"""
     <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; margin-bottom: 24px; box-sizing: border-box;">
       <h2 style="margin: 0 0 12px 0; font-size: 18px; color: #0f172a; border-left:4px solid #1d4ed8; padding-left:10px;">{comp_name} Valuation Ratios &amp; 52-Week Range</h2>
-      <table style="width: 100%; border-collapse: collapse; font-size: 13.5px;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
         <tbody>
           <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 8px 6px; color: #64748b;">Share Price</td><td style="padding: 8px 6px; text-align: right; font-weight: 700; color: #0f172a;">{price_disp}</td>
-            <td style="padding: 8px 6px; color: #64748b; border-left: 1px solid #e2e8f0;">52W High / Low</td><td style="padding: 8px 6px; text-align: right; font-weight: 600; color: #0f172a;">{high_52w} / {low_52w}</td>
+            <td style="padding: 8px 5px; color: #64748b;">Share Price</td><td style="padding: 8px 5px; text-align: right; font-weight: 700; color: #0f172a;">{price_disp}</td>
+            <td style="padding: 8px 5px; color: #64748b; border-left: 1px solid #e2e8f0;">52W High / Low</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{high_52w} / {low_52w}</td>
           </tr>
           <tr style="border-bottom: 1px solid #e2e8f0; background:#f8fafc;">
-            <td style="padding: 8px 6px; color: #64748b;">52W Position</td><td style="padding: 8px 6px; text-align: right; font-weight: 600; color: #0f172a;">{dist_high}</td>
-            <td style="padding: 8px 6px; color: #64748b; border-left: 1px solid #e2e8f0;">From 52W Low</td><td style="padding: 8px 6px; text-align: right; font-weight: 600; color: #0f766e;">{dist_low}</td>
+            <td style="padding: 8px 5px; color: #64748b;">52W Position</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{dist_high}</td>
+            <td style="padding: 8px 5px; color: #64748b; border-left: 1px solid #e2e8f0;">From 52W Low</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f766e;">{dist_low}</td>
           </tr>
           <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 8px 6px; color: #64748b;">Market Cap</td><td style="padding: 8px 6px; text-align: right; font-weight: 600; color: #0f172a;">{mkt_cap} ({cap_label})</td>
-            <td style="padding: 8px 6px; color: #64748b; border-left: 1px solid #e2e8f0;">ROE</td><td style="padding: 8px 6px; text-align: right; font-weight: 600; color: #0f172a;">{roe}</td>
+            <td style="padding: 8px 5px; color: #64748b;">Market Cap</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{mkt_cap} ({cap_label})</td>
+            <td style="padding: 8px 5px; color: #64748b; border-left: 1px solid #e2e8f0;">ROE</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{roe}</td>
           </tr>
           <tr style="border-bottom: 1px solid #e2e8f0; background:#f8fafc;">
-            <td style="padding: 8px 6px; color: #64748b;">Stock P/E</td><td style="padding: 8px 6px; text-align: right; font-weight: 600; color: #0f172a;">{pe_ratio}</td>
-            <td style="padding: 8px 6px; color: #64748b; border-left: 1px solid #e2e8f0;">Industry P/E</td><td style="padding: 8px 6px; text-align: right; font-weight: 600; color: #0f172a;">{ind_pe}</td>
+            <td style="padding: 8px 5px; color: #64748b;">Stock P/E</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{pe_ratio}</td>
+            <td style="padding: 8px 5px; color: #64748b; border-left: 1px solid #e2e8f0;">Industry P/E</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{ind_pe}</td>
           </tr>
           <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 8px 6px; color: #64748b;">EPS (TTM)</td><td style="padding: 8px 6px; text-align: right; font-weight: 600; color: #0f172a;">{eps}</td>
-            <td style="padding: 8px 6px; color: #64748b; border-left: 1px solid #e2e8f0;">Book Value</td><td style="padding: 8px 6px; text-align: right; font-weight: 600; color: #0f172a;">{book_value} ({pb_ratio}x)</td>
+            <td style="padding: 8px 5px; color: #64748b;">EPS (TTM)</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{eps}</td>
+            <td style="padding: 8px 5px; color: #64748b; border-left: 1px solid #e2e8f0;">Book Value</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{book_value} ({pb_ratio}x)</td>
           </tr>
           <tr style="background:#f8fafc;">
-            <td style="padding: 8px 6px; color: #64748b;">Debt / Equity</td><td style="padding: 8px 6px; text-align: right; font-weight: 600; color: #0f172a;">{de_ratio} ({total_debt})</td>
-            <td style="padding: 8px 6px; color: #64748b; border-left: 1px solid #e2e8f0;">Div Yield / FV</td><td style="padding: 8px 6px; text-align: right; font-weight: 600; color: #0f172a;">{div_yield} (₹{face_val})</td>
+            <td style="padding: 8px 5px; color: #64748b;">Debt / Equity</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{de_ratio} ({total_debt})</td>
+            <td style="padding: 8px 5px; color: #64748b; border-left: 1px solid #e2e8f0;">Div Yield / FV</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{div_yield} (₹{face_val})</td>
           </tr>
         </tbody>
       </table>
       <p style="margin: 11px 0 0 0; font-size: 14px; color: #334155; line-height:1.65;"><strong>Fundamental Overview:</strong> {market_pos} {fund_impact}</p>
     </div>
     """
-    universal_data_blocks.append(fundamentals_card)
 
     lang_packs = data.get("lang_packs") or {}
     en_p = lang_packs.get("en") or {}
     gu_p = lang_packs.get("gu") or {}
     hi_p = lang_packs.get("hi") or {}
 
-    # English ડિફોલ્ટ (ટાઈટલ અને Google Language Detection સાથે 100% મેળ); એક ક્લિકમાં ગુજરાતી અને हिन्दी
     top_en = _render_top_intro_panel_html("en", True, "Executive Summary", "Key Financial Highlights", f"{comp_name_raw} at a Glance", en_p.get("lead", ""), en_p.get("highlights", []), en_p.get("hooks", []))
     top_gu = _render_top_intro_panel_html("gu", False, "મુખ્ય સારાંશ", "રોકાણકારો માટે મહત્વના મુદ્દા", f"{comp_name_raw} એક નજરમાં", gu_p.get("lead", ""), gu_p.get("highlights", []), gu_p.get("hooks", []))
     top_hi = _render_top_intro_panel_html("hi", False, "मुख्य सारांश", "निवेशकों के लिए प्रमुख बिंदु", f"{comp_name_raw} एक नज़र में", hi_p.get("lead", ""), hi_p.get("highlights", []), hi_p.get("hooks", []))
 
-    bot_en = _render_bottom_analysis_panel_html("en", True, f"Frequently Asked Questions ({comp_name_raw})", en_p.get("sections", []), en_p.get("faqs", []))
-    bot_gu = _render_bottom_analysis_panel_html("gu", False, f"{comp_name_raw} શેર વિશે વારંવાર પૂછાતા પ્રશ્નો (FAQs)", gu_p.get("sections", []), gu_p.get("faqs", []))
-    bot_hi = _render_bottom_analysis_panel_html("hi", False, f"{comp_name_raw} शेयर से जुड़े मुख्य प्रश्न (FAQs)", hi_p.get("sections", []), hi_p.get("faqs", []))
+    out_en = render_sebi_safe_result_outlook_box(analytics, en_p, "en", comp_name_raw)
+    out_gu = render_sebi_safe_result_outlook_box(analytics, gu_p, "gu", comp_name_raw)
+    out_hi = render_sebi_safe_result_outlook_box(analytics, hi_p, "hi", comp_name_raw)
+
+    bot_en = _render_bottom_analysis_panel_html("en", True, f"Frequently Asked Questions ({comp_name_raw})", out_en, en_p.get("sections", []), en_p.get("faqs", []))
+    bot_gu = _render_bottom_analysis_panel_html("gu", False, f"{comp_name_raw} શેર વિશે વારંવાર પૂછાતા પ્રશ્નો (FAQs)", out_gu, gu_p.get("sections", []), gu_p.get("faqs", []))
+    bot_hi = _render_bottom_analysis_panel_html("hi", False, f"{comp_name_raw} शेयर से जुड़े मुख्य प्रश्न (FAQs)", out_hi, hi_p.get("sections", []), hi_p.get("faqs", []))
 
     related_li = ""
     for rp in (related_posts or [])[:3]:
@@ -2014,7 +2190,8 @@ def build_post_html(data, doc_type, screener_info, source_url, related_posts, co
       <strong>Also Read on Market Munafa</strong>
       <ul style="margin: 8px 0 0 0; padding-left: 20px; line-height: 1.75;">
         {related_li}
-        <li style="margin-bottom:6px;"><a href="{BLOG_BASE_URL}/tools.html#research" style="color:#0f766e; font-weight:700; text-decoration:none;">Free Stock Research Tool &amp; Live Fundamental Data</a></li>
+        <li style="margin-bottom:6px;"><a href="{BLOG_BASE_URL}/results.html" style="color:#0f766e; font-weight:700; text-decoration:none;">Live Quarterly Financial Results Dashboard (YoY, QoQ &amp; Debt-Free)</a></li>
+        <li style="margin-bottom:6px;"><a href="{BLOG_BASE_URL}/orders.html" style="color:#1d4ed8; font-weight:700; text-decoration:none;">Corporate Order Wins Tracker (1M, 3M, 6M &amp; 1Y)</a></li>
         <li><a href="{BLOG_BASE_URL}/tools.html" style="color:#1d4ed8; font-weight:600; text-decoration:none;">Fundamental Scorecard, Stock Average, Pivot Point &amp; SIP Calculators</a></li>
       </ul>
     </div>
@@ -2046,6 +2223,7 @@ def build_post_html(data, doc_type, screener_info, source_url, related_posts, co
             "description": meta_desc_clean,
             "articleSection": "Indian Stock Market",
             "inLanguage": "en-IN",
+            "isAccessibleForFree": True,
             "datePublished": iso_time,
             "dateModified": iso_time,
             "image": [hero_placeholder],
@@ -2075,7 +2253,7 @@ def build_post_html(data, doc_type, screener_info, source_url, related_posts, co
     </figure>
     """
 
-    meta_comment = f"<!-- MM_META:type={doc_type}|comp_key={comp_key}|scrip={scrip_key}|file={file_key}|comp_name={comp_name} -->"
+    meta_comment = f"<!-- MM_META:type=result|comp_key={comp_key}|scrip={scrip_key}|file={file_key}|comp_name={comp_name} -->"
 
     html_body = f"""
     {meta_comment}
@@ -2111,7 +2289,8 @@ def build_post_html(data, doc_type, screener_info, source_url, related_posts, co
       {top_gu}
       {top_hi}
 
-      {"".join(universal_data_blocks)}
+      {result_card}
+      {fundamentals_card}
 
       {bot_en}
       {bot_gu}
@@ -2145,9 +2324,9 @@ def build_post_html(data, doc_type, screener_info, source_url, related_posts, co
 
 
 # ==========================================
-# 9. TELEGRAM & WEBSITE PUBLISHER (CLOUDFLARE + GITHUB)
+# 10. TELEGRAM & WEBSITE PUBLISHER
 # ==========================================
-def send_telegram_gujarati(data, doc_type, screener_info, live_url, source_url, local_thumb_path, chart_url, exchange="BSE"):
+def send_telegram_gujarati(data, screener_info, live_url, source_url, local_thumb_path, chart_url, exchange="BSE"):
     if not SEND_TO_TELEGRAM or not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
         return
     comp_name = html.escape(str(data.get("company_short_name", "Company")))
@@ -2166,31 +2345,19 @@ def send_telegram_gujarati(data, doc_type, screener_info, live_url, source_url, 
     guj_summary = html.escape(str(data.get("gujarati_summary", "")))
     guj_view = html.escape(str(data.get("gujarati_balance_view", "")))
 
-    if doc_type == "order":
-        header_title = f"🏆 <b>{comp_name} - નવો ઓર્ડર / કોન્ટ્રેક્ટ અપડેટ</b>"
-        ord_info = data.get("order_details", {}) or {}
-        dynamic_block_gu = (
-            f"📦 <b>ઓર્ડરની વિગત:</b> {html.escape(str(ord_info.get('order_value', '-')))} "
-            f"({html.escape(str(ord_info.get('client_or_awarder', '-')))})\n\n"
-        )
-    else:
-        header_title = f"📊 <b>{comp_name} - {qtr_lbl} ઓફિશિયલ {exchange} PDF રિઝલ્ટ</b>"
-        rev = data.get("revenue", {"curr": "0", "prev": "0", "growth": "N/A"})
-        gp = data.get("gross_profit", {"curr": "0", "prev": "0", "growth": "N/A"})
-        np_d = data.get("net_profit", {"curr": "0", "prev": "0", "growth": "N/A"})
-        dynamic_block_gu = (
-            f"📈 <b>નાણાકીય કામગીરી ({curr_lbl} vs {prev_lbl}):</b>\n"
-            f"• <b>આવક (Revenue):</b> ₹{html.escape(str(rev.get('curr', '0')))} Cr ({html.escape(str(rev.get('growth', 'N/A')))} YoY)\n"
-            f"• <b>EBITDA:</b> ₹{html.escape(str(gp.get('curr', '0')))} Cr ({html.escape(str(gp.get('growth', 'N/A')))} YoY)\n"
-            f"• <b>ચોખ્ખો નફો (PAT):</b> ₹{html.escape(str(np_d.get('curr', '0')))} Cr (<b>{html.escape(str(np_d.get('growth', 'N/A')))} YoY</b>)\n\n"
-        )
+    rev = data.get("revenue", {"curr": "0", "prev": "0", "growth": "N/A"})
+    gp = data.get("gross_profit", {"curr": "0", "prev": "0", "growth": "N/A"})
+    np_d = data.get("net_profit", {"curr": "0", "prev": "0", "growth": "N/A"})
 
     msg_html = (
-        f"{header_title}\n"
+        f"📊 <b>{comp_name} - {qtr_lbl} ઓફિશિયલ {exchange} PDF રિઝલ્ટ</b>\n"
         f"━━━━━━━━━━━━━━━━━━━━\n"
         f"📅 <b>તારીખ:</b> {res_date} | 💰 <b>ભાવ:</b> {price_disp}\n"
         f"📊 <b>52W High/Low:</b> {high_52w} / {low_52w}\n\n"
-        f"{dynamic_block_gu}"
+        f"📈 <b>નાણાકીય કામગીરી ({curr_lbl} vs {prev_lbl}):</b>\n"
+        f"• <b>આવક (Revenue):</b> ₹{html.escape(str(rev.get('curr', '0')))} Cr ({html.escape(str(rev.get('growth', 'N/A')))} YoY)\n"
+        f"• <b>EBITDA:</b> ₹{html.escape(str(gp.get('curr', '0')))} Cr ({html.escape(str(gp.get('growth', 'N/A')))} YoY)\n"
+        f"• <b>ચોખ્ખો નફો (PAT):</b> ₹{html.escape(str(np_d.get('curr', '0')))} Cr (<b>{html.escape(str(np_d.get('growth', 'N/A')))} YoY</b>)\n\n"
         f"🔍 <b>Mkt Cap:</b> {mkt_cap} | <b>P/E:</b> {pe_ratio} | <b>ROE:</b> {roe}\n"
         f"🏦 <b>Debt-to-Equity:</b> {de_ratio} ({total_debt})\n\n"
         f"📝 <b>સારાંશ:</b> {guj_summary}\n"
@@ -2236,11 +2403,10 @@ def get_existing_site_posts():
             labels_list = post.get("labels", [])
             t_low = title_str.lower()
             lbl_low = " ".join(str(x).lower() for x in (labels_list or []))
-            p_type = "order" if ("share order" in lbl_low or any(w in t_low for w in ("order", "contract", "award", "loa"))) else "result"
-
-            title_ck = normalize_company_key(title_str, p_type)
-            if title_ck:
-                state["comp_keys"].add(title_ck)
+            if "stocks result" in lbl_low or any(w in t_low for w in ("q1", "q2", "q3", "q4", "result", "revenue", "pat")):
+                title_ck = normalize_company_key(title_str, "result")
+                if title_ck:
+                    state["comp_keys"].add(title_ck)
 
             if len(state["recent_posts"]) < 30 and title_str and post.get("url"):
                 state["recent_posts"].append({
@@ -2265,13 +2431,10 @@ def is_already_on_site_or_db(item_id, comp_key, scrip_key, file_key, site_state)
     return False, ""
 
 
-def select_approved_labels(doc_type, screener_info):
-    if doc_type == "order":
-        labels = ["MARKET NEWS"]
-    else:
-        labels = ["STOCKS RESULT", "MARKET NEWS"]
-        if screener_info.get("debt_to_equity_num", 1.0) <= 0.25:
-            labels.append("DEBT FREE 10 STOCKS")
+def select_approved_labels(screener_info):
+    labels = ["STOCKS RESULT", "MARKET NEWS"]
+    if screener_info.get("debt_to_equity_num", 1.0) <= 0.25:
+        labels.append("DEBT FREE 10 STOCKS")
     return [lb for lb in labels if lb in APPROVED_LABELS][:3]
 
 
@@ -2287,19 +2450,19 @@ def pick_related_posts(recent_posts, labels, max_links=3):
     return [p for _, p in scored[:max_links]]
 
 
-def publish_item(item, doc_type, ai_data, screener_info, site_state, item_id, comp_key, scrip_key, file_key, scrip_code, theme_index):
+def publish_item(item, ai_data, screener_info, site_state, item_id, comp_key, scrip_key, file_key, scrip_code, theme_index):
     source_url = item["link"]
     exchange = item.get("exchange", "BSE")
     c_short = ai_data.get("company_short_name") or screener_info.get("screener_company_name") or item["title"]
-    raw_title = ai_data.get("seo_title") or (
-        f"{c_short} Order Filing & Financial Overview" if doc_type == "order" else f"{c_short} Quarterly Results & Fundamental Analysis"
-    )
+    raw_title = ai_data.get("seo_title") or f"{c_short} Quarterly Results & Fundamental Analysis"
     clean_title = re.sub(r"[\r\n\t]+", " ", re.sub(r"<[^>]+>", "", html.unescape(str(raw_title)))).strip()[:120]
-    labels = select_approved_labels(doc_type, screener_info)
+    labels = select_approved_labels(screener_info)
     related_posts = pick_related_posts(site_state.get("recent_posts", []), labels, max_links=3)
 
+    analytics = compute_sebi_safe_result_analytics(ai_data, screener_info)
+
     slug_id = hashlib.md5(f"{c_short}|{scrip_code}|{item_id}".encode("utf-8")).hexdigest()[:10]
-    thumb_badge = ai_data.get("thumb_badge") or ("ORDER FILING" if doc_type == "order" else "Q2 RESULTS")
+    thumb_badge = ai_data.get("thumb_badge") or "Q2 RESULTS"
     thumb_hl = ai_data.get("thumb_headline") or clean_title[:45]
     local_thumb_path = create_local_thumbnail(
         comp_short=c_short,
@@ -2314,8 +2477,8 @@ def publish_item(item, doc_type, ai_data, screener_info, site_state, item_id, co
 
     article_html, yoy_chart_url, meta_desc = build_post_html(
         ai_data,
-        doc_type,
         screener_info,
+        analytics,
         source_url,
         related_posts=related_posts,
         comp_key=comp_key,
@@ -2338,14 +2501,14 @@ def publish_item(item, doc_type, ai_data, screener_info, site_state, item_id, co
         if live_url:
             mark_posted(item_id, comp_key, scrip_key, file_key, item["title"], source_url)
             site_state["recent_posts"].insert(0, {"title": clean_title, "url": live_url, "labels": labels})
-            log.info("✅ Published 200/200 Verified Post on marketmunafa.com (%s | %s) | Labels: %s | URL: %s", exchange, doc_type, labels, live_url)
+            log.info("✅ Published 200/200 Verified RESULT Post on marketmunafa.com (%s) | Labels: %s | URL: %s", exchange, labels, live_url)
 
-    send_telegram_gujarati(ai_data, doc_type, screener_info, live_url, source_url, local_thumb_path, yoy_chart_url, exchange=exchange)
+    send_telegram_gujarati(ai_data, screener_info, live_url, source_url, local_thumb_path, yoy_chart_url, exchange=exchange)
     return bool(live_url)
 
 
 # ==========================================
-# 10. MAIN RUNNER (BSE + NSE FINANCIAL RESULTS)
+# 11. MAIN RUNNER (BSE + NSE FINANCIAL RESULTS ONLY)
 # ==========================================
 def run():
     init_db()
@@ -2363,7 +2526,7 @@ def run():
     log.info("Scanning existing posts on Market Munafa Website...")
     site_state = get_existing_site_posts()
 
-    all_items = fetch_bse_json_announcements()
+    all_items = fetch_bse_json_results()
     for kind, feed_url in FEEDS:
         try:
             items = parse_feed(feed_url, kind)
@@ -2387,15 +2550,14 @@ def run():
             log.warning("🛑 Daily Gemini limit (%d/day) reached mid-run. Stopping cleanly.", GEMINI_MAX_PER_DAY)
             break
 
-        doc_type = classify_item(item)
-        if not doc_type:
+        if not is_valid_result_item(item):
             continue
 
         exchange = item.get("exchange", "BSE")
         comp_basis = item.get("company_raw") or item["title"]
-        comp_key = normalize_company_key(comp_basis, doc_type)
+        comp_key = normalize_company_key(comp_basis, "result")
         scrip_code = item.get("scrip_code") or extract_scrip_code(item["title"])
-        scrip_key = f"{doc_type}_{scrip_code}" if scrip_code else ""
+        scrip_key = f"result_{scrip_code}" if scrip_code else ""
         file_key = extract_file_key(item["link"])
         item_id = make_item_id(comp_key, file_key, item)
 
@@ -2416,12 +2578,12 @@ def run():
                 continue
 
             effective_scrip = scrip_code or screener_info.get("bse_code", "")
-            effective_scrip_key = f"{doc_type}_{effective_scrip}" if effective_scrip else scrip_key
+            effective_scrip_key = f"result_{effective_scrip}" if effective_scrip else scrip_key
             if effective_scrip_key and effective_scrip_key in site_state["scrip_keys"]:
                 continue
 
             if screener_info.get("screener_company_name"):
-                scr_comp_key = normalize_company_key(screener_info["screener_company_name"], doc_type)
+                scr_comp_key = normalize_company_key(screener_info["screener_company_name"], "result")
                 if scr_comp_key and scr_comp_key in site_state["comp_keys"]:
                     continue
 
@@ -2433,20 +2595,19 @@ def run():
                 continue
 
             ai_data = generate_and_verify_200_of_200(
-                item["title"], effective_scrip, doc_type, source_text, pdf_bytes, screener_info, pdf_text_len, exchange=exchange
+                item["title"], effective_scrip, source_text, pdf_bytes, screener_info, pdf_text_len, exchange=exchange
             )
             if not ai_data:
                 continue
 
             ai_comp_name = str(ai_data.get("company_short_name") or "").strip()
-            ai_comp_key = normalize_company_key(ai_comp_name, doc_type) if ai_comp_name else ""
+            ai_comp_key = normalize_company_key(ai_comp_name, "result") if ai_comp_name else ""
             if ai_comp_key and ai_comp_key in site_state["comp_keys"]:
                 continue
 
             final_comp_key = ai_comp_key or comp_key
             ok = publish_item(
                 item=item,
-                doc_type=doc_type,
                 ai_data=ai_data,
                 screener_info=screener_info,
                 site_state=site_state,
@@ -2476,7 +2637,7 @@ def run():
         except Exception:
             log.exception("Item processing failed: %s", item["title"])
 
-    log.info("Run finished cleanly. Total 200/200 verified posts published on marketmunafa.com: %d", published_count)
+    log.info("Run finished cleanly. Total 200/200 verified RESULT posts published on marketmunafa.com: %d", published_count)
 
 
 if __name__ == "__main__":
