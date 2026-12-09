@@ -135,7 +135,7 @@ LANG_UI = {
         "name": "English", "btn": "English", "in_lang": "en-IN",
         "font_css": "'Inter', 'Segoe UI', Roboto, Arial, sans-serif",
         "updated_lbl": "Updated", "by_lbl": "By",
-        "summary_lbl": "Executive Summary", "highlights_lbl": "Key Financial Highlights",
+        "summary_lbl": "Quick Take", "highlights_lbl": "Key Numbers to Know",
         "glance_suffix": "at a Glance", "faq_prefix": "Frequently Asked Questions",
         "res_card_title": "{comp} {qtr} Official {ex} Results ({rtype})",
         "price_lbl": "Price", "unit_lbl": "Figures in ₹ Crore",
@@ -158,7 +158,7 @@ LANG_UI = {
         "name": "Gujarati", "btn": "ગુજરાતી", "in_lang": "gu-IN",
         "font_css": "'Noto Sans Gujarati', 'Inter', 'Segoe UI', Roboto, Arial, sans-serif",
         "updated_lbl": "અપડેટ", "by_lbl": "લેખક",
-        "summary_lbl": "મુખ્ય સારાંશ", "highlights_lbl": "રોકાણકારો માટે મહત્વના મુદ્દા",
+        "summary_lbl": "ટૂંકમાં", "highlights_lbl": "જાણવા જેવા મુખ્ય આંકડા",
         "glance_suffix": "એક નજરમાં", "faq_prefix": "વારંવાર પૂછાતા પ્રશ્નો (FAQs)",
         "res_card_title": "{comp} {qtr} સત્તાવાર {ex} પરિણામો ({rtype})",
         "price_lbl": "શેર ભાવ", "unit_lbl": "આંકડા ₹ કરોડમાં",
@@ -181,7 +181,7 @@ LANG_UI = {
         "name": "Hindi", "btn": "हिन्दी", "in_lang": "hi-IN",
         "font_css": "'Noto Sans Devanagari', 'Inter', 'Segoe UI', Roboto, Arial, sans-serif",
         "updated_lbl": "अपडेट", "by_lbl": "लेखक",
-        "summary_lbl": "मुख्य सारांश", "highlights_lbl": "निवेशकों के लिए प्रमुख बिंदु",
+        "summary_lbl": "संक्षेप में", "highlights_lbl": "जानने लायक मुख्य आंकड़े",
         "glance_suffix": "एक नज़र में", "faq_prefix": "अक्सर पूछे जाने वाले सवाल (FAQs)",
         "res_card_title": "{comp} {qtr} आधिकारिक {ex} नतीजे ({rtype})",
         "price_lbl": "शेयर भाव", "unit_lbl": "आंकड़े ₹ करोड़ में",
@@ -252,7 +252,7 @@ MIN_MARKET_CAP_CR = float(os.getenv("MIN_MARKET_CAP_CR", "500.0"))
 MAX_POSTS_PER_RUN = int(os.getenv("MAX_POSTS_PER_RUN", "4"))
 REQUIRED_TOTAL_SCORE = 200
 MAX_AUDIT_FIX_ROUNDS = 4
-MIN_ENGLISH_WORDS = 460
+MIN_ENGLISH_WORDS = 420
 
 FEEDS = [
     ("result", "https://www.bseindia.com/Data/XML/FinancialResultsFeed.aspx"),
@@ -307,6 +307,16 @@ BANNED_AI_AND_POLICY_PHRASES = [
     "flight platforms", "nocturnal and diurnal", "inclement weather", "supplant",
     "investors reacted positively", "investors responded positively",
     "સકારાત્મક પ્રતિક્રિયા આપી", "सकारात्मक प्रतिक्रिया दी",
+    # Subtle AI connectors & corporate fillers that make text feel bot-written
+    "moreover,", "furthermore,", "additionally,", "notably,", "crucially,",
+    "in essence,", "ultimately,", "to sum up,", "key takeaways", "executive summary",
+    "let's dive", "dive into", "vibrant", "synergy", "cutting-edge", "seamless",
+    "unlock the potential", "in the realm of", "spearhead", "boasts",
+    "operational efficiency", "cost optimization", "growth trajectory",
+    "disciplined capital allocation", "meaningful expansion", "healthy momentum",
+    "showcasing its", "demonstrating its", "underscoring its", "amidst a",
+    "વધુમાં જણાવીએ તો", "ખાસ નોંધનીય છે કે", "એકંદરે જોઈએ તો", "સરવાળે કહીએ તો",
+    "इसके अलावा,", "अधिक महत्वपूर्ण बात यह है", "संक्षेप में कहें तो", "कुल मिलाकर देखें तो",
 ]
 
 DANGLING_META_ENDINGS = {
@@ -341,6 +351,15 @@ AUTO_REPLACE_CLICHES = [
     (r"\bentails\b", "covers"),
     (r"\bsupplant\b", "replace"),
     (r"\bundue pressure\b", "strain"),
+    (r"\bmoreover,\s*", "Also, "),
+    (r"\bfurthermore,\s*", "On top of that, "),
+    (r"\badditionally,\s*", "Also, "),
+    (r"\bnotably,\s*", ""),
+    (r"\bamidst\b", "amid"),
+    (r"\bshowcasing\b", "showing"),
+    (r"\bdemonstrating\b", "showing"),
+    (r"\boperational efficiency\b", "better cost control"),
+    (r"\bgrowth trajectory\b", "growth pace"),
 ]
 
 ARABIC_URDU_RE = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]")
@@ -830,7 +849,17 @@ def shorten_period_label(lbl):
     s = str(lbl or "").strip()
     if not s:
         return "Current"
-    m_date = re.search(r"(?:30|31|28|29)?[\s./-]*(0?3|0?6|0?9|12)[\s./-]*(20\d{2}|\d{2})\b", s)
+    # 1. Day Month Year or Month Day, Year with explicit 4-digit year FIRST (avoids "September 30, 2026" -> "Sep 2030")
+    m_dmy4 = re.search(
+        r"\b(?:\d{1,2}(?:st|nd|rd|th)?[\s,./-]+)?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,./-]+(?:\d{1,2}(?:st|nd|rd|th)?[\s,./-]+)?(20\d{2})\b",
+        s,
+        flags=re.I,
+    )
+    if m_dmy4:
+        return f"{m_dmy4.group(1).capitalize()[:3]} {m_dmy4.group(2)}"
+
+    # 2. Numeric DD-MM-YYYY / DD.MM.YY
+    m_date = re.search(r"\b(?:30|31|28|29)[\s./-]+(0?3|0?6|0?9|12)[\s./-]+(20\d{2}|\d{2})\b", s)
     if m_date:
         mm = int(m_date.group(1))
         yy = m_date.group(2)
@@ -839,13 +868,17 @@ def shorten_period_label(lbl):
         month_map = {3: "Mar", 6: "Jun", 9: "Sep", 12: "Dec"}
         return f"{month_map.get(mm, 'Sep')} {yy}"
 
-    m_word = re.search(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,/-]*(\d{1,2}[\s,/-]*)?(20\d{2}|\d{2})\b", s, flags=re.I)
-    if m_word:
-        mon = m_word.group(1).capitalize()[:3]
-        yy = m_word.group(3)
-        if len(yy) == 2:
-            yy = "20" + yy
-        return f"{mon} {yy}"
+    # 3. Short "Sep 26" or "Sep-26"
+    m_word2 = re.search(
+        r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,/-]+(\d{2})\b",
+        s,
+        flags=re.I,
+    )
+    if m_word2:
+        yy_int = int(m_word2.group(2))
+        if 20 <= yy_int <= 29:
+            return f"{m_word2.group(1).capitalize()[:3]} 20{m_word2.group(2)}"
+
     return s[:12]
 
 
@@ -1463,22 +1496,78 @@ def _period_to_ym(period_label):
 def extract_quarter_period_from_text(text):
     """ટાઇટલ/ડિસ્ક્રિપ્શન/PDF માંથી ક્વાર્ટર એન્ડેડ પીરિયડ ('Sep 2026' વગેરે) શોધે છે."""
     s = str(text or "")
+    # A. "Ended 30Th September, 2026" / "Ended September 30, 2026" / "Ended 30-09-2026"
     m_end = re.search(
-        r"(?:quarter|period|half\s*year|nine\s*months?)\s*(?:ended|ending)\s*(?:on\s*)?"
-        r"((?:30|31|28|29)?[\s./-]*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,./-]*(?:20\d{2}|\d{2})"
+        r"(?:ended|ending)\s*(?:on\s*)?"
+        r"((?:\d{1,2}(?:st|nd|rd|th)?[\s,./-]+)?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,./-]+(?:\d{1,2}(?:st|nd|rd|th)?[\s,./-]+)?(?:20\d{2})"
         r"|(?:30|31|28|29)[\s./-]+(?:0?3|0?6|0?9|12)[\s./-]+(?:20\d{2}|\d{2}))",
         s,
         flags=re.I,
     )
     if m_end:
-        return shorten_period_label(m_end.group(1))
+        parsed = shorten_period_label(m_end.group(1))
+        if _period_to_ym(parsed):
+            return parsed
+
+    # B. Explicit "Q2 FY27" style
     mq = re.search(r"\b(Q[1-4]\s*FY\s*\d{2,4})\b", s, flags=re.I)
     if mq:
         ym = _period_to_ym(mq.group(1))
         if ym:
             mon_rev = {3: "Mar", 6: "Jun", 9: "Sep", 12: "Dec"}
             return f"{mon_rev.get(ym[1], 'Sep')} {ym[0]}"
+
+    # C. Standalone quarter-end month+year ("30th September, 2026", "September 30, 2026")
+    m_any = re.search(
+        r"\b(?:\d{1,2}(?:st|nd|rd|th)?[\s,./-]+)?(Mar|Jun|Sep|Dec)[a-z]*[\s,./-]+(?:\d{1,2}(?:st|nd|rd|th)?[\s,./-]+)?(20\d{2})\b",
+        s,
+        flags=re.I,
+    )
+    if m_any:
+        return f"{m_any.group(1).capitalize()[:3]} {m_any.group(2)}"
     return ""
+
+
+def has_prior_bse_result_in_45_days(scrip_code):
+    """
+    BSE ના સત્તાવાર API પર ચેક કરે છે કે આ કંપની (scrip_code) નું નાણાકીય રિઝલ્ટ
+    3 થી 45 દિવસ પહેલાં પહેલેથી જ BSE પર આવી ગયું હતું કે નહીં (દા.ત. 13 Nov નું રિઝલ્ટ 9 Dec પર ફરી આવે તો).
+    """
+    sc = re.sub(r"\D", "", str(scrip_code or "")).strip()
+    if len(sc) != 6:
+        return False, ""
+    ist_now = get_ist_now()
+    to_dt_str = (ist_now - timedelta(days=3)).strftime("%Y%m%d")
+    from_dt_str = (ist_now - timedelta(days=45)).strftime("%Y%m%d")
+    api_url = (
+        f"https://api.bseindia.com/BseIndiaAPI/api/AnnSubCategoryGetData/w"
+        f"?pageno=1&strCat=Result&strPrevDate={from_dt_str}&strScrip={sc}&strSearch=P&strToDate={to_dt_str}&strType=C&subcategory=-1"
+    )
+    try:
+        res = get_url(api_url)
+        rows = res.json().get("Table", []) if isinstance(res.json(), dict) else []
+        skip_words = (
+            "investor meet", "earning call", "earnings call", "conference call",
+            "audio recording", "transcript", "prior intimation", "newspaper publication",
+            "trading window", "board meeting intimation", "intimation of board meeting",
+        )
+        result_hits = (
+            "financial result", "unaudited financial", "audited financial",
+            "quarterly result", "half year", "standalone", "consolidated",
+        )
+        for r in rows:
+            sub = str(r.get("NEWSSUB") or "").strip()
+            head = str(r.get("HEADLINE") or "").strip()
+            more = str(r.get("MORE") or "").strip()
+            dt_str = str(r.get("NEWS_DT") or r.get("DT_TM") or "").strip()[:10]
+            blob = f"{sub} {head} {more}".lower()
+            if any(w in blob for w in skip_words):
+                continue
+            if any(w in blob for w in result_hits):
+                return True, f"Prior BSE Result already disseminated on {dt_str or 'earlier date'}: {sub[:80]}"
+    except Exception as exc:
+        log.warning("BSE 45-day prior result check warning (%s): %s", sc, exc)
+    return False, ""
 
 
 def is_quarter_already_on_screener(period_label, screener_info):
@@ -2206,8 +2295,8 @@ def step1_draft_organic_english(company_title, scrip_code, source_text, pdf_byte
     opener_hint = open_styles[int(item_id[:2], 16) % len(open_styles)] if item_id else open_styles[0]
 
     prompt = f"""
-You are a veteran Indian Chartered Accountant and Mumbai earnings-desk journalist writing fast, sharp, 100% HUMAN quarterly results news for Mint / Business Standard.
-Your writing MUST read like a real human beat reporter — NEVER like an AI summary or corporate press release.
+You are Sachin Patel, an Indian equity analyst and market writer explaining quarterly results directly to retail investors in plain, clear, 100% HUMAN language.
+Your article MUST sound like a real human writer sitting at a desk talking straight to investors — NEVER like an AI bot, corporate PR note, or textbook report.
 Inspect EVERY PAGE of the attached official {exchange} Financial Results PDF for {c_clean} ({exchange}{': ' + scrip_code if scrip_code else ''}).
 
 OPENING STYLE FOR THIS STORY:
@@ -2224,15 +2313,16 @@ CRITICAL UNIT CONVERSION RULE (ZERO 100x ERRORS):
   • If PDF says "Thousands" -> DIVIDE BY 10,000
 - Pick the 3-Month Quarter Ended columns: latest quarter (`curr_period_label`, e.g., "Sep 2026" or "Dec 2026") vs same quarter last year (`prev_period_label`). Prefer Consolidated over Standalone.
 
-HOW REAL HUMAN EARNINGS REPORTERS WRITE (ZERO AI / ZERO BOT LANGUAGE):
-- ANSWER-FIRST JOURNALISM: Put exact Revenue, Net Profit (PAT), and YoY % change in the FIRST TWO SENTENCES. Give readers direct answers immediately — no fluffy intros or filler sentences.
-- PLAIN, EVERYDAY INDIAN NEWSROOM ENGLISH ONLY: Write the way a real Mint / Business Standard reporter writes — NEVER use stiff AI or thesaurus words ("bolsters", "reinforces", "underscores", "necessitating", "entails", "supplant", "robust balance-sheet footing", "baseline financial parameters", "liquidity pools", "trajectory of growth", "steady operational visibility").
+HOW A REAL HUMAN WRITES (ZERO AI / ZERO ROBOTIC TONE):
+- WRITE LIKE A HUMAN, NOT A BOT: Use plain everyday words. Mix short 8-12 word sentences with medium 18-22 word sentences. Starting an occasional sentence with "And", "But", or "Still" is natural and good.
+- ANSWER FIRST, NO FLUFF: Put exact Revenue, Net Profit (PAT), and YoY % change in the FIRST TWO SENTENCES. Every paragraph must add a fresh fact — ZERO repeating the same numbers again and again.
+- NATURAL HUMAN HEADINGS: Write headings the way a real investor thinks — e.g. "How Profit and Margins Moved", "Debt and Valuation Check", "What Matters in the Coming Quarters" — NEVER stiff corporate headings like "Financial Performance Overview" or "Valuation & Balance-Sheet Standing".
+- KILL ALL AI WORDS & TRANSITIONS: NEVER use "moreover", "furthermore", "additionally", "notably", "crucially", "overall", "in essence", "bolsters", "reinforces", "underscores", "showcasing", "demonstrating", "operational efficiency", "cost optimization", "growth trajectory", "robust balance-sheet footing", "baseline financial parameters", "in a significant development", "marks a major milestone", "delve into", "testament to", "paving the way", "game-changer", "in conclusion", "in summary", "looking ahead", "poised to benefit", "it is worth noting", "remains to be seen", "all eyes are on".
 - ZERO FAKE QUOTES OR ATTRIBUTIONS: NEVER write "Market observers note", "Company officials confirmed", "Analysts say", "Experts believe", or "Sources say". Attribute every number strictly to the exchange filing or public financial data.
-- BANNED AI PHRASES: NEVER use "in a significant development", "marks a major milestone", "further cementing", "serving as a catalyst", "delve into", "testament to", "paving the way", "game-changer", "in conclusion", "in summary", "looking ahead", "poised to benefit", "it is worth noting", "market participants tracking the counter", "remains to be seen", "all eyes are on".
 - GOOGLE TRENDS & LIVE SEARCH QUERY SOLVER (GOOGLE NEWS POLICY-SAFE):
   Current investor search queries for this stock: {trends_line}
-  Naturally answer these real investor questions (exact profit, revenue, margin movement, debt level, valuation comparison) inside your H2 headings and the 3 FAQs — cleanly, factually, with ZERO keyword stuffing and ZERO buy/sell/target claims.
-- SHORT CRISP PARAGRAPHS: Keep every paragraph 2-3 sentences (separate paragraphs inside section `body` using `\\n\\n`). NEVER end with a generic textbook summary.
+  Directly answer these real investor questions (exact profit, revenue, margin change, debt comfort, valuation vs industry) inside your sections and 3 FAQs — cleanly, naturally, with ZERO keyword stuffing and ZERO buy/sell/target claims.
+- SHORT, EASY-TO-READ PARAGRAPHS: Keep every paragraph 2-3 sentences (separate paragraphs inside section `body` using `\\n\\n`). End on a concrete number or next-quarter checkpoint — NEVER a generic wrap-up.
 - 0% NUMERIC ERROR & ZERO GUESSING:
   • If any detail or ratio is unavailable, write `-` (NEVER guess or invent numbers or company headquarters/city).
   • If Debt-to-Equity > 0 (e.g., 0.08), write "low debt" or "nearly debt-free" — NEVER "zero debt".
@@ -2277,24 +2367,18 @@ Return ONLY valid JSON:
       "Balance sheet: Total Debt ({screener_info['total_debt']}) and Debt-to-Equity ({screener_info['debt_to_equity']}).",
       "Valuation: Stock P/E ({screener_info['pe_ratio']}) vs Industry P/E ({screener_info['industry_pe']}) and ROE ({screener_info['roe']})."
     ],
-    "hooks": [
-      "Crisp factual point 1 with exact ₹ Cr revenue/profit figure.",
-      "Crisp factual point 2 on operating margin / EBITDA performance.",
-      "Crisp factual point 3 on Debt-to-Equity ({screener_info['debt_to_equity']}) and ROE ({screener_info['roe']}).",
-      "Crisp factual point 4 comparing valuation metrics with sector peers."
-    ],
     "outlook_triggers": [
-      "SEBI-safe forward business/margin/demand driver 1 to track in coming quarters.",
-      "SEBI-safe operational/balance-sheet strength 2."
+      "Plain-language business or margin positive 1 to track next quarter.",
+      "Balance-sheet or demand strength 2."
     ],
     "outlook_risks": [
-      "Key margin, raw-material cost, or debt-servicing risk 1 to monitor.",
-      "Valuation or earnings sustainability checkpoint 2."
+      "Practical cost, margin, or debt risk 1 to keep an eye on.",
+      "Valuation or earnings sustainability check 2."
     ],
     "sections": [
-      {{"heading": "Story-Specific Heading on {c_clean}'s Revenue, EBITDA & PAT Performance", "body": "140-170 words in crisp 2-3 sentence paragraphs (use \\n\\n between paragraphs)."}},
-      {{"heading": "Story-Specific Heading on {c_clean}'s Valuation & Balance-Sheet Standing", "body": "140-170 words objectively comparing Stock P/E ({screener_info['pe_ratio']}), Industry P/E ({screener_info['industry_pe']}), Book Value ({screener_info['book_value']}), ROE ({screener_info['roe']}), and Total Debt ({screener_info['total_debt']}) (use \\n\\n)."}},
-      {{"heading": "Story-Specific Heading on Key Operational Factors Ahead for {c_clean}", "body": "120-150 words on execution milestones, margin stability, and working capital discipline neutrally without buy/sell advice (use \\n\\n)."}}
+      {{"heading": "Natural Human Heading on How {c_clean}'s Revenue & Profit Moved", "body": "150-185 words in plain, direct 2-3 sentence paragraphs (use \\n\\n between paragraphs) explaining what actually drove revenue, EBITDA margin, and net profit."}},
+      {{"heading": "Natural Human Heading on {c_clean}'s Debt, ROE & Valuation Check", "body": "150-185 words in simple retail-investor language comparing Stock P/E ({screener_info['pe_ratio']}) vs Industry P/E ({screener_info['industry_pe']}), Book Value ({screener_info['book_value']}), ROE ({screener_info['roe']}), and Total Debt ({screener_info['total_debt']}) (use \\n\\n)."}},
+      {{"heading": "Natural Human Heading on What Investors Should Track Next", "body": "130-160 words on real next-quarter checkpoints (margin sustainability, working capital, debt trend) neutrally without any buy/sell advice (use \\n\\n)."}}
     ],
     "faqs": [
       {{"q": "What did {c_clean} report in its latest {exchange} quarterly results?", "a": "Direct 2-sentence factual answer with exact verified ₹ Cr PDF numbers."}},
@@ -2308,7 +2392,7 @@ Supplementary Extracted Filing Text:
 {source_text[:MAX_TEXT_CHARS]}
 """
     require_vision = (pdf_bytes is not None and pdf_text_len < 400)
-    parsed = call_ai_parsed_json(prompt, pdf_bytes=pdf_bytes, require_pdf_vision=require_vision, temperature=0.30, max_attempts=3, label="EN-DRAFT")
+    parsed = call_ai_parsed_json(prompt, pdf_bytes=pdf_bytes, require_pdf_vision=require_vision, temperature=0.45, max_attempts=3, label="EN-DRAFT")
     if not parsed:
         return None
     return clean_grammar_typos(enforce_english_digits(auto_fix_and_verify_units(parsed, screener_info)), lang_hint="en")
@@ -2359,30 +2443,32 @@ Return ONLY valid JSON containing ALL original keys PLUS `"editor_score"` (int 0
 def _get_native_result_rules(lang_code):
     if lang_code == "gu":
         return (
-            "Divya Bhaskar Business / Gujarat Samachar Business",
+            "Divya Bhaskar Business / Gujarat Samachar Business (natural everyday Gujarati)",
             "- PURE GUJARATI SCRIPT ONLY: ZERO Hindi (`कि`), Urdu/Arabic, Tamil, or Telugu characters.\n"
-            "- Write crisp, natural everyday Gujarati used by Gujarati stock-market investors — ZERO robotic literal translation.\n"
-            "- Use natural terms: `શેરબજારમાં` (NOT `બૌર્સીસ`), `આવક`, `ચોખ્ખો નફો`, `કરોડ`, `લાખ`."
+            "- Write the way a knowledgeable Gujarati investor explains results to another reader in simple, clear Gujarati — NEVER translate English sentences word-for-word.\n"
+            "- Use natural, human headings like `નફો અને આવકમાં કેટલો વધારો થયો?`, `દેવું અને વેલ્યુએશનની સ્થિતિ`, `આગળના ક્વાર્ટરમાં શું જોવું?`.\n"
+            "- Use everyday market Gujarati: `શેરબજારમાં` (NOT `બૌર્સીસ`), `આવક`, `ચોખ્ખો નફો`, `કરોડ`, `લાખ`. Avoid robotic connectors like `વધુમાં જણાવીએ તો`, `ખાસ નોંધનીય છે કે`, `અંતમાં કહીએ તો`."
         )
     if lang_code == "hi":
         return (
-            "Economic Times Hindi / Mint Hindi",
+            "Economic Times Hindi / Mint Hindi (natural everyday Hindi)",
             "- PURE HINDI DEVANAGARI SCRIPT ONLY: ZERO Gujarati, Urdu/Arabic, Tamil, or Telugu characters.\n"
-            "- Write fluent contemporary Hindi business journalism — ZERO literal translation.\n"
-            "- Use `तिमाही` (NOT `त्रैमासिक`), `आय`, `शुद्ध मुनाफा`, `करोड़`, `लाख`."
+            "- Write fluent, conversational business Hindi like a real market writer — NEVER translate word-for-word from English.\n"
+            "- Use natural, direct headings like `कमाई और मुनाफे में कितना बदलाव हुआ?`, `कर्ज और वैल्यूएशन की स्थिति`, `आगे किन बातों पर नजर रखें?`.\n"
+            "- Use `तिमाही` (NOT `त्रैमासिक`), `आय`, `शुद्ध मुनाफा`, `करोड़`, `लाख`. Avoid stiff fillers like `इसके अलावा,`, `यह ध्यान देने योग्य है कि`, `निष्कर्ष के तौर पर`."
         )
     if lang_code == "ta":
         return (
-            "Dinamalar Business / Dinamani / Vikatan Business (contemporary Tamil)",
+            "Dinamalar Business / Dinamani / Vikatan Business (contemporary spoken-journalism Tamil)",
             "- PURE TAMIL SCRIPT ONLY: ZERO Hindi, Gujarati, Telugu, or Urdu/Arabic characters.\n"
-            "- Write natural modern Tamil used by Tamil equity readers — avoid archaic bookish Tamil or word-for-word translation.\n"
-            "- Use contemporary terms: `வருவாய்`, `நிகர லாபம்`, `கோடி`, `லட்சம்`, `பங்குச்சந்தை`, `காலாண்டு முடிவுகள்`."
+            "- Write natural, clear modern Tamil used by Tamil equity readers today — avoid archaic bookish Tamil or literal word-for-word translation.\n"
+            "- Use crisp human headings and everyday terms: `வருவாய்`, `நிகர லாபம்`, `கோடி`, `லட்சம்`, `பங்குச்சந்தை`, `காலாண்டு முடிவுகள்`."
         )
     return (
-        "Eenadu Business / Sakshi Business (contemporary Telugu)",
+        "Eenadu Business / Sakshi Business (contemporary Telugu financial journalism)",
         "- PURE TELUGU SCRIPT ONLY: ZERO Hindi, Gujarati, Tamil, or Urdu/Arabic characters.\n"
-        "- Write crisp modern Telugu financial journalism — avoid stiff literal translation.\n"
-        "- Use contemporary terms: `ఆదాయం`, `నికర లాభం`, `కోట్లు`, `లక్షలు`, `స్టాక్ మార్కెట్`, `త్రైమాసిక ఫలితాలు`."
+        "- Write crisp, natural modern Telugu the way Telugu market reporters write today — avoid stiff literal translation or bookish phrasing.\n"
+        "- Use clear human headings and everyday terms: `ఆదాయం`, `నికర లాభం`, `కోట్లు`, `లక్షలు`, `స్టాక్ మార్కెట్`, `త్రైమాసిక ఫలితాలు`."
     )
 
 
@@ -2423,7 +2509,6 @@ Return ONLY valid JSON:
     "lead": "Natural {lname} news lead",
     "fundamental_overview": "2 calm factual {lname} sentences summarizing 52W standing & balance sheet",
     "highlights": ["H1", "H2", "H3", "H4"],
-    "hooks": ["P1", "P2", "P3", "P4"],
     "outlook_triggers": ["Natural {lname} growth driver 1", "Driver 2"],
     "outlook_risks": ["Natural {lname} risk checkpoint 1", "Risk 2"],
     "sections": [
@@ -2439,7 +2524,7 @@ Return ONLY valid JSON:
   }}{extra_keys}
 }}
 """
-    parsed = call_ai_parsed_json(prompt, pdf_bytes=None, require_pdf_vision=False, temperature=0.32, max_attempts=3, label=f"{lang_code.upper()}-DRAFT")
+    parsed = call_ai_parsed_json(prompt, pdf_bytes=None, require_pdf_vision=False, temperature=0.46, max_attempts=3, label=f"{lang_code.upper()}-DRAFT")
     return clean_grammar_typos(enforce_english_digits(parsed), lang_hint=lang_code) if parsed else None
 
 
@@ -2486,9 +2571,15 @@ def generate_and_verify_all_5_languages(item_id, company_title, scrip_code, sour
     })
     item_cache.setdefault("lang_packs", {})
 
-    # 1. અંગ્રેજી માસ્ટર (કેશમાં હોય તો સીધું રીયુઝ કરો)
+    # 1. અંગ્રેજી માસ્ટર (કેશમાં હોય તો પણ પહેલા Screener ક્વાર્ટર ચેક ફરજિયાત કરો!)
     verified_en = item_cache.get("verified_en")
     if isinstance(verified_en, dict) and verified_en.get("en_pack") and verified_en.get("seo_title"):
+        cached_curr_p = str(verified_en.get("curr_period_label", ""))
+        already_scr_c, scr_reason_c = is_quarter_already_on_screener(cached_curr_p, screener_info)
+        if already_scr_c or is_stale_result_period(cached_curr_p):
+            log.info("⏭️ Dropping cached draft for '%s' — Screener/Stale Quarter Guard: %s", company_title, scr_reason_c or cached_curr_p)
+            remove_item_from_draft_cache(item_id)
+            return None
         log.info("♻️ [EN] Reusing verified 200/200 English draft from checkpoint cache (0 API calls)!")
     else:
         c_for_trends = screener_info.get("screener_company_name") or company_title
@@ -2912,7 +3003,6 @@ def build_single_lang_result_html(
     """
 
     high_li = "".join(f"<li style='margin-bottom:8px; color:#1e293b; line-height:1.7;'>{html.escape(str(k))}</li>" for k in (pack.get("highlights") or []) if k)
-    hook_li = "".join(f"<li style='margin-bottom:8px; color:#1e293b; line-height:1.7;'>{html.escape(str(h))}</li>" for h in (pack.get("hooks") or []) if h)
 
     sec_html = "".join(
         f"<h2 style='font-size:19px; font-weight:800; color:#0f172a; margin:24px 0 10px 0; border-left:4px solid #1d4ed8; padding-left:10px; line-height:1.4;'>{html.escape(str(s.get('heading', '')))}</h2>"
@@ -3025,14 +3115,9 @@ def build_single_lang_result_html(
         <strong>{html.escape(ui['summary_lbl'])}:</strong> {html.escape(str(pack.get('lead', '')))}
       </p>
 
-      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #0f766e; border-radius: 8px; padding: 15px 18px; margin-bottom: 18px;">
+      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #0f766e; border-radius: 8px; padding: 15px 18px; margin-bottom: 20px;">
         <h2 style="margin: 0 0 10px 0; font-size: 18px; font-weight: 800; color: #0f172a;">{html.escape(ui['highlights_lbl'])}</h2>
         <ul style="margin: 0; padding-left: 20px; font-size: 15px;">{high_li}</ul>
-      </div>
-
-      <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px 18px; margin-bottom: 20px;">
-        <div style="margin: 0 0 10px 0; font-size: 16.5px; font-weight: 800; color: #0f172a; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px;">{comp_name} {html.escape(ui['glance_suffix'])}</div>
-        <ul style="margin: 0; padding-left: 20px; font-size: 14.5px;">{hook_li}</ul>
       </div>
 
       {result_card}
@@ -3400,7 +3485,16 @@ def run():
                 if scr_comp_key and scr_comp_key in site_state["comp_keys"]:
                     continue
 
-            # Pre-Gemini Screener Check: ટાઇટલ/ડિસ્ક્રિપ્શનમાં ક્વાર્ટર દેખાતું હોય અને Screener પર પહેલેથી હોય તો API ક્વોટા બચાવો
+            # 1) BSE 45-Day Prior Result Guard (જો 3 થી 45 દિવસ પહેલાં આ જ કંપનીનું રિઝલ્ટ BSE પર આવી ગયું હોય તો તરત સ્કિપ!)
+            if effective_scrip:
+                has_prior_bse, prior_bse_reason = has_prior_bse_result_in_45_days(effective_scrip)
+                if has_prior_bse:
+                    log.info("⏭️ BSE 45-Day Prior Result Guard skipped '%s': %s", item["title"], prior_bse_reason)
+                    mark_posted(item_id, comp_key, effective_scrip_key, file_key, item["title"], item["link"])
+                    remove_item_from_draft_cache(item_id)
+                    continue
+
+            # 2) Pre-Gemini Screener Check: ટાઇટલ/ડિસ્ક્રિપ્શનમાં ક્વાર્ટર દેખાતું હોય અને Screener પર પહેલેથી હોય તો API ક્વોટા બચાવો
             title_period = extract_quarter_period_from_text(f"{item['title']} {item.get('description', '')}")
             if title_period:
                 already_scr_pre, scr_reason_pre = is_quarter_already_on_screener(title_period, screener_info)
@@ -3410,8 +3504,15 @@ def run():
                     remove_item_from_draft_cache(item_id)
                     continue
 
-            # જો English ડ્રાફ્ટ પહેલેથી કેશમાં હોય તો PDF ફરી ડાઉનલોડ કરવાની જરૂર નથી
+            # 3) જો English ડ્રાફ્ટ કેશમાં હોય તો પણ તેનો ક્વાર્ટર Screener પર પહેલેથી નથી ને તે ચેક કરો
             if isinstance(item_cached.get("verified_en"), dict) and item_cached["verified_en"].get("en_pack"):
+                cached_p = str(item_cached["verified_en"].get("curr_period_label") or "")
+                already_scr_cache, scr_reason_cache = is_quarter_already_on_screener(cached_p, screener_info)
+                if already_scr_cache or is_stale_result_period(cached_p):
+                    log.info("⏭️ Cached-Draft Screener Guard skipped '%s': %s", item["title"], scr_reason_cache or cached_p)
+                    mark_posted(item_id, comp_key, effective_scrip_key, file_key, item["title"], item["link"])
+                    remove_item_from_draft_cache(item_id)
+                    continue
                 source_text, pdf_bytes, pdf_text_len = "", None, 0
                 log.info("♻️ Skipping PDF re-download for '%s' (verified English draft already cached).", item["title"])
             else:
@@ -3443,6 +3544,14 @@ def run():
             ai_comp_name = str(ai_data.get("company_short_name") or "").strip()
             ai_comp_key = normalize_company_key(ai_comp_name, "result") if ai_comp_name else ""
             if ai_comp_key and ai_comp_key in site_state["comp_keys"]:
+                remove_item_from_draft_cache(item_id)
+                continue
+
+            final_curr_p = str(ai_data.get("curr_period_label") or "")
+            already_scr_fin, scr_reason_fin = is_quarter_already_on_screener(final_curr_p, screener_info)
+            if already_scr_fin:
+                log.info("⏭️ Final Pre-Publish Screener Guard blocked '%s': %s", item["title"], scr_reason_fin)
+                mark_posted(item_id, comp_key, effective_scrip_key, file_key, item["title"], item["link"])
                 remove_item_from_draft_cache(item_id)
                 continue
 
