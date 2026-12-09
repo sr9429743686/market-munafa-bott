@@ -50,13 +50,12 @@ IST_TZ = timezone(timedelta(hours=5, minutes=30))
 
 WEB_REPO = (os.getenv("WEB_REPO") or "sr9429743686/marketmunafa-web").strip('"\' ')
 WEB_BRANCH = (os.getenv("WEB_BRANCH") or "main").strip('"\' ')
-BLOG_BASE_URL = (
+SITE_BASE_URL = (
     os.getenv("SITE_BASE_URL")
-    or os.getenv("BLOG_BASE_URL")
     or "https://marketmunafa.com"
 ).strip('"\' ').rstrip("/")
 
-SITE_LOGO_URL = os.getenv("SITE_LOGO_URL", f"{BLOG_BASE_URL}/logo.png").strip('"\' ')
+SITE_LOGO_URL = os.getenv("SITE_LOGO_URL", f"{SITE_BASE_URL}/logo.png").strip('"\' ')
 AUTHOR_NAME = os.getenv("AUTHOR_NAME", "Sachin Patel").strip('"\' ')
 
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip('"\' ')
@@ -262,7 +261,7 @@ FEEDS = [
 
 DB_PATH = os.getenv("DB_PATH", "marketmunafa_seen.sqlite3")
 MAX_ITEMS_PER_FEED = int(os.getenv("MAX_ITEMS_PER_FEED", "100"))
-MAX_SITE_POSTS_TO_SCAN = int(os.getenv("MAX_BLOG_POSTS_TO_SCAN", "500"))
+MAX_SITE_POSTS_TO_SCAN = int(os.getenv("MAX_SITE_POSTS_TO_SCAN", "500"))
 MAX_PDF_PAGES = int(os.getenv("MAX_PDF_PAGES", "20"))
 MAX_TEXT_CHARS = int(os.getenv("MAX_TEXT_CHARS", "20000"))
 REQUEST_TIMEOUT = int(os.getenv("REQUEST_TIMEOUT", "35"))
@@ -291,7 +290,34 @@ BANNED_AI_AND_POLICY_PHRASES = [
     "આ કાઉન્ટર પર નજર રાખતા", "બૌર્સીસ", "formal ઘોષણા",
     "முடிவாக கூறினால்", "குறிப்பிடத்தக்கது என்னவென்றால்",
     "ముగింపులో", "గమనించదగిన విషయం ఏమిటంటే",
+    # Fake / unverified attributions (zero hallucination policy)
+    "market observers note", "market observers say", "market observers point out",
+    "company officials confirmed", "officials confirmed", "company sources said",
+    "industry watchers", "industry observers", "analysts say", "analysts note",
+    "experts say", "experts believe", "experts point out", "sources say",
+    "બજારના નિરીક્ષકો", "કંપનીના અધિકારીઓએ પુષ્ટિ કરી", "નિષ્ણાતોનું માનવું છે",
+    "बाजार पर्यवेक्षकों", "कंपनी के अधिकारियों ने पुष्टि की", "विशेषज्ञों का मानना है",
+    # Heavy AI / bot / thesaurus phrasing
+    "robust balance-sheet footing", "robust balance sheet flexibility",
+    "baseline financial parameters", "position the company comfortably",
+    "strategic tailwinds", "noteworthy milestone", "substantial boost to",
+    "significant addition to", "demonstrates the company's ability",
+    "trajectory of growth", "continues to navigate", "stakeholders will monitor",
+    "liquidity pools", "undue pressure on", "necessitating the", "entails",
+    "flight platforms", "nocturnal and diurnal", "inclement weather", "supplant",
+    "investors reacted positively", "investors responded positively",
+    "સકારાત્મક પ્રતિક્રિયા આપી", "सकारात्मक प्रतिक्रिया दी",
 ]
+
+DANGLING_META_ENDINGS = {
+    "for", "of", "the", "a", "an", "to", "in", "on", "at", "by", "from", "with",
+    "and", "or", "worth", "under", "as", "into", "over", "across", "via", "about",
+    "advanced", "modern", "new", "major", "indian", "domestic", "international",
+    "various", "key", "total", "fresh", "upgraded", "latest", "official", "specific",
+    "enhanced", "extended", "critical", "important", "significant", "technical",
+    "operational", "financial", "strategic", "comprehensive", "multiple", "several",
+    "certain", "additional", "specialized", "indigenous", "robust", "strong",
+}
 
 AUTO_REPLACE_CLICHES = [
     (r"\btestament to\b", "reflection of"),
@@ -308,6 +334,13 @@ AUTO_REPLACE_CLICHES = [
     (r"\ball eyes are on\b", "investors are watching"),
     (r"\bonly time will tell\b", "upcoming quarters will clarify"),
     (r"\blandscape of\b", "sector of"),
+    (r"\bunderscores the importance of\b", "highlights"),
+    (r"\brobust balance[- ]sheet footing\b", "a healthy balance sheet"),
+    (r"\bsteady operational visibility\b", "clearer earnings visibility"),
+    (r"\bnecessitating\b", "requiring"),
+    (r"\bentails\b", "covers"),
+    (r"\bsupplant\b", "replace"),
+    (r"\bundue pressure\b", "strain"),
 ]
 
 ARABIC_URDU_RE = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]")
@@ -561,13 +594,17 @@ def clean_meta_description(text, max_len=155, lang_code="en"):
         if s and s[-1] not in ".!?।":
             s += end_punct
         return s
+    sentence_cut = re.split(r"(?<=[.!?।])\s+", s)
+    if sentence_cut and 90 <= len(sentence_cut[0]) <= max_len:
+        return sentence_cut[0].strip()
     cut = s[:max_len].rsplit(" ", 1)[0].rstrip(" ,;:-–—")
     if lang_code == "en":
-        dangling = {"for", "of", "the", "a", "an", "to", "in", "on", "at", "by", "from", "with", "and", "or", "worth", "under", "as"}
         parts = cut.split()
-        while parts and parts[-1].lower().strip(".,;:") in dangling:
+        while parts and re.sub(r"[^a-z]", "", parts[-1].lower()) in DANGLING_META_ENDINGS:
             parts.pop()
         cut = " ".join(parts).rstrip(" ,;:-–—")
+    if not cut:
+        cut = s[:max_len].strip().rstrip(" ,;:-–—")
     if cut and cut[-1] not in ".!?।":
         cut += end_punct
     return cut
@@ -1073,14 +1110,14 @@ def get_screener_fundamentals(comp_title, scrip_code=""):
     info = {
         "screener_company_name": "", "nse_bse_symbol": scrip_code or "NSE/BSE", "bse_code": scrip_code or "",
         "price_str": "Live on Exchange", "price_num": 0.0,
-        "high_52w": "N/A", "high_52w_num": 0.0, "low_52w": "N/A", "low_52w_num": 0.0,
-        "dist_from_high": "N/A", "dist_from_low": "N/A",
-        "market_cap": "N/A", "market_cap_num": 0.0, "cap_label": "Small Cap", "is_eligible_stock": False,
-        "pe_ratio": "N/A", "pe_num": 0.0, "pb_ratio": "N/A",
-        "industry_pe": "N/A", "ind_pe_num": 0.0, "roe": "N/A", "roce": "N/A",
-        "eps": "N/A", "div_yield": "N/A", "book_value": "N/A",
+        "high_52w": "-", "high_52w_num": 0.0, "low_52w": "-", "low_52w_num": 0.0,
+        "dist_from_high": "-", "dist_from_low": "-",
+        "market_cap": "-", "market_cap_num": 0.0, "cap_label": "Small Cap", "is_eligible_stock": False,
+        "pe_ratio": "-", "pe_num": 0.0, "pb_ratio": "-",
+        "industry_pe": "-", "ind_pe_num": 0.0, "roe": "-", "roce": "-",
+        "eps": "-", "div_yield": "-", "book_value": "-",
         "total_debt": "₹0 Cr", "curr_debt_num": 0, "prev_debt_num": 0,
-        "debt_to_equity": "0.00", "debt_to_equity_num": 0.0, "face_value": "N/A",
+        "debt_to_equity": "0.00", "debt_to_equity_num": 0.0, "face_value": "-",
         "quarters_text": "", "q_all_labels": [], "q_all_rev": [], "q_all_gp": [], "q_all_np": [],
         "q_labels": [], "q_rev": [], "q_gp": [], "q_np": [],
     }
@@ -1209,7 +1246,7 @@ def get_screener_fundamentals(comp_title, scrip_code=""):
                                 except Exception:
                                     pass
 
-                if info["debt_to_equity"] in ("N/A", "0.00") and borrowings is not None and equity and equity > 0:
+                if info["debt_to_equity"] in ("N/A", "-", "0.00") and borrowings is not None and equity and equity > 0:
                     de_calc = borrowings / equity
                     info["debt_to_equity"] = f"{de_calc:.2f}"
                     info["debt_to_equity_num"] = round(de_calc, 2)
@@ -1379,8 +1416,186 @@ def get_document_payload(item, scrip_code=""):
     return clean_text("\n\n".join(parts))[:MAX_TEXT_CHARS], pdf_bytes, len(extracted_pdf_text)
 
 
+REVISED_RESULT_PATTERN = re.compile(
+    r"\b(revised|corrigendum|rectification|errata|addendum|re-?submission|resubmission|re-?filed|refiled|clarification\s+on\s+(?:financial\s+)?results?)\b",
+    flags=re.I,
+)
+
+
+def is_revised_or_corrigendum_filing(item, source_text=""):
+    """રિવાઈઝ્ડ, કોરિજેન્ડમ કે ફરીથી અપલોડ થયેલા રિઝલ્ટ ફાઈલિંગને તરત પકડે છે."""
+    head_blob = f"{item.get('title', '')} {item.get('description', '')}"
+    if REVISED_RESULT_PATTERN.search(head_blob):
+        return True
+    if source_text:
+        top_text = str(source_text)[:1800]
+        if re.search(
+            r"\b(revised\s+(?:unaudited|audited|standalone|consolidated|financial)\s+results?"
+            r"|corrigendum\s+to\s+(?:the\s+)?financial\s+results?"
+            r"|rectification\s+of\s+financial\s+results?)\b",
+            top_text,
+            flags=re.I,
+        ):
+            return True
+    return False
+
+
+def _period_to_ym(period_label):
+    """'Sep 2026' / '30.09.2026' / 'Q2 FY27' ને (year, month) ટપલમાં ફેરવે છે."""
+    s = str(period_label or "").strip()
+    if not s:
+        return None
+    short = shorten_period_label(s)
+    m = re.search(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(20\d{2})\b", short, flags=re.I)
+    if m:
+        mon_map = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12}
+        return (int(m.group(2)), mon_map[m.group(1).lower()[:3]])
+    mq = re.search(r"\bQ([1-4])\s*FY\s*(\d{2,4})\b", s, flags=re.I)
+    if mq:
+        q_num = int(mq.group(1))
+        fy_raw = int(mq.group(2))
+        fy_year = (2000 + fy_raw) if fy_raw < 100 else fy_raw
+        q_map = {1: (fy_year - 1, 6), 2: (fy_year - 1, 9), 3: (fy_year - 1, 12), 4: (fy_year, 3)}
+        return q_map[q_num]
+    return None
+
+
+def extract_quarter_period_from_text(text):
+    """ટાઇટલ/ડિસ્ક્રિપ્શન/PDF માંથી ક્વાર્ટર એન્ડેડ પીરિયડ ('Sep 2026' વગેરે) શોધે છે."""
+    s = str(text or "")
+    m_end = re.search(
+        r"(?:quarter|period|half\s*year|nine\s*months?)\s*(?:ended|ending)\s*(?:on\s*)?"
+        r"((?:30|31|28|29)?[\s./-]*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,./-]*(?:20\d{2}|\d{2})"
+        r"|(?:30|31|28|29)[\s./-]+(?:0?3|0?6|0?9|12)[\s./-]+(?:20\d{2}|\d{2}))",
+        s,
+        flags=re.I,
+    )
+    if m_end:
+        return shorten_period_label(m_end.group(1))
+    mq = re.search(r"\b(Q[1-4]\s*FY\s*\d{2,4})\b", s, flags=re.I)
+    if mq:
+        ym = _period_to_ym(mq.group(1))
+        if ym:
+            mon_rev = {3: "Mar", 6: "Jun", 9: "Sep", 12: "Dec"}
+            return f"{mon_rev.get(ym[1], 'Sep')} {ym[0]}"
+    return ""
+
+
+def is_quarter_already_on_screener(period_label, screener_info):
+    """
+    Screener.in ના Quarterly Results ટેબલમાં તપાસે છે કે આ ક્વાર્ટરનું રિઝલ્ટ
+    પહેલેથી જ અપલોડ/પબ્લિશ થઈ ગયું છે કે નહીં:
+    1) જો Screener પર એ જ ક્વાર્ટર (દા.ત. Sep 2026) પહેલેથી નોન-ઝીરો Revenue/PAT સાથે હાજર હોય -> True (SKIP)
+    2) જો Screener પર આ PDF કરતાં પણ નવું ક્વાર્ટર પહેલેથી હાજર હોય -> True (SKIP)
+    """
+    target_ym = _period_to_ym(period_label)
+    if not target_ym or not screener_info:
+        return False, ""
+
+    scr_labels = screener_info.get("q_all_labels") or screener_info.get("q_labels") or []
+    scr_revs = screener_info.get("q_all_rev") or screener_info.get("q_rev") or []
+    scr_nps = screener_info.get("q_all_np") or screener_info.get("q_np") or []
+    if not scr_labels:
+        return False, ""
+
+    max_scr_ym = None
+    max_scr_lbl = ""
+    for idx, lbl in enumerate(scr_labels):
+        ym = _period_to_ym(lbl)
+        if not ym:
+            continue
+        rev_v = float(scr_revs[idx]) if idx < len(scr_revs) else 0.0
+        np_v = float(scr_nps[idx]) if idx < len(scr_nps) else 0.0
+        has_data = (rev_v != 0.0 or np_v != 0.0)
+        if has_data and (max_scr_ym is None or ym > max_scr_ym):
+            max_scr_ym = ym
+            max_scr_lbl = str(lbl)
+        if ym == target_ym and has_data:
+            return True, f"Quarter '{lbl}' already published on Screener (Rev: ₹{fmt_num(rev_v)} Cr, PAT: ₹{fmt_num(np_v)} Cr)"
+
+    if max_scr_ym and target_ym < max_scr_ym:
+        return True, f"PDF period '{period_label}' is older than Screener's latest quarter '{max_scr_lbl}'"
+
+    return False, ""
+
+
+def fetch_live_result_trending_queries(company_name: str, short_name: str = "", quarter_label: str = "") -> list[str]:
+    """
+    Google Trends India RSS + Google Suggest (gl=in) પરથી આ શેરના રિઝલ્ટ વિશે
+    લોકો અત્યારે સૌથી વધુ શું સર્ચ કરી રહ્યા છે તે SEBI અને Google પોલિસી-સેફ કીવર્ડ્સ લાવે છે.
+    """
+    base = re.sub(r"\b(limited|ltd|india|industries|private|pvt|corp|corporation)\b", "", str(short_name or company_name or ""), flags=re.I)
+    base = " ".join(base.split()).strip()
+    if len(base) < 2:
+        return []
+
+    raw_queries = []
+    seen_low = set()
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+
+    def _add_q(q_txt):
+        q_clean = " ".join(str(q_txt or "").split()).strip()
+        if not q_clean or len(q_clean) < 4:
+            return
+        low = q_clean.lower()
+        if low not in seen_low:
+            seen_low.add(low)
+            raw_queries.append(q_clean)
+
+    # 1. Google Trends India Daily Trending RSS ચેક
+    try:
+        r = requests.get("https://trends.google.com/trending/rss?geo=IN", headers=headers, timeout=6)
+        if r.status_code == 200 and r.content:
+            root = ET.fromstring(r.content)
+            base_tokens = [w for w in re.findall(r"[a-z0-9]+", base.lower()) if len(w) >= 3]
+            for item in root.findall(".//item"):
+                t_el = item.find("title")
+                if t_el is not None and t_el.text:
+                    t_txt = t_el.text.strip()
+                    t_low = t_txt.lower()
+                    if base.lower() in t_low or (base_tokens and all(w in t_low for w in base_tokens[:2])):
+                        _add_q(t_txt)
+    except Exception:
+        pass
+
+    # 2. Google Suggest (India) પરથી રિયલ-ટાઈમ સર્ચ ક્વેરીઝ
+    q_tag = re.sub(r"[^A-Za-z0-9\s]", "", str(quarter_label or "")).strip()
+    seeds = [
+        f"{base} results",
+        f"{base} {q_tag} results".strip() if q_tag else f"{base} quarterly results",
+        f"{base} net profit",
+        f"{base} share news",
+        f"{base} revenue",
+    ]
+    for seed in seeds:
+        try:
+            ac_url = (
+                "https://suggestqueries.google.com/complete/search"
+                f"?client=firefox&gl=in&hl=en&q={urllib.parse.quote(seed)}"
+            )
+            resp = requests.get(ac_url, headers=headers, timeout=5)
+            if resp.status_code == 200:
+                payload = resp.json()
+                suggestions = payload[1] if isinstance(payload, list) and len(payload) > 1 else []
+                for s in suggestions[:4]:
+                    _add_q(s)
+        except Exception:
+            continue
+
+    # 3. Google News & SEBI પોલિસી-સેફ ફિલ્ટર (target/buy/sell/prediction બ્લોક)
+    unsafe_terms = (
+        "target", "buy", "sell", "prediction", "multibagger", "forecast",
+        "tomorrow", "2027 target", "2028 target", "2030", "future price", "upper circuit",
+    )
+    safe_queries = [q for q in raw_queries if not any(u in q.lower() for u in unsafe_terms)]
+    return safe_queries[:6]
+
+
 def is_valid_result_item(item):
     td = (item["title"] + " " + item["description"]).lower()
+    if is_revised_or_corrigendum_filing(item):
+        log.info("Skipping revised/corrigendum result filing: %s", item.get("title", ""))
+        return False
     ignore_words = (
         "investor meet", "earning call", "earnings call", "conference call",
         "audio recording", "transcript of", "prior intimation", "newspaper publication",
@@ -1410,7 +1625,7 @@ def compute_metric_dict(curr_val, prev_val):
     diff_str = f"{'+' if diff > 0 else ''}{fmt_num(diff)} Cr"
 
     if p == 0:
-        g_str = "N/A"
+        g_str = "-"
     elif p < 0 and c > 0:
         g_str = "Turnaround"
     elif p > 0 and c < 0:
@@ -1511,10 +1726,16 @@ def compute_sebi_safe_result_analytics(ai_data, screener_info):
     pat_m_p = round((np_p / rev_p) * 100.0, 1) if rev_p > 0 else None
 
     de_num = float(screener_info.get("debt_to_equity_num") or 0.0)
-    if de_num <= 0.15:
+    if de_num <= 0.0:
         debt_badges = {
-            "en": "Nearly Debt-Free", "gu": "લગભગ દેવામુક્ત (Debt-Free)",
-            "hi": "लगभग कर्ज-मुक्त (Debt-Free)", "ta": "குறைந்த கடன் (Debt-Free)", "te": "దాదాపు రుణ రహితం (Debt-Free)",
+            "en": "Debt-Free", "gu": "દેવામુક્ત (Debt-Free)",
+            "hi": "कर्ज-मुक्त (Debt-Free)", "ta": "கடன் இல்லாதது (Debt-Free)", "te": "రుణ రహితం (Debt-Free)",
+        }
+        debt_col = "#059669"
+    elif de_num <= 0.15:
+        debt_badges = {
+            "en": "Nearly Debt-Free", "gu": "લગભગ દેવામુક્ત (Nearly Debt-Free)",
+            "hi": "लगभग कर्ज-मुक्त (Nearly Debt-Free)", "ta": "குறைந்த கடன் (Nearly Debt-Free)", "te": "దాదాపు రుణ రహితం (Nearly Debt-Free)",
         }
         debt_col = "#059669"
     elif de_num <= 0.50:
@@ -1786,6 +2007,61 @@ def flatten_lang_pack(pack):
     return " ".join(parts)
 
 
+def verify_result_numbers_en(en_bundle, source_text, screener_info):
+    """અંગ્રેજી રિઝલ્ટ ડ્રાફ્ટમાં 0% આંકડાકીય ભૂલ માટે કડક Python વેરિફિકેશન."""
+    errs = []
+    en_pack = en_bundle.get("en_pack") or {}
+    seo_t = str(en_bundle.get("seo_title", "")).strip()
+    meta_d = str(en_bundle.get("meta_description", "")).strip()
+    en_flat = flatten_lang_pack({**en_pack, "seo_title": seo_t, "meta_description": meta_d})
+    en_nc = en_flat.replace(",", "")
+
+    rev = en_bundle.get("revenue") or {}
+    gp = en_bundle.get("gross_profit") or {}
+    np_d = en_bundle.get("net_profit") or {}
+
+    r_c = float(to_float(rev.get("curr")))
+    n_c = float(to_float(np_d.get("curr")))
+    mcap_cr = float(screener_info.get("market_cap_num") or 0)
+
+    if r_c == 0 and n_c == 0:
+        errs.append("Result figures (Revenue and PAT) cannot both be zero.")
+    if mcap_cr > 0 and n_c > mcap_cr * 0.45:
+        errs.append(f"CRITICAL UNIT ERROR: Single-quarter PAT (₹{n_c} Cr) exceeds 45% of Market Cap (₹{mcap_cr} Cr). Fix unit conversion (Lakhs ÷ 100 = Crores)!")
+    if r_c > 0 and n_c > r_c * 1.5 and n_c > 50:
+        errs.append(f"NUMERIC ANOMALY: PAT (₹{n_c} Cr) is abnormally higher than Revenue (₹{r_c} Cr). Re-verify PDF table columns and units.")
+
+    rev_str = str(rev.get("curr", "")).replace(",", "")
+    pat_str = str(np_d.get("curr", "")).replace(",", "")
+    if r_c > 0 and rev_str.split(".")[0] not in en_nc:
+        errs.append(f"NUMERIC PARITY: Verified Revenue (₹{rev.get('curr')} Cr) is missing or mismatched in English prose/lead/FAQs.")
+    if n_c != 0 and pat_str.lstrip("-").split(".")[0] not in en_nc:
+        errs.append(f"NUMERIC PARITY: Verified Net Profit (₹{np_d.get('curr')} Cr) is missing or mismatched in English prose/lead/FAQs.")
+
+    if en_bundle.get("_unit_corrected") and r_c > 0:
+        unscaled_rev_int = str(int(round(r_c * 100)))
+        if len(unscaled_rev_int) >= 4 and unscaled_rev_int in en_nc:
+            errs.append(f"CRITICAL UNIT LEAK: Unconverted Lakh number ({unscaled_rev_int}) still appears in English text. Use ONLY ₹{rev.get('curr')} Cr!")
+
+    de_num = float(screener_info.get("debt_to_equity_num") or 0.0)
+    if de_num > 0.01 and re.search(r"\b(zero[- ]debt|completely\s+debt[- ]free)\b", en_flat, flags=re.I):
+        errs.append(f"NUMERIC ACCURACY: Debt-to-Equity is {de_num:.2f} (not 0.00). Write 'low debt' or 'nearly debt-free', NOT 'zero debt'.")
+
+    if source_text and len(source_text) > 250 and r_c >= 1:
+        doc_nc = str(source_text).replace(",", "")
+        cands = {
+            f"{r_c:.2f}".rstrip("0").rstrip("."),
+            f"{r_c:.1f}".rstrip("0").rstrip("."),
+            str(int(round(r_c))),
+            str(int(round(r_c * 100))),
+            str(int(round(r_c * 10))),
+        }
+        if not any(c in doc_nc for c in cands if len(c) >= 2):
+            errs.append(f"SOURCE VERIFICATION: Extracted Revenue (₹{rev.get('curr')} Cr) could not be matched in the extracted filing text. Re-check exact PDF figures.")
+
+    return errs
+
+
 def run_hard_python_gate_en(en_bundle, source_text, screener_info):
     failures = []
     en_pack = en_bundle.get("en_pack") or {}
@@ -1798,7 +2074,11 @@ def run_hard_python_gate_en(en_bundle, source_text, screener_info):
     if len(seo_t) < 40 or len(seo_t) > 82:
         failures.append(f"seo_title length ({len(seo_t)}) must be 45-78 chars for Google Discover/News CTR.")
     if len(meta_d) < 105 or len(meta_d) > 155 or meta_d[-1] not in ".!?":
-        failures.append(f"meta_description ({len(meta_d)} chars) must be a complete 110-152 char sentence ending with a period.")
+        failures.append(f"meta_description ({len(meta_d)} chars) must be a complete 110-148 char sentence ending with a period.")
+    else:
+        last_word = re.sub(r"[^a-z]", "", meta_d.split()[-1].lower())
+        if last_word in DANGLING_META_ENDINGS:
+            failures.append(f"meta_description ends abruptly on an incomplete word ('...{meta_d[-30:]}'). Rewrite as a complete sentence under 148 chars.")
 
     th_hl = str(en_bundle.get("thumb_headline", "")).strip()
     if not th_hl or len(th_hl.split()) > 8:
@@ -1826,13 +2106,7 @@ def run_hard_python_gate_en(en_bundle, source_text, screener_info):
     if overlaps:
         failures.append(f"Copyright overlap (14+ words matched source): {overlaps[:3]}.")
 
-    r_c = float(to_float((en_bundle.get("revenue") or {}).get("curr")))
-    n_c = float(to_float((en_bundle.get("net_profit") or {}).get("curr")))
-    mcap_cr = float(screener_info.get("market_cap_num") or 0)
-    if r_c == 0 and n_c == 0:
-        failures.append("Result figures (Revenue and PAT) cannot both be zero.")
-    if mcap_cr > 0 and n_c > mcap_cr * 0.45:
-        failures.append(f"CRITICAL UNIT ERROR: Single-quarter PAT (₹{n_c} Cr) exceeds 45% of Market Cap (₹{mcap_cr} Cr). Fix unit conversion (Lakhs ÷ 100 = Crores)!")
+    failures.extend(verify_result_numbers_en(en_bundle, source_text, screener_info))
 
     return (100 if not failures else max(0, 100 - len(failures) * 15)), failures
 
@@ -1905,20 +2179,24 @@ def run_hard_python_gate_native(lang_pack, lang_code, en_bundle, screener_info):
         failures.append(f"Banned AI/policy phrases in {lname}: {banned}.")
 
     rev_c = str((en_bundle.get("revenue") or {}).get("curr", "")).replace(",", "")
+    eb_c = str((en_bundle.get("gross_profit") or {}).get("curr", "")).replace(",", "")
     pat_c = str((en_bundle.get("net_profit") or {}).get("curr", "")).replace(",", "")
     flat_nc = flat.replace(",", "")
     if rev_c and rev_c != "0" and rev_c.split(".")[0] not in flat_nc:
         failures.append(f"Verified Revenue (₹{rev_c} Cr) missing or mismatched in {lname} report.")
-    if pat_c and pat_c != "0" and pat_c.split(".")[0] not in flat_nc:
+    if eb_c and eb_c != "0" and eb_c.lstrip("-").split(".")[0] not in flat_nc:
+        failures.append(f"Verified EBITDA (₹{eb_c} Cr) missing or mismatched in {lname} report.")
+    if pat_c and pat_c != "0" and pat_c.lstrip("-").split(".")[0] not in flat_nc:
         failures.append(f"Verified PAT (₹{pat_c} Cr) missing or mismatched in {lname} report.")
 
     return (100 if not failures else max(0, 100 - len(failures) * 15)), failures
 
 
-def step1_draft_organic_english(company_title, scrip_code, source_text, pdf_bytes, screener_info, pdf_text_len, item_id="", exchange="BSE"):
+def step1_draft_organic_english(company_title, scrip_code, source_text, pdf_bytes, screener_info, pdf_text_len, item_id="", exchange="BSE", trending_queries=None):
     c_clean = screener_info.get("screener_company_name") or re.sub(r"\(\d+\)", "", company_title).split("-")[0].strip()
     ist_today = get_ist_now().strftime("%B %d, %Y")
     scr_q_ref = screener_info.get("quarters_text") or "No Screener historical quarters available"
+    trends_line = ", ".join(trending_queries or []) or f"{c_clean} quarterly results, {c_clean} net profit, {c_clean} revenue, {c_clean} debt and valuation"
 
     open_styles = [
         "Open directly with the exact net profit (PAT) figure and YoY percentage in sentence 1 (crisp Mint wire style).",
@@ -1946,13 +2224,20 @@ CRITICAL UNIT CONVERSION RULE (ZERO 100x ERRORS):
   • If PDF says "Thousands" -> DIVIDE BY 10,000
 - Pick the 3-Month Quarter Ended columns: latest quarter (`curr_period_label`, e.g., "Sep 2026" or "Dec 2026") vs same quarter last year (`prev_period_label`). Prefer Consolidated over Standalone.
 
-HOW REAL HUMAN EARNINGS REPORTERS WRITE (ZERO AI SIGNATURE):
-- Frame the story dynamically around what actually stands out in the filing (PAT jump, turnaround from loss, margin expansion, or low-debt discipline).
-- Write crisp, active, plain Indian business English — short 2-3 sentence paragraphs (separate paragraphs inside section `body` using `\\n\\n`). Mix short punchy sentences with detailed data sentences.
-- BANNED AI PHRASES: NEVER use "in a significant development", "marks a major milestone", "further cementing", "serving as a catalyst", "delve into", "testament to", "paving the way", "game-changer", "in conclusion", "in summary", "looking ahead", "poised to benefit", "it is worth noting", "bolsters", "reinforces", "market participants tracking the counter", "remains to be seen", "all eyes are on".
-- NEVER end with a generic textbook wrap-up paragraph. End on a concrete operational or margin checkpoint.
-- ZERO GUESSING: Do NOT guess company headquarters/city unless explicitly printed in the PDF.
-- STRICT SEBI COMPLIANCE: ZERO price targets, ZERO Buy/Sell/Hold advice, ZERO multibagger claims, ZERO markdown (`**` or `##`).
+HOW REAL HUMAN EARNINGS REPORTERS WRITE (ZERO AI / ZERO BOT LANGUAGE):
+- ANSWER-FIRST JOURNALISM: Put exact Revenue, Net Profit (PAT), and YoY % change in the FIRST TWO SENTENCES. Give readers direct answers immediately — no fluffy intros or filler sentences.
+- PLAIN, EVERYDAY INDIAN NEWSROOM ENGLISH ONLY: Write the way a real Mint / Business Standard reporter writes — NEVER use stiff AI or thesaurus words ("bolsters", "reinforces", "underscores", "necessitating", "entails", "supplant", "robust balance-sheet footing", "baseline financial parameters", "liquidity pools", "trajectory of growth", "steady operational visibility").
+- ZERO FAKE QUOTES OR ATTRIBUTIONS: NEVER write "Market observers note", "Company officials confirmed", "Analysts say", "Experts believe", or "Sources say". Attribute every number strictly to the exchange filing or public financial data.
+- BANNED AI PHRASES: NEVER use "in a significant development", "marks a major milestone", "further cementing", "serving as a catalyst", "delve into", "testament to", "paving the way", "game-changer", "in conclusion", "in summary", "looking ahead", "poised to benefit", "it is worth noting", "market participants tracking the counter", "remains to be seen", "all eyes are on".
+- GOOGLE TRENDS & LIVE SEARCH QUERY SOLVER (GOOGLE NEWS POLICY-SAFE):
+  Current investor search queries for this stock: {trends_line}
+  Naturally answer these real investor questions (exact profit, revenue, margin movement, debt level, valuation comparison) inside your H2 headings and the 3 FAQs — cleanly, factually, with ZERO keyword stuffing and ZERO buy/sell/target claims.
+- SHORT CRISP PARAGRAPHS: Keep every paragraph 2-3 sentences (separate paragraphs inside section `body` using `\\n\\n`). NEVER end with a generic textbook summary.
+- 0% NUMERIC ERROR & ZERO GUESSING:
+  • If any detail or ratio is unavailable, write `-` (NEVER guess or invent numbers or company headquarters/city).
+  • If Debt-to-Equity > 0 (e.g., 0.08), write "low debt" or "nearly debt-free" — NEVER "zero debt".
+  • Write `meta_description` as ONE complete 115-145 character sentence ending cleanly with a period (never cut off mid-phrase on an adjective).
+- STRICT SEBI & GOOGLE NEWS COMPLIANCE: ZERO price targets, ZERO Buy/Sell/Hold advice, ZERO multibagger claims, ZERO markdown (`**` or `##`).
 - QUALITY FILTER: Set `"skip_stock": false` ONLY IF the PDF shows strong, material performance (positive YoY PAT growth >= 5%, turnaround to profit, or revenue growth >= 15%). Otherwise set `"skip_stock": true`.
 
 Company: {c_clean} | Exchange: {exchange} | Category: {screener_info['cap_label']}
@@ -2052,10 +2337,10 @@ Audit and polish this English quarterly results JSON against the Official {excha
 {unit_note}
 
 CHECKLIST:
-1. FACT & UNIT ACCURACY (₹ CRORES ONLY): Revenue (₹{en_bundle['revenue']['curr']} Cr), EBITDA (₹{en_bundle['gross_profit']['curr']} Cr), PAT (₹{en_bundle['net_profit']['curr']} Cr), Price ({screener_info['price_str']}), P/E ({screener_info['pe_ratio']}), ROE ({screener_info['roe']}), D/E ({screener_info['debt_to_equity']}) must match 100% everywhere.
-2. 100% HUMAN TONE: Eliminate ALL AI clichés ("in a significant development", "bolsters", "reinforces", "looking ahead", "testament to"), keep crisp 2-3 sentence paragraphs (`\\n\\n` between paragraphs), zero guessed headquarters, zero markdown.
-3. STRICT SEBI SAFETY: Zero buy/sell advice, zero price targets, zero multibagger claims.
-4. HONEST SCORING: Give `"editor_score": 100` AND `"issues_found": []` ONLY when ZERO errors and ZERO AI-sounding lines remain.
+1. 0% NUMERIC ERROR AUDIT (₹ CRORES ONLY): Cross-check Revenue (₹{en_bundle['revenue']['curr']} Cr vs prev ₹{en_bundle['revenue']['prev']} Cr, YoY {en_bundle['revenue']['growth']}), EBITDA (₹{en_bundle['gross_profit']['curr']} Cr), PAT (₹{en_bundle['net_profit']['curr']} Cr vs prev ₹{en_bundle['net_profit']['prev']} Cr, YoY {en_bundle['net_profit']['growth']}), Price ({screener_info['price_str']}), P/E ({screener_info['pe_ratio']}), ROE ({screener_info['roe']}), D/E ({screener_info['debt_to_equity']}) everywhere — title, meta description, lead, highlights, sections, and FAQs. Zero tolerance for any unit or calculation error.
+2. ZERO BOT LANGUAGE & ZERO FAKE ATTRIBUTIONS: Delete ALL AI clichés ("in a significant development", "bolsters", "reinforces", "looking ahead", "testament to", "robust balance-sheet footing", "baseline financial parameters", "entails") AND delete any fake attributions ("Market observers note", "Company officials confirmed", "Analysts say"). Keep crisp 2-3 sentence paragraphs (`\\n\\n` between paragraphs), use `-` for missing values, zero guessed headquarters, zero markdown.
+3. META DESCRIPTION & GOOGLE NEWS COMPLIANCE: Confirm `meta_description` is a naturally complete 115-146 char sentence (never cut off on an incomplete word), `seo_title` is 45-76 chars, and ZERO buy/sell advice, price targets, or multibagger claims exist.
+4. HONEST SCORING: Give `"editor_score": 100` AND `"issues_found": []` ONLY when ZERO numeric errors and ZERO AI/bot-sounding lines remain.
 
 OFFICIAL {exchange} FILING EXCERPT:
 {source_text[:6500]}
@@ -2117,7 +2402,7 @@ ZERO-ERROR RULES:
 1. WRITE EVERY SINGLE FIELD (`seo_title`, `meta_description`, `lead`, `highlights`, `hooks`, `outlook_triggers`, `outlook_risks`, EVERY section `heading` & `body`, `fundamental_overview`, and EVERY FAQ `q` & `a`) IN PURE {lname.upper()} SCRIPT.
 2. SOUND 100% HUMAN: Never translate word-for-word. Use crisp 2-3 sentence paragraphs (`\\n\\n` between paragraphs in section `body`).
 {rules}
-3. PRESERVE EXACT VERIFIED NUMBERS: Keep ALL numbers in English digits (`0-9`) and exact ₹ Cr values matching English (`Revenue: ₹{verified_en['revenue']['curr']} Cr`, `EBITDA: ₹{verified_en['gross_profit']['curr']} Cr`, `PAT: ₹{verified_en['net_profit']['curr']} Cr`).
+3. 0% NUMERIC ERROR & DIRECT ANSWER-FIRST STYLE: Keep ALL numbers in English digits (`0-9`) and exact ₹ Cr values & YoY % matching English (`Revenue: ₹{verified_en['revenue']['curr']} Cr ({verified_en['revenue']['growth']})`, `EBITDA: ₹{verified_en['gross_profit']['curr']} Cr`, `PAT: ₹{verified_en['net_profit']['curr']} Cr ({verified_en['net_profit']['growth']})`). Put `-` if any data is unavailable. NEVER add fake attributions ("બજારના નિરીક્ષકો", "बाजार पर्यवेक्षकों", "कंपनी के अधिकारियों ने पुष्टि की"). Give direct, crisp answers upfront.
 4. Keep official company name and standard market acronyms in English (`{comp_name}`, `BSE`, `NSE`, `SEBI`, `PAT`, `EBITDA`, `ROE`, `ROCE`, `P/E`, `EPS`, `YoY`).
 5. STRICT SEBI NEUTRALITY: Zero price targets, zero buy/sell tips, zero markdown (`**`, `##`). Escape quotes properly inside JSON strings.
 
@@ -2206,9 +2491,16 @@ def generate_and_verify_all_5_languages(item_id, company_title, scrip_code, sour
     if isinstance(verified_en, dict) and verified_en.get("en_pack") and verified_en.get("seo_title"):
         log.info("♻️ [EN] Reusing verified 200/200 English draft from checkpoint cache (0 API calls)!")
     else:
+        c_for_trends = screener_info.get("screener_company_name") or company_title
+        prelim_qtr = extract_quarter_period_from_text(f"{company_title} {source_text[:1500]}")
+        trending_queries = fetch_live_result_trending_queries(c_for_trends, company_title.split("-")[0].strip(), prelim_qtr)
+        if trending_queries:
+            log.info("📈 Google Trends / Search Queries recovered (%d): %s", len(trending_queries), ", ".join(trending_queries[:4]))
+
         log.info("✍️ [EN] Reading official %s PDF & drafting organic human English report for %s...", exchange, company_title)
         en_bundle = step1_draft_organic_english(
-            company_title, scrip_code, source_text, pdf_bytes, screener_info, pdf_text_len, item_id=item_id, exchange=exchange
+            company_title, scrip_code, source_text, pdf_bytes, screener_info, pdf_text_len,
+            item_id=item_id, exchange=exchange, trending_queries=trending_queries
         )
         if not en_bundle or en_bundle.get("pdf_table_verified") is False or en_bundle.get("skip_stock") is True:
             log.info("Skipping stock (weak result / unverified PDF table): %s", company_title)
@@ -2220,6 +2512,13 @@ def generate_and_verify_all_5_languages(item_id, company_title, scrip_code, sour
         curr_p = str(en_bundle.get("curr_period_label", ""))
         if (r_curr == 0 and np_curr == 0) or is_stale_result_period(curr_p):
             log.warning("Skipping result due to stale period (%s) or zero figures: %s", curr_p, company_title)
+            remove_item_from_draft_cache(item_id)
+            return None
+
+        # Screener.in પોસ્ટ-એક્સ્ટ્રેક્શન ક્વાર્ટર ડુપ્લિકેટ ગાર્ડ (જો આ જ ક્વાર્ટર Screener પર પહેલેથી હોય તો સ્કિપ કરો)
+        already_scr, scr_reason = is_quarter_already_on_screener(curr_p, screener_info)
+        if already_scr:
+            log.info("⏭️ Skipping '%s' — Screener Quarter Guard: %s", company_title, scr_reason)
             remove_item_from_draft_cache(item_id)
             return None
 
@@ -2385,11 +2684,11 @@ def render_sebi_safe_result_outlook_box(analytics, pack, lang_code, comp_name_ra
     triggers = [str(x).strip() for x in (pack.get("outlook_triggers") or []) if str(x).strip()]
     risks = [str(x).strip() for x in (pack.get("outlook_risks") or []) if str(x).strip()]
 
-    eb_str = f"{analytics['ebitda_m_c']:.1f}%" if analytics["ebitda_m_c"] is not None else "N/A"
+    eb_str = f"{analytics['ebitda_m_c']:.1f}%" if analytics["ebitda_m_c"] is not None else "-"
     if analytics["ebitda_bps"] is not None:
         sign = "+" if analytics["ebitda_bps"] > 0 else ""
         eb_str += f" ({sign}{analytics['ebitda_bps']} bps YoY)"
-    pat_str = f"{analytics['pat_m_c']:.1f}%" if analytics["pat_m_c"] is not None else "N/A"
+    pat_str = f"{analytics['pat_m_c']:.1f}%" if analytics["pat_m_c"] is not None else "-"
 
     val_txt = analytics["val_texts"].get(lang_code, analytics["val_texts"]["en"])
     debt_badge = analytics["debt_badges"].get(lang_code, analytics["debt_badges"]["en"])
@@ -2497,10 +2796,10 @@ def build_single_lang_result_html(
     total_debt = html.escape(str(screener_info["total_debt"]))
     de_ratio = html.escape(str(screener_info["debt_to_equity"]))
     face_val = html.escape(str(screener_info["face_value"]))
-    high_52w = html.escape(str(screener_info.get("high_52w", "N/A")))
-    low_52w = html.escape(str(screener_info.get("low_52w", "N/A")))
-    dist_high = html.escape(str(screener_info.get("dist_from_high", "N/A")))
-    dist_low = html.escape(str(screener_info.get("dist_from_low", "N/A")))
+    high_52w = html.escape(str(screener_info.get("high_52w", "-")))
+    low_52w = html.escape(str(screener_info.get("low_52w", "-")))
+    dist_high = html.escape(str(screener_info.get("dist_from_high", "-")))
+    dist_low = html.escape(str(screener_info.get("dist_from_low", "-")))
     fund_overview = html.escape(str(pack.get("fundamental_overview") or f"{data.get('market_position_note', '')} {data.get('fundamental_impact_note', '')}".strip()))
 
     uid = hashlib.md5(f"{comp_name_raw}|{res_date}|{scrip_code}|{lang_code}".encode("utf-8")).hexdigest()[:8]
@@ -2648,7 +2947,7 @@ def build_single_lang_result_html(
         rp_url = rp_loc.get("url") or rp.get("url", "")
         rp_ttl = rp_loc.get("title") or rp.get("title", "")
         if rp_url.startswith("/"):
-            rp_url = f"{BLOG_BASE_URL}{rp_url}"
+            rp_url = f"{SITE_BASE_URL}{rp_url}"
         if rp_url and rp_ttl:
             related_li += f"<li style='margin-bottom:7px;'><a href='{html.escape(rp_url, quote=True)}' style='color:#1d4ed8; font-weight:600; text-decoration:none;'>{html.escape(rp_ttl)}</a></li>"
 
@@ -2657,9 +2956,9 @@ def build_single_lang_result_html(
       <strong>{html.escape(ui['also_read'])}</strong>
       <ul style="margin: 8px 0 0 0; padding-left: 20px; line-height: 1.75;">
         {related_li}
-        <li style="margin-bottom:6px;"><a href="{BLOG_BASE_URL}/results.html" style="color:#0f766e; font-weight:700; text-decoration:none;">{html.escape(ui['res_dash'])}</a></li>
-        <li style="margin-bottom:6px;"><a href="{BLOG_BASE_URL}/orders.html" style="color:#1d4ed8; font-weight:700; text-decoration:none;">{html.escape(ui['ord_dash'])}</a></li>
-        <li><a href="{BLOG_BASE_URL}/tools.html" style="color:#1d4ed8; font-weight:600; text-decoration:none;">{html.escape(ui['calc_dash'])}</a></li>
+        <li style="margin-bottom:6px;"><a href="{SITE_BASE_URL}/results" style="color:#0f766e; font-weight:700; text-decoration:none;">{html.escape(ui['res_dash'])}</a></li>
+        <li style="margin-bottom:6px;"><a href="{SITE_BASE_URL}/orders" style="color:#1d4ed8; font-weight:700; text-decoration:none;">{html.escape(ui['ord_dash'])}</a></li>
+        <li><a href="{SITE_BASE_URL}/tools" style="color:#1d4ed8; font-weight:600; text-decoration:none;">{html.escape(ui['calc_dash'])}</a></li>
       </ul>
     </div>
     """
@@ -2687,13 +2986,13 @@ def build_single_lang_result_html(
             "author": {
                 "@type": "Person",
                 "name": AUTHOR_NAME,
-                "url": f"{BLOG_BASE_URL}/about.html",
+                "url": f"{SITE_BASE_URL}/about",
                 "jobTitle": "Founder & Financial Editor, Market Munafa",
             },
             "publisher": {
                 "@type": "Organization",
                 "name": "Market Munafa",
-                "url": BLOG_BASE_URL,
+                "url": SITE_BASE_URL,
                 "logo": {"@type": "ImageObject", "url": SITE_LOGO_URL},
             },
         }
@@ -2799,8 +3098,8 @@ def send_telegram_gujarati(data, screener_info, all_urls, source_url, local_thum
     roe = html.escape(str(screener_info["roe"]))
     de_ratio = html.escape(str(screener_info["debt_to_equity"]))
     total_debt = html.escape(str(screener_info["total_debt"]))
-    high_52w = html.escape(str(screener_info.get("high_52w", "N/A")))
-    low_52w = html.escape(str(screener_info.get("low_52w", "N/A")))
+    high_52w = html.escape(str(screener_info.get("high_52w", "-")))
+    low_52w = html.escape(str(screener_info.get("low_52w", "-")))
     guj_summary = html.escape(str(data.get("gujarati_summary", "")))
     guj_view = html.escape(str(data.get("gujarati_balance_view", "")))
 
@@ -3101,6 +3400,16 @@ def run():
                 if scr_comp_key and scr_comp_key in site_state["comp_keys"]:
                     continue
 
+            # Pre-Gemini Screener Check: ટાઇટલ/ડિસ્ક્રિપ્શનમાં ક્વાર્ટર દેખાતું હોય અને Screener પર પહેલેથી હોય તો API ક્વોટા બચાવો
+            title_period = extract_quarter_period_from_text(f"{item['title']} {item.get('description', '')}")
+            if title_period:
+                already_scr_pre, scr_reason_pre = is_quarter_already_on_screener(title_period, screener_info)
+                if already_scr_pre:
+                    log.info("⏭️ Pre-Gemini Screener Guard skipped '%s': %s", item["title"], scr_reason_pre)
+                    mark_posted(item_id, comp_key, effective_scrip_key, file_key, item["title"], item["link"])
+                    remove_item_from_draft_cache(item_id)
+                    continue
+
             # જો English ડ્રાફ્ટ પહેલેથી કેશમાં હોય તો PDF ફરી ડાઉનલોડ કરવાની જરૂર નથી
             if isinstance(item_cached.get("verified_en"), dict) and item_cached["verified_en"].get("en_pack"):
                 source_text, pdf_bytes, pdf_text_len = "", None, 0
@@ -3111,6 +3420,19 @@ def run():
                 if not pdf_bytes:
                     log.warning("Skipping %s because official %s PDF could not be downloaded.", item["title"], exchange)
                     continue
+                if is_revised_or_corrigendum_filing(item, source_text):
+                    log.info("⏭️ Skipping revised/corrigendum PDF filing: %s", item["title"])
+                    mark_posted(item_id, comp_key, effective_scrip_key, file_key, item["title"], item["link"])
+                    remove_item_from_draft_cache(item_id)
+                    continue
+                pdf_period = extract_quarter_period_from_text(source_text[:2500])
+                if pdf_period:
+                    already_scr_pdf, scr_reason_pdf = is_quarter_already_on_screener(pdf_period, screener_info)
+                    if already_scr_pdf:
+                        log.info("⏭️ PDF-Header Screener Guard skipped '%s': %s", item["title"], scr_reason_pdf)
+                        mark_posted(item_id, comp_key, effective_scrip_key, file_key, item["title"], item["link"])
+                        remove_item_from_draft_cache(item_id)
+                        continue
 
             ai_data = generate_and_verify_all_5_languages(
                 item_id, item["title"], effective_scrip, source_text, pdf_bytes, screener_info, pdf_text_len, exchange=exchange
