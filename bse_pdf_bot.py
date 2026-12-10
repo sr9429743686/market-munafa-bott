@@ -204,7 +204,7 @@ LANG_UI = {
         "name": "Tamil", "btn": "தமிழ்", "in_lang": "ta-IN",
         "font_css": "'Noto Sans Tamil', 'Inter', 'Segoe UI', Roboto, Arial, sans-serif",
         "updated_lbl": "புதுப்பிப்பு", "by_lbl": "எழுதியவர்",
-        "summary_lbl": "முக்கிய சுருக்கம்", "highlights_lbl": "முதலீட்டாளர்களுக்கான முக்கிய அம்சங்கள்",
+        "summary_lbl": "சுருக்கமாக", "highlights_lbl": "தெரிந்துகொள்ள வேண்டிய முக்கிய எண்கள்",
         "glance_suffix": "ஒரு பார்வையில்", "faq_prefix": "அடிக்கடி கேட்கப்படும் கேள்விகள் (FAQs)",
         "res_card_title": "{comp} {qtr} அதிகாரப்பூர்வ {ex} நிதி முடிவுகள் ({rtype})",
         "price_lbl": "பங்கு விலை", "unit_lbl": "மதிப்பு ₹ கோடியில்",
@@ -227,7 +227,7 @@ LANG_UI = {
         "name": "Telugu", "btn": "తెలుగు", "in_lang": "te-IN",
         "font_css": "'Noto Sans Telugu', 'Inter', 'Segoe UI', Roboto, Arial, sans-serif",
         "updated_lbl": "అప్‌డేట్", "by_lbl": "రచయిత",
-        "summary_lbl": "ముఖ్య సారాంశం", "highlights_lbl": "పెట్టుబడిదారులకు ముఖ్య అంశాలు",
+        "summary_lbl": "సంక్షిప్తంగా", "highlights_lbl": "తెలుసుకోవాల్సిన ముఖ్య అంశాలు",
         "glance_suffix": "ఒక్క చూపులో", "faq_prefix": "తరచుగా అడిగే ప్రశ్నలు (FAQs)",
         "res_card_title": "{comp} {qtr} అధికారిక {ex} ఆర్థిక ఫలితాలు ({rtype})",
         "price_lbl": "షేర్ ధర", "unit_lbl": "విలువ ₹ కోట్లలో",
@@ -267,6 +267,29 @@ MAX_TEXT_CHARS = int(os.getenv("MAX_TEXT_CHARS", "20000"))
 REQUEST_TIMEOUT = int(os.getenv("REQUEST_TIMEOUT", "35"))
 POST_TO_WEBSITE = os.getenv("POST_TO_WEBSITE", "true").lower() == "true"
 SEND_TO_TELEGRAM = os.getenv("SEND_TO_TELEGRAM", "true").lower() == "true"
+
+PENDING_LANG_MESSAGES = {
+    "en": "⏳ Please wait — the English article is currently being written and verified. Please check back in a few minutes.",
+    "gu": "⏳ ઉભા રહો — ગુજરાતી આર્ટિકલ હાલ લખાઈ રહ્યો છે. થોડી જ મિનિટોમાં અહીં ઉપલબ્ધ થઈ જશે.",
+    "hi": "⏳ कृपया थोड़ा रुकें — हिन्दी आर्टिकल अभी लिखा जा रहा है। कुछ ही मिनटों में यहाँ उपलब्ध हो जाएगा।",
+    "ta": "⏳ சற்று காத்திருக்கவும் — தமிழ் கட்டுரை தற்போது எழுதப்பட்டு வருகிறது. சில நிமிடங்களில் இங்கே கிடைக்கும்.",
+    "te": "⏳ దయచేసి కొంచెం ఆగండి — తెలుగు ఆర్టికల్ ప్రస్తుతం రాయబడుతోంది. కొద్ది నిమిషాల్లో ఇక్కడ అందుబాటులో ఉంటుంది.",
+}
+
+BANNED_TEMPLATE_HEADINGS = [
+    "quarterly performance overview",
+    "financial performance overview",
+    "financial summary",
+    "executive summary",
+    "key takeaways",
+    "conclusion",
+    "looking ahead",
+    "earnings overview",
+    "નાણાકીય સારાંશ",
+    "બજારનો સારાંશ",
+    "वित्तीय सारांश",
+    "निष्कर्ष",
+]
 
 BANNED_AI_AND_POLICY_PHRASES = [
     "delve into", "tapestry", "in conclusion", "in summary", "game-changer", "testament to",
@@ -317,6 +340,11 @@ BANNED_AI_AND_POLICY_PHRASES = [
     "showcasing its", "demonstrating its", "underscoring its", "amidst a",
     "વધુમાં જણાવીએ તો", "ખાસ નોંધનીય છે કે", "એકંદરે જોઈએ તો", "સરવાળે કહીએ તો",
     "इसके अलावा,", "अधिक महत्वपूर्ण बात यह है", "संक्षेप में कहें तो", "कुल मिलाकर देखें तो",
+    "crucial level to watch", "pivotal session", "cautious optimism", "heightened volatility",
+    "awaits fresh triggers", "market participants", "remains crucial", "it is important to note",
+    "in this context", "on the other hand", "traders should closely monitor",
+    "એક મહત્વપૂર્ણ સ્તર", "બજારના સહભાગીઓ", "મહત્વની ભૂમિકા ભજવશે",
+    "बाजार के प्रतिभागियों", "महत्वपूर्ण भूमिका निभाएगा", "यह देखना दिलचस्प होगा",
 ]
 
 DANGLING_META_ENDINGS = {
@@ -557,7 +585,11 @@ def get_ist_now():
     return datetime.now(IST_TZ)
 
 
-def load_result_draft_cache():
+def load_result_published_state():
+    """
+    માત્ર આજના ખરેખર વેબસાઈટ પર પબ્લિશ થઈ ગયેલા રિઝલ્ટ ભાષા-પેજનો સ્ટેટ લોડ કરે છે.
+    જૂના અન-પબ્લિશ્ડ ડ્રાફ્ટ ક્યારેય સાચવવામાં કે રીયુઝ કરવામાં આવતા નથી — બાકી ભાષા હંમેશા તાજા લાઈવ ડેટાથી જ બને છે.
+    """
     today = get_ist_now().strftime("%Y-%m-%d")
     fresh = {"date": today, "items": {}}
     if not os.path.exists(DRAFT_CACHE_FILE):
@@ -566,29 +598,33 @@ def load_result_draft_cache():
         with open(DRAFT_CACHE_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
         if isinstance(data, dict) and data.get("date") == today and isinstance(data.get("items"), dict):
-            return data
+            cleaned = {}
+            for k, v in data["items"].items():
+                if isinstance(v, dict) and isinstance(v.get("published_langs"), list) and v.get("published_langs"):
+                    cleaned[k] = v
+            return {"date": today, "items": cleaned}
     except Exception as exc:
-        log.warning("Result draft cache read warning: %s", exc)
+        log.warning("Result published state read warning: %s", exc)
     return fresh
 
 
-def save_result_draft_cache(cache_obj):
+def save_result_published_state(state_obj):
     try:
-        items = cache_obj.get("items") or {}
-        if len(items) > 15:
-            keys = list(items.keys())[-15:]
-            cache_obj["items"] = {k: items[k] for k in keys}
+        items = state_obj.get("items") or {}
+        if len(items) > 25:
+            keys = list(items.keys())[-25:]
+            state_obj["items"] = {k: items[k] for k in keys}
         with open(DRAFT_CACHE_FILE, "w", encoding="utf-8") as f:
-            json.dump(cache_obj, f, ensure_ascii=False, indent=2)
+            json.dump(state_obj, f, ensure_ascii=False, indent=2)
     except Exception as exc:
-        log.warning("Result draft cache save warning: %s", exc)
+        log.warning("Result published state save warning: %s", exc)
 
 
-def remove_item_from_draft_cache(item_id):
-    cache_obj = load_result_draft_cache()
-    if item_id in (cache_obj.get("items") or {}):
-        cache_obj["items"].pop(item_id, None)
-        save_result_draft_cache(cache_obj)
+def remove_item_from_published_state(item_id):
+    state_obj = load_result_published_state()
+    if item_id in (state_obj.get("items") or {}):
+        state_obj["items"].pop(item_id, None)
+        save_result_published_state(state_obj)
 
 
 def strip_html(html_str):
@@ -2043,9 +2079,11 @@ def check_cross_script_contamination(text, lang_code):
     lname = LANG_UI[lang_code]["name"]
     errs = []
     if ARABIC_URDU_RE.search(plain):
-        errs.append(f"{lname} text contains Arabic/Urdu characters ({''.join(ARABIC_URDU_RE.findall(plain)[:5])}).")
+        bad_ar = re.findall(r"\S*[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+\S*", plain)[:5]
+        errs.append(f"{lname} text contains Arabic/Urdu characters in: {bad_ar}. Replace strictly with pure {lname} script.")
     if UNSUPPORTED_SCRIPT_RE.search(plain):
-        errs.append(f"{lname} text contains unsupported foreign script characters.")
+        bad_unsup = re.findall(r"\S*[\u0980-\u0A7F\u0B00-\u0B7F\u0C80-\u0D7F\u0400-\u04FF\u4E00-\u9FFF]+\S*", plain)[:5]
+        errs.append(f"{lname} text contains unsupported foreign script characters in: {bad_unsup}. Replace strictly with pure {lname} script.")
     if lang_code == "en":
         for other_c, rng in SCRIPT_RANGES.items():
             hits = re.findall(f"[{rng}]+", plain)
@@ -2148,6 +2186,37 @@ def verify_result_numbers_en(en_bundle, source_text, screener_info):
         if not any(c in doc_nc for c in cands if len(c) >= 2):
             errs.append(f"SOURCE VERIFICATION: Extracted Revenue (₹{rev.get('curr')} Cr) could not be matched in the extracted filing text. Re-check exact PDF figures.")
 
+    # દરેક ₹ X crore આંકડો વેરિફાઇડ પરિણામ / Screener / PDF ડેટામાં હોવો જ જોઈએ (0% કાલ્પનિક આંકડા)
+    allowed_cr_vals = []
+    for dct in (rev, gp, np_d):
+        for kk in ("curr", "prev"):
+            fv = abs(float(to_float(dct.get(kk))))
+            if fv > 0:
+                allowed_cr_vals.append(fv)
+    for extra_k in ("market_cap_num", "curr_debt_num", "prev_debt_num"):
+        fv = abs(float(to_float(screener_info.get(extra_k))))
+        if fv > 0:
+            allowed_cr_vals.append(fv)
+    for arr_k in ("quarter_chart_revenue", "quarter_chart_gross_profit", "quarter_chart_net_profit"):
+        for v in (en_bundle.get(arr_k) or []):
+            fv = abs(float(to_float(v)))
+            if fv > 0:
+                allowed_cr_vals.append(fv)
+
+    src_nc = str(source_text or "").replace(",", "")
+    for m in re.finditer(r"(?:₹|rs\.?|inr)\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:cr|crore|crores)\b", en_flat, flags=re.I):
+        raw_c = m.group(1).replace(",", "")
+        try:
+            cf = float(raw_c)
+        except Exception:
+            continue
+        if any(abs(cf - av) <= max(0.5, av * 0.025) for av in allowed_cr_vals):
+            continue
+        if src_nc and (raw_c in src_nc or raw_c.split(".")[0] in src_nc or str(int(round(cf * 100))) in src_nc):
+            continue
+        errs.append(f"UNVERIFIED FIGURE (English): Mentions '₹{m.group(1)} Cr' which does not match verified PDF/Screener numbers. Remove or correct it.")
+        break
+
     return errs
 
 
@@ -2194,6 +2263,14 @@ def run_hard_python_gate_en(en_bundle, source_text, screener_info):
     overlaps = find_copyright_overlaps(source_text, en_flat, ngram_size=14)
     if overlaps:
         failures.append(f"Copyright overlap (14+ words matched source): {overlaps[:3]}.")
+
+    for idx_s, sec in enumerate(en_pack.get("sections") or [], 1):
+        h_low = str(sec.get("heading") or "").strip().lower()
+        if any(bh in h_low for bh in BANNED_TEMPLATE_HEADINGS):
+            failures.append(f"English section #{idx_s} uses a generic/robotic heading ('{sec.get('heading')}'). Write a natural human heading.")
+        paras = [p.strip() for p in re.split(r"\n\s*\n", str(sec.get("body") or "").strip()) if p.strip()]
+        if any(len(p.split()) > 95 for p in paras):
+            failures.append(f"English section #{idx_s} has an overly long paragraph (>95 words). Split into crisp 2-3 sentence paragraphs.")
 
     failures.extend(verify_result_numbers_en(en_bundle, source_text, screener_info))
 
@@ -2277,6 +2354,43 @@ def run_hard_python_gate_native(lang_pack, lang_code, en_bundle, screener_info):
         failures.append(f"Verified EBITDA (₹{eb_c} Cr) missing or mismatched in {lname} report.")
     if pat_c and pat_c != "0" and pat_c.lstrip("-").split(".")[0] not in flat_nc:
         failures.append(f"Verified PAT (₹{pat_c} Cr) missing or mismatched in {lname} report.")
+
+    for idx_s, sec in enumerate(secs, 1):
+        h_low = str(sec.get("heading") or "").strip().lower()
+        if any(bh in h_low for bh in BANNED_TEMPLATE_HEADINGS):
+            failures.append(f"{lname} section #{idx_s} uses a generic/robotic heading ('{sec.get('heading')}'). Write a natural human heading.")
+
+    # દરેક ₹ કરોડ આંકડો અંગ્રેજી વેરિફાઇડ માસ્ટર / Screener સાથે મેચ થવો જ જોઈએ
+    allowed_cr_vals = []
+    for k_d in ("revenue", "gross_profit", "net_profit"):
+        dct = en_bundle.get(k_d) or {}
+        for kk in ("curr", "prev"):
+            fv = abs(float(to_float(dct.get(kk))))
+            if fv > 0:
+                allowed_cr_vals.append(fv)
+    for extra_k in ("market_cap_num", "curr_debt_num", "prev_debt_num"):
+        fv = abs(float(to_float(screener_info.get(extra_k))))
+        if fv > 0:
+            allowed_cr_vals.append(fv)
+    for arr_k in ("quarter_chart_revenue", "quarter_chart_gross_profit", "quarter_chart_net_profit"):
+        for v in (en_bundle.get(arr_k) or []):
+            fv = abs(float(to_float(v)))
+            if fv > 0:
+                allowed_cr_vals.append(fv)
+
+    en_ref_nc = flatten_lang_pack(en_bundle.get("en_pack") or {}).replace(",", "")
+    for m in re.finditer(r"(?:₹|Rs\.?)\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:cr|crore|crores|કરોડ|करोड़|கோடி|కోట్లు|కోట్ల)", flat, flags=re.I):
+        raw_c = m.group(1).replace(",", "")
+        try:
+            cf = float(raw_c)
+        except Exception:
+            continue
+        if any(abs(cf - av) <= max(0.5, av * 0.025) for av in allowed_cr_vals):
+            continue
+        if raw_c in en_ref_nc or raw_c.split(".")[0] in en_ref_nc:
+            continue
+        failures.append(f"UNVERIFIED FIGURE ({lname}): Mentions '₹{m.group(1)} Cr' which does not match verified results/Screener numbers. Fix or remove it.")
+        break
 
     return (100 if not failures else max(0, 100 - len(failures) * 15)), failures
 
@@ -2557,168 +2671,97 @@ Return ONLY valid JSON containing all keys of `pack` PLUS `"editor_score"` (int 
     return clean_grammar_typos(enforce_english_digits(parsed), lang_hint=lang_code) if parsed else None
 
 
-def generate_and_verify_all_5_languages(item_id, company_title, scrip_code, source_text, pdf_bytes, screener_info, pdf_text_len, exchange="BSE"):
+def generate_and_verify_english_result_200(item_id, company_title, scrip_code, source_text, pdf_bytes, screener_info, pdf_text_len, exchange="BSE"):
     """
-    ચેકપોઈન્ટ-રેઝ્યુમેબલ 5-ભાષા જનરેટર:
-    જે ભાષાઓ અગાઉ 200/200 પાસ થઈ ગઈ હશે તે .result_draft_cache.json માંથી સીધી લોડ થશે (0 API calls).
+    Google Trends ચેક કરીને, ઓફિશિયલ PDF અને Screener ડેટા પરથી 200/200 અંગ્રેજી રિઝલ્ટ રિપોર્ટ બનાવે છે.
+    Return: (status, verified_en_or_None) જ્યાં status in ('ok', 'skip_stock', 'failed').
     """
-    cache_obj = load_result_draft_cache()
-    item_cache = cache_obj["items"].setdefault(item_id, {
-        "verified_en": None,
-        "lang_packs": {},
-        "gujarati_summary": "",
-        "gujarati_balance_view": "",
-    })
-    item_cache.setdefault("lang_packs", {})
+    c_for_trends = screener_info.get("screener_company_name") or company_title
+    prelim_qtr = extract_quarter_period_from_text(f"{company_title} {source_text[:1500]}")
+    trending_queries = fetch_live_result_trending_queries(c_for_trends, company_title.split("-")[0].strip(), prelim_qtr)
+    if trending_queries:
+        log.info("📈 Google Trends / Search Queries recovered (%d): %s", len(trending_queries), ", ".join(trending_queries[:4]))
 
-    # 1. અંગ્રેજી માસ્ટર (કેશમાં હોય તો પણ પહેલા Screener ક્વાર્ટર ચેક ફરજિયાત કરો!)
-    verified_en = item_cache.get("verified_en")
-    if isinstance(verified_en, dict) and verified_en.get("en_pack") and verified_en.get("seo_title"):
-        cached_curr_p = str(verified_en.get("curr_period_label", ""))
-        already_scr_c, scr_reason_c = is_quarter_already_on_screener(cached_curr_p, screener_info)
-        if already_scr_c or is_stale_result_period(cached_curr_p):
-            log.info("⏭️ Dropping cached draft for '%s' — Screener/Stale Quarter Guard: %s", company_title, scr_reason_c or cached_curr_p)
-            remove_item_from_draft_cache(item_id)
-            return None
-        log.info("♻️ [EN] Reusing verified 200/200 English draft from checkpoint cache (0 API calls)!")
-    else:
-        c_for_trends = screener_info.get("screener_company_name") or company_title
-        prelim_qtr = extract_quarter_period_from_text(f"{company_title} {source_text[:1500]}")
-        trending_queries = fetch_live_result_trending_queries(c_for_trends, company_title.split("-")[0].strip(), prelim_qtr)
-        if trending_queries:
-            log.info("📈 Google Trends / Search Queries recovered (%d): %s", len(trending_queries), ", ".join(trending_queries[:4]))
+    log.info("✍️ [EN] Reading official %s PDF & drafting organic human English report for %s...", exchange, company_title)
+    en_bundle = step1_draft_organic_english(
+        company_title, scrip_code, source_text, pdf_bytes, screener_info, pdf_text_len,
+        item_id=item_id, exchange=exchange, trending_queries=trending_queries
+    )
+    if not en_bundle or en_bundle.get("pdf_table_verified") is False or en_bundle.get("skip_stock") is True:
+        log.info("Skipping stock (weak result / unverified PDF table): %s", company_title)
+        return "skip_stock", None
 
-        log.info("✍️ [EN] Reading official %s PDF & drafting organic human English report for %s...", exchange, company_title)
-        en_bundle = step1_draft_organic_english(
-            company_title, scrip_code, source_text, pdf_bytes, screener_info, pdf_text_len,
-            item_id=item_id, exchange=exchange, trending_queries=trending_queries
-        )
-        if not en_bundle or en_bundle.get("pdf_table_verified") is False or en_bundle.get("skip_stock") is True:
-            log.info("Skipping stock (weak result / unverified PDF table): %s", company_title)
-            remove_item_from_draft_cache(item_id)
-            return None
+    r_curr = to_float((en_bundle.get("revenue") or {}).get("curr"))
+    np_curr = to_float((en_bundle.get("net_profit") or {}).get("curr"))
+    curr_p = str(en_bundle.get("curr_period_label", ""))
+    if (r_curr == 0 and np_curr == 0) or is_stale_result_period(curr_p):
+        log.warning("Skipping result due to stale period (%s) or zero figures: %s", curr_p, company_title)
+        return "skip_stock", None
 
-        r_curr = to_float((en_bundle.get("revenue") or {}).get("curr"))
-        np_curr = to_float((en_bundle.get("net_profit") or {}).get("curr"))
-        curr_p = str(en_bundle.get("curr_period_label", ""))
-        if (r_curr == 0 and np_curr == 0) or is_stale_result_period(curr_p):
-            log.warning("Skipping result due to stale period (%s) or zero figures: %s", curr_p, company_title)
-            remove_item_from_draft_cache(item_id)
-            return None
+    already_scr, scr_reason = is_quarter_already_on_screener(curr_p, screener_info)
+    if already_scr:
+        log.info("⏭️ Skipping '%s' — Screener Quarter Guard: %s", company_title, scr_reason)
+        return "skip_stock", None
 
-        # Screener.in પોસ્ટ-એક્સ્ટ્રેક્શન ક્વાર્ટર ડુપ્લિકેટ ગાર્ડ (જો આ જ ક્વાર્ટર Screener પર પહેલેથી હોય તો સ્કિપ કરો)
-        already_scr, scr_reason = is_quarter_already_on_screener(curr_p, screener_info)
-        if already_scr:
-            log.info("⏭️ Skipping '%s' — Screener Quarter Guard: %s", company_title, scr_reason)
-            remove_item_from_draft_cache(item_id)
-            return None
+    time.sleep(1.5)
+    for rnd in range(1, MAX_AUDIT_FIX_ROUNDS + 1):
+        _, pre_fails = run_hard_python_gate_en(en_bundle, source_text, screener_info)
+        audited = audit_and_fix_english_result(en_bundle, source_text, screener_info, pre_fails, exchange=exchange)
+        if not audited:
+            time.sleep(2)
+            continue
+        ed_score = int(audited.get("editor_score", 0))
+        ed_issues = [str(x).strip() for x in (audited.get("issues_found") or []) if str(x).strip()]
+        post_py, post_fails = run_hard_python_gate_en(audited, source_text, screener_info)
+        log.info("📊 [EN] Round %d/%d -> Py: %d/100 + Ed: %d/100 = %d/200", rnd, MAX_AUDIT_FIX_ROUNDS, post_py, ed_score, post_py + ed_score)
+        if post_fails:
+            log.info("   ❌ [EN] Py Errors: %s", post_fails[:3])
+        if ed_issues:
+            log.info("   📝 [EN] Ed Notes: %s", ed_issues[:3])
+        if (post_py + ed_score) >= REQUIRED_TOTAL_SCORE and post_py == 100 and ed_score == 100 and not post_fails and not ed_issues:
+            verified_en = {k: v for k, v in audited.items() if k not in ("editor_score", "issues_found")}
+            return "ok", verified_en
+        en_bundle = {k: v for k, v in audited.items() if k not in ("editor_score", "issues_found")}
+        time.sleep(1.8)
 
+    log.warning("❌ [EN] Rejected '%s': did not pass 200/200 gate.", company_title)
+    return "failed", None
+
+
+def generate_and_verify_native_result_200(verified_en, comp_name, lc, screener_info):
+    """એક જ ભારતીય ભાષા (GU/HI/TA/TE) માટે 200/200 વેરિફાઇડ રિઝલ્ટ પેક બનાવે છે."""
+    log.info("✍️ [%s] Writing native %s results report for %s...", lc.upper(), LANG_UI[lc]["name"], comp_name)
+    res = write_native_result_pack(verified_en, comp_name, lc)
+    if not res or not res.get("pack"):
+        log.warning("❌ [%s] Native draft failed for %s.", lc.upper(), comp_name)
+        return None, "", ""
+
+    gu_summary = str(res.get("gujarati_summary") or "").strip() if lc == "gu" else ""
+    gu_balance = str(res.get("gujarati_balance_view") or "").strip() if lc == "gu" else ""
+    cur_pack = res["pack"]
+    time.sleep(1.2)
+    for rnd in range(1, MAX_AUDIT_FIX_ROUNDS + 1):
+        _, pre_fails = run_hard_python_gate_native(cur_pack, lc, verified_en, screener_info)
+        audited = audit_and_fix_native_result(cur_pack, lc, verified_en, pre_fails)
+        if not audited:
+            time.sleep(2)
+            continue
+        ed_score = int(audited.get("editor_score", 0))
+        ed_issues = [str(x).strip() for x in (audited.get("issues_found") or []) if str(x).strip()]
+        post_py, post_fails = run_hard_python_gate_native(audited, lc, verified_en, screener_info)
+        log.info("📊 [%s] Round %d/%d -> Py: %d/100 + Ed: %d/100 = %d/200", lc.upper(), rnd, MAX_AUDIT_FIX_ROUNDS, post_py, ed_score, post_py + ed_score)
+        if post_fails:
+            log.info("   ❌ [%s] Py Errors: %s", lc.upper(), post_fails[:3])
+        if ed_issues:
+            log.info("   📝 [%s] Ed Notes: %s", lc.upper(), ed_issues[:3])
+        if (post_py + ed_score) >= REQUIRED_TOTAL_SCORE and post_py == 100 and ed_score == 100 and not post_fails and not ed_issues:
+            verified_native = {k: v for k, v in audited.items() if k not in ("editor_score", "issues_found")}
+            return verified_native, gu_summary, gu_balance
+        cur_pack = {k: v for k, v in audited.items() if k not in ("editor_score", "issues_found")}
         time.sleep(1.5)
-        verified_en = None
-        for rnd in range(1, MAX_AUDIT_FIX_ROUNDS + 1):
-            _, pre_fails = run_hard_python_gate_en(en_bundle, source_text, screener_info)
-            audited = audit_and_fix_english_result(en_bundle, source_text, screener_info, pre_fails, exchange=exchange)
-            if not audited:
-                time.sleep(2)
-                continue
-            ed_score = int(audited.get("editor_score", 0))
-            ed_issues = [str(x).strip() for x in (audited.get("issues_found") or []) if str(x).strip()]
-            post_py, post_fails = run_hard_python_gate_en(audited, source_text, screener_info)
-            log.info("📊 [EN] Round %d/%d -> Py: %d/100 + Ed: %d/100 = %d/200", rnd, MAX_AUDIT_FIX_ROUNDS, post_py, ed_score, post_py + ed_score)
-            if post_fails:
-                log.info("   ❌ [EN] Py Errors: %s", post_fails[:3])
-            if ed_issues:
-                log.info("   📝 [EN] Ed Notes: %s", ed_issues[:3])
-            if (post_py + ed_score) >= REQUIRED_TOTAL_SCORE and post_py == 100 and ed_score == 100 and not post_fails and not ed_issues:
-                verified_en = {k: v for k, v in audited.items() if k not in ("editor_score", "issues_found")}
-                break
-            en_bundle = {k: v for k, v in audited.items() if k not in ("editor_score", "issues_found")}
-            time.sleep(1.8)
 
-        if not verified_en:
-            log.warning("❌ [EN] Rejected '%s': did not pass 200/200 gate.", company_title)
-            return None
-
-        item_cache["verified_en"] = verified_en
-        item_cache["lang_packs"]["en"] = {
-            "seo_title": verified_en["seo_title"],
-            "meta_description": verified_en["meta_description"],
-            "fundamental_overview": f"{verified_en.get('market_position_note', '')} {verified_en.get('fundamental_impact_note', '')}".strip(),
-            **verified_en["en_pack"],
-        }
-        save_result_draft_cache(cache_obj)
-        log.info("💾 [EN] Saved 200/200 checkpoint to %s.", DRAFT_CACHE_FILE)
-
-    comp_name = str(verified_en.get("company_short_name") or screener_info.get("screener_company_name") or company_title).strip()
-    lang_packs = dict(item_cache.get("lang_packs") or {})
-    lang_packs["en"] = {
-        "seo_title": verified_en["seo_title"],
-        "meta_description": verified_en["meta_description"],
-        "fundamental_overview": f"{verified_en.get('market_position_note', '')} {verified_en.get('fundamental_impact_note', '')}".strip(),
-        **verified_en["en_pack"],
-    }
-    gu_summary = str(item_cache.get("gujarati_summary") or "").strip()
-    gu_balance = str(item_cache.get("gujarati_balance_view") or "").strip()
-
-    # 2. ગુજરાતી, હિન્દી, તમિલ અને તેલુગુ (કેશમાં હોય તે સીધી રીયુઝ કરો)
-    for lc in ACTIVE_LANGS:
-        if lc == "en":
-            continue
-        cached_lp = lang_packs.get(lc)
-        if isinstance(cached_lp, dict) and cached_lp.get("seo_title") and cached_lp.get("sections"):
-            log.info("♻️ [%s] Reusing verified 200/200 %s draft from checkpoint cache (0 API calls)!", lc.upper(), LANG_UI[lc]["name"])
-            continue
-
-        log.info("✍️ [%s] Writing native %s results report for %s...", lc.upper(), LANG_UI[lc]["name"], comp_name)
-        res = write_native_result_pack(verified_en, comp_name, lc)
-        if not res or not res.get("pack"):
-            log.warning("❌ [%s] Native generation failed for %s (earlier languages remain saved in cache).", lc.upper(), comp_name)
-            return None
-        if lc == "gu":
-            gu_summary = str(res.get("gujarati_summary") or gu_summary).strip()
-            gu_balance = str(res.get("gujarati_balance_view") or gu_balance).strip()
-
-        cur_pack = res["pack"]
-        time.sleep(1.2)
-        verified_native = None
-        for rnd in range(1, MAX_AUDIT_FIX_ROUNDS + 1):
-            _, pre_fails = run_hard_python_gate_native(cur_pack, lc, verified_en, screener_info)
-            audited = audit_and_fix_native_result(cur_pack, lc, verified_en, pre_fails)
-            if not audited:
-                time.sleep(2)
-                continue
-            ed_score = int(audited.get("editor_score", 0))
-            ed_issues = [str(x).strip() for x in (audited.get("issues_found") or []) if str(x).strip()]
-            post_py, post_fails = run_hard_python_gate_native(audited, lc, verified_en, screener_info)
-            log.info("📊 [%s] Round %d/%d -> Py: %d/100 + Ed: %d/100 = %d/200", lc.upper(), rnd, MAX_AUDIT_FIX_ROUNDS, post_py, ed_score, post_py + ed_score)
-            if post_fails:
-                log.info("   ❌ [%s] Py Errors: %s", lc.upper(), post_fails[:3])
-            if ed_issues:
-                log.info("   📝 [%s] Ed Notes: %s", lc.upper(), ed_issues[:3])
-            if (post_py + ed_score) >= REQUIRED_TOTAL_SCORE and post_py == 100 and ed_score == 100 and not post_fails and not ed_issues:
-                verified_native = {k: v for k, v in audited.items() if k not in ("editor_score", "issues_found")}
-                break
-            cur_pack = {k: v for k, v in audited.items() if k not in ("editor_score", "issues_found")}
-            time.sleep(1.5)
-
-        if not verified_native:
-            log.warning("❌ [%s] Rejected '%s': did not pass 200/200 gate (earlier languages remain saved in cache).", lc.upper(), comp_name)
-            return None
-
-        lang_packs[lc] = verified_native
-        item_cache["lang_packs"][lc] = verified_native
-        if lc == "gu":
-            item_cache["gujarati_summary"] = gu_summary
-            item_cache["gujarati_balance_view"] = gu_balance
-        save_result_draft_cache(cache_obj)
-        log.info("💾 [%s] Saved 200/200 checkpoint to %s.", lc.upper(), DRAFT_CACHE_FILE)
-
-    final_bundle = dict(verified_en)
-    final_bundle["lang_packs"] = lang_packs
-    final_bundle["gujarati_summary"] = gu_summary
-    final_bundle["gujarati_balance_view"] = gu_balance
-    log.info("✅ ALL %d LANGUAGES PASSED 200/200 ZERO-ERROR GATE for %s!", len(ACTIVE_LANGS), comp_name)
-    return final_bundle
+    log.warning("❌ [%s] Rejected '%s': did not pass 200/200 gate — continuing to next language!", lc.upper(), comp_name)
+    return None, "", ""
 
 
 # ==========================================
@@ -2862,7 +2905,8 @@ def _paragraphs_html(body_text):
 
 def build_single_lang_result_html(
     lang_code, data, pack, screener_info, analytics, source_url, related_posts,
-    yoy_chart_url, quarter_chart_url, ist_now, comp_key="", scrip_key="", file_key="", scrip_code="", exchange="BSE"
+    yoy_chart_url, quarter_chart_url, ist_now, comp_key="", scrip_key="", file_key="", scrip_code="", exchange="BSE",
+    available_langs=None
 ):
     ui = LANG_UI[lang_code]
     comp_name_raw = html.unescape(str(data.get("company_short_name", "Company"))).strip()
@@ -2904,17 +2948,43 @@ def build_single_lang_result_html(
         gs = str(growth_str).lower()
         return "#b91c1c" if ("-" in gs or ("loss" in gs and "reduced" not in gs)) else "#0f766e"
 
+    live_set = set(available_langs or ACTIVE_LANGS)
+    pending_codes = [c for c in ACTIVE_LANGS if c not in live_set]
     lang_links = []
     for code in ACTIVE_LANGS:
         lbl = LANG_UI[code]["btn"]
         if code == lang_code:
             lang_links.append(
-                f'<span aria-current="page" style="padding:8px 16px; border:1px solid #0f172a; border-radius:6px; background:#0f172a; color:#ffffff; font-weight:700; font-size:14px;">{html.escape(lbl)}</span>'
+                f'<span aria-current="page" style="padding:9px 18px; border:1.5px solid #0f172a; border-radius:8px; background:#0f172a; color:#ffffff; font-weight:700; font-size:14.5px;">{html.escape(lbl)}</span>'
+            )
+        elif code in live_set:
+            lang_links.append(
+                f'<a href="__MM_URL_{code.upper()}__" hreflang="{LANG_UI[code]["in_lang"]}" style="padding:9px 18px; border:1.5px solid #cbd5e1; border-radius:8px; background:#ffffff; color:#0f172a; font-weight:700; font-size:14.5px; text-decoration:none;">{html.escape(lbl)}</a>'
             )
         else:
             lang_links.append(
-                f'<a href="__MM_URL_{code.upper()}__" hreflang="{LANG_UI[code]["in_lang"]}" style="padding:8px 16px; border:1px solid #cbd5e1; border-radius:6px; background:#ffffff; color:#0f172a; font-weight:700; font-size:14px; text-decoration:none;">{html.escape(lbl)}</a>'
+                f'<button type="button" onclick="mmShowPending_{uid}(\'{code}\')" style="padding:9px 18px; border:1.5px solid #cbd5e1; border-radius:8px; background:#ffffff; color:#334155; font-weight:700; font-size:14.5px; font-family:inherit; cursor:pointer;">{html.escape(lbl)}</button>'
             )
+
+    pending_notice_html = ""
+    if pending_codes:
+        pending_map_json = json.dumps(
+            {c: PENDING_LANG_MESSAGES.get(c, PENDING_LANG_MESSAGES["en"]) for c in pending_codes},
+            ensure_ascii=False,
+        )
+        pending_notice_html = f"""
+      <div id="mm-pending-{uid}" role="status" aria-live="polite" style="display:none; background:#fffbeb; border:1.5px solid #f59e0b; border-left:4px solid #d97706; color:#92400e; border-radius:8px; padding:12px 16px; margin:-8px 0 18px 0; font-size:14.5px; font-weight:700; text-align:center; line-height:1.6;"></div>
+      <script>
+        (function(){{
+          var m = {pending_map_json};
+          window["mmShowPending_{uid}"] = function(lc){{
+            var box = document.getElementById("mm-pending-{uid}");
+            if (!box) return;
+            box.textContent = m[lc] || "";
+            box.style.display = "block";
+          }};
+        }})();
+      </script>"""
 
     res_title = ui["res_card_title"].format(comp=comp_name_raw, qtr=str(data.get("quarter_label", "Quarterly")), ex=exchange, rtype=str(data.get("result_type", "Consolidated")))
     result_card = f"""
@@ -3107,9 +3177,9 @@ def build_single_lang_result_html(
         {html.escape(ui['updated_lbl'])}: <time datetime="{iso_time}">{ist_time_str}</time> &nbsp;|&nbsp; {html.escape(ui['by_lbl'])} {html.escape(AUTHOR_NAME)} (Market Munafa Desk)
       </div>
 
-      <nav class="mm-langbar" aria-label="Language Switcher" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:18px;">
+      <nav class="mm-langbar" aria-label="Language Switcher" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center; background:#f8fafc; padding:12px 14px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:18px;">
         {"".join(lang_links)}
-      </nav>
+      </nav>{pending_notice_html}
 
       <p style="font-size: 16px; line-height: 1.85; color: #0f172a; background: #f8fafc; padding: 15px 18px; border-radius: 8px; border: 1px solid #e2e8f0; border-left: 4px solid #1d4ed8; margin-bottom: 18px;">
         <strong>{html.escape(ui['summary_lbl'])}:</strong> {html.escape(str(pack.get('lead', '')))}
@@ -3299,51 +3369,100 @@ def pick_related_posts(recent_posts, labels, max_links=3):
     return [p for _, p in scored[:max_links]]
 
 
-def publish_item(item, ai_data, screener_info, site_state, item_id, comp_key, scrip_key, file_key, scrip_code, theme_index):
+def _make_result_post_slug(comp_short, curr_period_label, item_id):
+    """એક જ કંપનીના રિઝલ્ટ માટે બધી 5 ભાષાઓ માટે એક જ ફિક્સ URL Slug — ક્યારેય નવી/ડુપ્લિકેટ પોસ્ટ નહીં બને."""
+    base = re.sub(r"[^a-z0-9]+", "-", f"{comp_short} {curr_period_label} results".lower()).strip("-")
+    base = re.sub(r"-{2,}", "-", base)[:60].strip("-")
+    if not base:
+        base = "quarterly-results"
+    return f"{base}-{str(item_id)[:6]}"
+
+
+def publish_result_language_progressively(
+    item,
+    state_obj,
+    item_state,
+    newly_passed_lc,
+    verified_en,
+    new_pack,
+    screener_info,
+    site_state,
+    item_id,
+    comp_key,
+    scrip_key,
+    file_key,
+    scrip_code,
+    theme_index,
+):
+    """
+    જેમ જેમ કોઈ ભાષા 200/200 પાસ થાય તેમ તેમ તરત જ એ જ એક પોસ્ટ (એક જ custom_slug) માં
+    પબ્લિશ થાય છે. અગાઉ પબ્લિશ થયેલી ભાષાઓ અકબંધ રહે છે અને સ્વિચર ઓટોમેટિક અપડેટ થાય છે.
+    """
     source_url = item["link"]
     exchange = item.get("exchange", "BSE")
-    c_short = ai_data.get("company_short_name") or screener_info.get("screener_company_name") or item["title"]
-    en_title = re.sub(r"[\r\n\t]+", " ", re.sub(r"<[^>]+>", "", html.unescape(str(ai_data.get("seo_title") or f"{c_short} Quarterly Results")))).strip()[:120]
+    c_short = verified_en.get("company_short_name") or screener_info.get("screener_company_name") or item["title"]
+    en_title = re.sub(r"[\r\n\t]+", " ", re.sub(r"<[^>]+>", "", html.unescape(str(verified_en.get("seo_title") or f"{c_short} Quarterly Results")))).strip()[:120]
     labels = select_approved_labels(screener_info)
     related_posts = pick_related_posts(site_state.get("recent_posts", []), labels, max_links=3)
-    analytics = compute_sebi_safe_result_analytics(ai_data, screener_info)
+    analytics = compute_sebi_safe_result_analytics(verified_en, screener_info)
 
-    slug_id = hashlib.md5(f"{c_short}|{scrip_code}|{item_id}".encode("utf-8")).hexdigest()[:10]
-    thumb_badge = ai_data.get("thumb_badge") or "Q2 RESULTS"
-    thumb_hl = ai_data.get("thumb_headline") or en_title[:45]
-    local_thumb_path = create_local_thumbnail(
-        comp_short=c_short,
-        thumb_headline=thumb_hl,
-        badge_text=thumb_badge,
-        cap_label=screener_info.get("cap_label", "Listed"),
-        price_disp=ai_data.get("price_display", screener_info["price_str"]),
-        slug_id=slug_id,
-        theme_index=theme_index,
-        exchange=exchange,
-    )
+    ist_now = get_ist_now()
+    published_packs = dict(item_state.get("published_packs") or {})
+    published_times = dict(item_state.get("published_times") or {})
+    published_packs[newly_passed_lc] = new_pack
+    published_times[newly_passed_lc] = ist_now.isoformat(timespec="seconds")
 
-    curr_lbl = shorten_period_label(ai_data.get("curr_period_label", "Sep 2026"))
-    prev_lbl = shorten_period_label(ai_data.get("prev_period_label", "Sep 2025"))
-    rev = ai_data.get("revenue", {"curr": "0", "prev": "0"})
-    gp = ai_data.get("gross_profit", {"curr": "0", "prev": "0"})
-    np_d = ai_data.get("net_profit", {"curr": "0", "prev": "0"})
-    debt_comp = ai_data.get("debt_comparison") or {"curr": screener_info["curr_debt_num"], "prev": screener_info["prev_debt_num"]}
+    if "en" not in published_packs:
+        log.warning("⚠️ EN primary page not yet live for '%s'; skipping native publish.", c_short)
+        return False
 
-    q_labels = ai_data.get("quarter_chart_labels") or [prev_lbl, curr_lbl]
-    q_rev = ai_data.get("quarter_chart_revenue") or [to_float(rev.get("prev")), to_float(rev.get("curr"))]
-    q_gp = ai_data.get("quarter_chart_gross_profit") or [to_float(gp.get("prev")), to_float(gp.get("curr"))]
-    q_np = ai_data.get("quarter_chart_net_profit") or [to_float(np_d.get("prev")), to_float(np_d.get("curr"))]
+    ready_langs = [lc for lc in ACTIVE_LANGS if lc in published_packs]
+    custom_slug = item_state.get("slug") or _make_result_post_slug(c_short, verified_en.get("curr_period_label", "qtr"), item_id)
+
+    existing_thumb_url = str(item_state.get("thumb_url") or "").strip()
+    local_thumb_path = None
+    if not existing_thumb_url:
+        slug_id = hashlib.md5(f"{c_short}|{scrip_code}|{item_id}".encode("utf-8")).hexdigest()[:10]
+        thumb_badge = verified_en.get("thumb_badge") or "Q2 RESULTS"
+        thumb_hl = verified_en.get("thumb_headline") or en_title[:45]
+        local_thumb_path = create_local_thumbnail(
+            comp_short=c_short,
+            thumb_headline=thumb_hl,
+            badge_text=thumb_badge,
+            cap_label=screener_info.get("cap_label", "Listed"),
+            price_disp=verified_en.get("price_display", screener_info["price_str"]),
+            slug_id=slug_id,
+            theme_index=theme_index,
+            exchange=exchange,
+        )
+
+    curr_lbl = shorten_period_label(verified_en.get("curr_period_label", "Sep 2026"))
+    prev_lbl = shorten_period_label(verified_en.get("prev_period_label", "Sep 2025"))
+    rev = verified_en.get("revenue", {"curr": "0", "prev": "0"})
+    gp = verified_en.get("gross_profit", {"curr": "0", "prev": "0"})
+    np_d = verified_en.get("net_profit", {"curr": "0", "prev": "0"})
+    debt_comp = verified_en.get("debt_comparison") or {"curr": screener_info["curr_debt_num"], "prev": screener_info["prev_debt_num"]}
+
+    q_labels = verified_en.get("quarter_chart_labels") or [prev_lbl, curr_lbl]
+    q_rev = verified_en.get("quarter_chart_revenue") or [to_float(rev.get("prev")), to_float(rev.get("curr"))]
+    q_gp = verified_en.get("quarter_chart_gross_profit") or [to_float(gp.get("prev")), to_float(gp.get("curr"))]
+    q_np = verified_en.get("quarter_chart_net_profit") or [to_float(np_d.get("prev")), to_float(np_d.get("curr"))]
 
     quarter_chart_url = build_quarterly_column_chart_url(c_short, q_labels, q_rev, q_gp, q_np)
     yoy_chart_url = build_yoy_comparison_chart_url(c_short, prev_lbl, curr_lbl, rev, gp, np_d, debt_comp)
 
-    ist_now = get_ist_now()
     lang_payloads = {}
-    for lc in ACTIVE_LANGS:
-        pack = ai_data["lang_packs"][lc]
+    for lc in ready_langs:
+        pack = published_packs[lc]
+        pg_dt = ist_now
+        if published_times.get(lc):
+            try:
+                pg_dt = datetime.fromisoformat(published_times[lc])
+            except Exception:
+                pg_dt = ist_now
         body_html, meta_desc = build_single_lang_result_html(
             lang_code=lc,
-            data=ai_data,
+            data=verified_en,
             pack=pack,
             screener_info=screener_info,
             analytics=analytics,
@@ -3351,12 +3470,13 @@ def publish_item(item, ai_data, screener_info, site_state, item_id, comp_key, sc
             related_posts=related_posts,
             yoy_chart_url=yoy_chart_url,
             quarter_chart_url=quarter_chart_url,
-            ist_now=ist_now,
+            ist_now=pg_dt,
             comp_key=comp_key,
             scrip_key=scrip_key,
             file_key=file_key,
             scrip_code=scrip_code,
             exchange=exchange,
+            available_langs=ready_langs,
         )
         l_title = re.sub(r"[\r\n\t]+", " ", re.sub(r"<[^>]+>", "", html.unescape(str(pack.get("seo_title") or en_title)))).strip()[:120]
         lang_payloads[lc] = {
@@ -3367,28 +3487,61 @@ def publish_item(item, ai_data, screener_info, site_state, item_id, comp_key, sc
 
     run_final_pre_publish_html_gate(lang_payloads)
 
-    live_url = ""
-    all_urls = {}
-    if POST_TO_WEBSITE:
-        pub_res = publish_multilingual_to_website(
-            lang_payloads=lang_payloads,
-            labels=labels,
-            thumb_url="",
-            local_thumb_path=local_thumb_path,
-        )
-        live_url = pub_res.get("url", "")
-        all_urls = pub_res.get("urls", {"en": live_url})
-        if live_url:
-            mark_posted(item_id, comp_key, scrip_key, file_key, item["title"], source_url)
-            remove_item_from_draft_cache(item_id)
-            langs_meta = {lc: {"title": lang_payloads[lc]["title"], "url": all_urls.get(lc, live_url)} for lc in lang_payloads}
-            site_state["recent_posts"].insert(0, {"title": en_title, "url": live_url, "labels": labels, "langs": langs_meta})
-            log.info("✅ Published 5-LANGUAGE 200/200 RESULT Post in 1 Atomic Commit (%s) | Labels: %s", exchange, labels)
-            for lc, u in all_urls.items():
-                log.info("   🔗 [%s] %s", lc.upper(), u)
+    if not POST_TO_WEBSITE:
+        log.info("ℹ️ POST_TO_WEBSITE=false; skipping publish.")
+        return False
 
-    send_telegram_gujarati(ai_data, screener_info, all_urls, source_url, local_thumb_path, yoy_chart_url, exchange=exchange)
-    return bool(live_url)
+    pub_res = publish_multilingual_to_website(
+        lang_payloads=lang_payloads,
+        labels=labels,
+        thumb_url=existing_thumb_url,
+        local_thumb_path=local_thumb_path,
+        custom_slug=custom_slug,
+    )
+    live_url = pub_res.get("url", "")
+    all_urls = pub_res.get("urls", {"en": live_url})
+    final_thumb = pub_res.get("thumbnail") or existing_thumb_url
+    if not live_url:
+        return False
+
+    item_state["slug"] = custom_slug
+    item_state["thumb_url"] = final_thumb
+    item_state["verified_en"] = verified_en
+    item_state["published_langs"] = ready_langs
+    item_state["published_packs"] = published_packs
+    item_state["published_times"] = published_times
+    item_state["live_url"] = live_url
+    state_obj["items"][item_id] = item_state
+    save_result_published_state(state_obj)
+
+    langs_meta = {lc: {"title": lang_payloads[lc]["title"], "url": all_urls.get(lc, live_url)} for lc in lang_payloads}
+    site_state["recent_posts"] = [rp for rp in site_state.get("recent_posts", []) if rp.get("url") != live_url]
+    site_state["recent_posts"].insert(0, {"title": en_title, "slug": custom_slug, "url": live_url, "labels": labels, "langs": langs_meta})
+
+    log.info(
+        "✅ Published [%s] immediately into single RESULT post! Live [%s] (%s) | Labels: %s",
+        newly_passed_lc.upper(),
+        "/".join(x.upper() for x in ready_langs),
+        exchange,
+        labels,
+    )
+    for lc, u in all_urls.items():
+        log.info("   🔗 [%s] %s", lc.upper(), u)
+
+    # Telegram અલર્ટ માત્ર ૧ જ વાર (GU લાઈવ થતાં, અથવા જો GU ACTIVE_LANGS માં ન હોય તો EN પર)
+    should_send_tg = (
+        not item_state.get("telegram_sent")
+        and (("gu" in ready_langs) or ("gu" not in ACTIVE_LANGS and "en" in ready_langs))
+    )
+    if should_send_tg:
+        tg_data = dict(verified_en)
+        tg_data["gujarati_summary"] = item_state.get("gujarati_summary", "")
+        tg_data["gujarati_balance_view"] = item_state.get("gujarati_balance_view", "")
+        send_telegram_gujarati(tg_data, screener_info, all_urls, source_url, local_thumb_path or "", yoy_chart_url, exchange=exchange)
+        item_state["telegram_sent"] = True
+        save_result_published_state(state_obj)
+
+    return True
 
 
 # ==========================================
@@ -3396,10 +3549,10 @@ def publish_item(item, ai_data, screener_info, site_state, item_id, comp_key, sc
 # ==========================================
 def run():
     init_db()
-    cache_snapshot = load_result_draft_cache()
-    cached_ids = set((cache_snapshot.get("items") or {}).keys())
+    pub_state_obj = load_result_published_state()
+    partial_ids = set((pub_state_obj.get("items") or {}).keys())
 
-    log.info("🌐 Active Result Languages: %s | Cached Draft Items Today: %d", ", ".join(lc.upper() for lc in ACTIVE_LANGS), len(cached_ids))
+    log.info("🌐 Active Result Languages: %s | Partial Published Results to Complete Today: %d", ", ".join(lc.upper() for lc in ACTIVE_LANGS), len(partial_ids))
     log.info(
         "⏱️ Gemini Quota Remaining Today: %d/%d (Cap: %d/min)",
         GEMINI_LIMITER.remaining_today(),
@@ -3422,14 +3575,14 @@ def run():
         log.warning("No feed items retrieved.")
         return
 
-    # જે રિઝલ્ટના અડધા ડ્રાફ્ટ કેશમાં પહેલેથી તૈયાર હોય તેને પહેલી પ્રાથમિકતા આપો
-    def _is_cached_item(it):
+    # જે રિઝલ્ટમાં અમુક ભાષાઓ પહેલેથી લાઈવ થઈ ચૂકી હોય અને બાકી હોય તેને સૌથી પહેલી પ્રાથમિકતા આપો
+    def _is_partial_item(it):
         cb = it.get("company_raw") or it["title"]
         ck = normalize_company_key(cb, "result")
         fk = extract_file_key(it["link"])
-        return make_item_id(ck, fk, it) in cached_ids
+        return make_item_id(ck, fk, it) in partial_ids
 
-    all_items.sort(key=_is_cached_item, reverse=True)
+    all_items.sort(key=_is_partial_item, reverse=True)
 
     published_count = 0
     seen_in_run = set()
@@ -3455,66 +3608,68 @@ def run():
             continue
         seen_in_run.add(run_dedup_token)
 
-        is_dup, _ = is_already_on_site_or_db(item_id, comp_key, scrip_key, file_key, site_state)
-        if is_dup:
-            remove_item_from_draft_cache(item_id)
+        pub_state_obj = load_result_published_state()
+        item_state = dict((pub_state_obj.get("items") or {}).get(item_id) or {})
+        already_pub_langs = [lc for lc in ACTIVE_LANGS if lc in (item_state.get("published_langs") or [])]
+        is_partial_resume = bool(already_pub_langs and item_state.get("verified_en"))
+        pending_langs = [lc for lc in ACTIVE_LANGS if lc not in already_pub_langs]
+
+        if not pending_langs:
+            remove_item_from_published_state(item_id)
             continue
 
-        item_cached = (load_result_draft_cache().get("items") or {}).get(item_id) or {}
-        cached_lang_keys = set((item_cached.get("lang_packs") or {}).keys())
-        pending_langs = [lc for lc in ACTIVE_LANGS if lc not in cached_lang_keys]
-        min_calls_needed = len(pending_langs) * 2
-        if min_calls_needed > 0 and not GEMINI_LIMITER.can_call(min_calls_needed):
-            log.warning("🛑 Daily Gemini quota (%d left) insufficient for remaining %d language(s). Stopping cleanly.", GEMINI_LIMITER.remaining_today(), len(pending_langs))
+        if not is_partial_resume:
+            is_dup, _ = is_already_on_site_or_db(item_id, comp_key, scrip_key, file_key, site_state)
+            if is_dup:
+                continue
+
+        if not GEMINI_LIMITER.can_call(2):
+            log.warning("🛑 Daily Gemini quota (%d left) insufficient to generate even 1 language. Stopping cleanly.", GEMINI_LIMITER.remaining_today())
             break
 
         try:
+            # હંમેશા તાજો લાઈવ Screener ડેટા લાવો
             screener_info = get_screener_fundamentals(item["title"], scrip_code=scrip_code)
 
-            if not screener_info["is_eligible_stock"]:
+            if not is_partial_resume and not screener_info["is_eligible_stock"]:
                 log.info("Skipping Micro-Cap/Unlisted/Mismatched Stock (Mkt Cap: %s): %s", screener_info["market_cap"], item["title"])
                 continue
 
             effective_scrip = scrip_code or screener_info.get("bse_code", "")
             effective_scrip_key = f"result_{effective_scrip}" if effective_scrip else scrip_key
-            if effective_scrip_key and effective_scrip_key in site_state["scrip_keys"]:
-                continue
 
-            if screener_info.get("screener_company_name"):
-                scr_comp_key = normalize_company_key(screener_info["screener_company_name"], "result")
-                if scr_comp_key and scr_comp_key in site_state["comp_keys"]:
+            if not is_partial_resume:
+                if effective_scrip_key and effective_scrip_key in site_state["scrip_keys"]:
                     continue
 
-            # 1) BSE 45-Day Prior Result Guard (જો 3 થી 45 દિવસ પહેલાં આ જ કંપનીનું રિઝલ્ટ BSE પર આવી ગયું હોય તો તરત સ્કિપ!)
-            if effective_scrip:
-                has_prior_bse, prior_bse_reason = has_prior_bse_result_in_45_days(effective_scrip)
-                if has_prior_bse:
-                    log.info("⏭️ BSE 45-Day Prior Result Guard skipped '%s': %s", item["title"], prior_bse_reason)
-                    mark_posted(item_id, comp_key, effective_scrip_key, file_key, item["title"], item["link"])
-                    remove_item_from_draft_cache(item_id)
-                    continue
+                if screener_info.get("screener_company_name"):
+                    scr_comp_key = normalize_company_key(screener_info["screener_company_name"], "result")
+                    if scr_comp_key and scr_comp_key in site_state["comp_keys"]:
+                        continue
 
-            # 2) Pre-Gemini Screener Check: ટાઇટલ/ડિસ્ક્રિપ્શનમાં ક્વાર્ટર દેખાતું હોય અને Screener પર પહેલેથી હોય તો API ક્વોટા બચાવો
-            title_period = extract_quarter_period_from_text(f"{item['title']} {item.get('description', '')}")
-            if title_period:
-                already_scr_pre, scr_reason_pre = is_quarter_already_on_screener(title_period, screener_info)
-                if already_scr_pre:
-                    log.info("⏭️ Pre-Gemini Screener Guard skipped '%s': %s", item["title"], scr_reason_pre)
-                    mark_posted(item_id, comp_key, effective_scrip_key, file_key, item["title"], item["link"])
-                    remove_item_from_draft_cache(item_id)
-                    continue
+                # 1) BSE 45-Day Prior Result Guard
+                if effective_scrip:
+                    has_prior_bse, prior_bse_reason = has_prior_bse_result_in_45_days(effective_scrip)
+                    if has_prior_bse:
+                        log.info("⏭️ BSE 45-Day Prior Result Guard skipped '%s': %s", item["title"], prior_bse_reason)
+                        mark_posted(item_id, comp_key, effective_scrip_key, file_key, item["title"], item["link"])
+                        continue
 
-            # 3) જો English ડ્રાફ્ટ કેશમાં હોય તો પણ તેનો ક્વાર્ટર Screener પર પહેલેથી નથી ને તે ચેક કરો
-            if isinstance(item_cached.get("verified_en"), dict) and item_cached["verified_en"].get("en_pack"):
-                cached_p = str(item_cached["verified_en"].get("curr_period_label") or "")
-                already_scr_cache, scr_reason_cache = is_quarter_already_on_screener(cached_p, screener_info)
-                if already_scr_cache or is_stale_result_period(cached_p):
-                    log.info("⏭️ Cached-Draft Screener Guard skipped '%s': %s", item["title"], scr_reason_cache or cached_p)
-                    mark_posted(item_id, comp_key, effective_scrip_key, file_key, item["title"], item["link"])
-                    remove_item_from_draft_cache(item_id)
-                    continue
-                source_text, pdf_bytes, pdf_text_len = "", None, 0
-                log.info("♻️ Skipping PDF re-download for '%s' (verified English draft already cached).", item["title"])
+                # 2) Pre-Gemini Screener Quarter Guard
+                title_period = extract_quarter_period_from_text(f"{item['title']} {item.get('description', '')}")
+                if title_period:
+                    already_scr_pre, scr_reason_pre = is_quarter_already_on_screener(title_period, screener_info)
+                    if already_scr_pre:
+                        log.info("⏭️ Pre-Gemini Screener Guard skipped '%s': %s", item["title"], scr_reason_pre)
+                        mark_posted(item_id, comp_key, effective_scrip_key, file_key, item["title"], item["link"])
+                        continue
+
+            any_published_for_item = False
+
+            # 1. અંગ્રેજી માસ્ટર (જો પહેલેથી પબ્લિશ થઈ ચૂક્યું હોય તો સ્કિપ, નહીંતર તાજી PDF + Google Trends થી બનાવી તરત પબ્લિશ કરો!)
+            if "en" in already_pub_langs and item_state.get("verified_en"):
+                verified_en = item_state["verified_en"]
+                log.info("⏭️ [EN] Already published for '%s' — skipping (0 API calls)!", item["title"])
             else:
                 source_text, pdf_bytes, pdf_text_len = get_document_payload(item, scrip_code=effective_scrip)
                 file_key = extract_file_key(item["link"]) or file_key
@@ -3524,7 +3679,6 @@ def run():
                 if is_revised_or_corrigendum_filing(item, source_text):
                     log.info("⏭️ Skipping revised/corrigendum PDF filing: %s", item["title"])
                     mark_posted(item_id, comp_key, effective_scrip_key, file_key, item["title"], item["link"])
-                    remove_item_from_draft_cache(item_id)
                     continue
                 pdf_period = extract_quarter_period_from_text(source_text[:2500])
                 if pdf_period:
@@ -3532,62 +3686,135 @@ def run():
                     if already_scr_pdf:
                         log.info("⏭️ PDF-Header Screener Guard skipped '%s': %s", item["title"], scr_reason_pdf)
                         mark_posted(item_id, comp_key, effective_scrip_key, file_key, item["title"], item["link"])
-                        remove_item_from_draft_cache(item_id)
                         continue
 
-            ai_data = generate_and_verify_all_5_languages(
-                item_id, item["title"], effective_scrip, source_text, pdf_bytes, screener_info, pdf_text_len, exchange=exchange
-            )
-            if not ai_data:
-                continue
+                status_en, verified_en = generate_and_verify_english_result_200(
+                    item_id, item["title"], effective_scrip, source_text, pdf_bytes, screener_info, pdf_text_len, exchange=exchange
+                )
+                if status_en != "ok" or not verified_en:
+                    continue
 
-            ai_comp_name = str(ai_data.get("company_short_name") or "").strip()
-            ai_comp_key = normalize_company_key(ai_comp_name, "result") if ai_comp_name else ""
-            if ai_comp_key and ai_comp_key in site_state["comp_keys"]:
-                remove_item_from_draft_cache(item_id)
-                continue
+                ai_comp_name = str(verified_en.get("company_short_name") or "").strip()
+                ai_comp_key = normalize_company_key(ai_comp_name, "result") if ai_comp_name else ""
+                if ai_comp_key and ai_comp_key in site_state["comp_keys"]:
+                    continue
 
-            final_curr_p = str(ai_data.get("curr_period_label") or "")
-            already_scr_fin, scr_reason_fin = is_quarter_already_on_screener(final_curr_p, screener_info)
-            if already_scr_fin:
-                log.info("⏭️ Final Pre-Publish Screener Guard blocked '%s': %s", item["title"], scr_reason_fin)
-                mark_posted(item_id, comp_key, effective_scrip_key, file_key, item["title"], item["link"])
-                remove_item_from_draft_cache(item_id)
-                continue
+                final_curr_p = str(verified_en.get("curr_period_label") or "")
+                already_scr_fin, scr_reason_fin = is_quarter_already_on_screener(final_curr_p, screener_info)
+                if already_scr_fin:
+                    log.info("⏭️ Final Pre-Publish Screener Guard blocked '%s': %s", item["title"], scr_reason_fin)
+                    mark_posted(item_id, comp_key, effective_scrip_key, file_key, item["title"], item["link"])
+                    continue
 
+                en_pack_full = {
+                    "seo_title": verified_en["seo_title"],
+                    "meta_description": verified_en["meta_description"],
+                    "fundamental_overview": f"{verified_en.get('market_position_note', '')} {verified_en.get('fundamental_impact_note', '')}".strip(),
+                    **verified_en["en_pack"],
+                }
+                final_comp_key = ai_comp_key or comp_key
+                ok_en = publish_result_language_progressively(
+                    item=item,
+                    state_obj=pub_state_obj,
+                    item_state=item_state,
+                    newly_passed_lc="en",
+                    verified_en=verified_en,
+                    new_pack=en_pack_full,
+                    screener_info=screener_info,
+                    site_state=site_state,
+                    item_id=item_id,
+                    comp_key=final_comp_key,
+                    scrip_key=effective_scrip_key,
+                    file_key=file_key,
+                    scrip_code=effective_scrip,
+                    theme_index=published_count,
+                )
+                if not ok_en:
+                    continue
+                any_published_for_item = True
+                already_pub_langs = list(item_state.get("published_langs") or [])
+
+            comp_name = str(verified_en.get("company_short_name") or screener_info.get("screener_company_name") or item["title"]).strip()
+            ai_comp_key = normalize_company_key(comp_name, "result") if comp_name else ""
             final_comp_key = ai_comp_key or comp_key
-            ok = publish_item(
-                item=item,
-                ai_data=ai_data,
-                screener_info=screener_info,
-                site_state=site_state,
-                item_id=item_id,
-                comp_key=final_comp_key,
-                scrip_key=effective_scrip_key,
-                file_key=file_key,
-                scrip_code=effective_scrip,
-                theme_index=published_count,
-            )
 
-            if comp_key:
-                site_state["comp_keys"].add(comp_key)
-            if ai_comp_key:
-                site_state["comp_keys"].add(ai_comp_key)
-            if effective_scrip_key:
-                site_state["scrip_keys"].add(effective_scrip_key)
-            if file_key:
-                site_state["file_keys"].add(file_key)
+            # 2. ગુજરાતી, હિન્દી, તમિલ, તેલુગુ — જે પાસ થાય તે તરત જ એ જ એક પોસ્ટમાં સ્વિચર સાથે પબ્લિશ થાય!
+            for lc in ACTIVE_LANGS:
+                if lc == "en":
+                    continue
+                if lc in already_pub_langs:
+                    log.info("⏭️ [%s] Already published for '%s' — skipping (0 API calls)!", lc.upper(), comp_name)
+                    continue
+                if not GEMINI_LIMITER.can_call(2):
+                    log.warning("🛑 Daily Gemini quota (%d left) low for [%s]. Remaining languages will finish on next run.", GEMINI_LIMITER.remaining_today(), lc.upper())
+                    break
 
-            if ok:
+                try:
+                    nat_pack, gu_sum, gu_bal = generate_and_verify_native_result_200(verified_en, comp_name, lc, screener_info)
+                except DailyGeminiQuotaExhausted:
+                    raise
+                except Exception as nat_exc:
+                    log.warning("⚠️ [%s] Error for '%s' (%s) — switcher shows pending message; continuing!", lc.upper(), comp_name, nat_exc)
+                    continue
+
+                if not nat_pack:
+                    log.warning("⚠️ [%s] Did not pass 200/200 for '%s' — switcher shows pending message; continuing!", lc.upper(), comp_name)
+                    continue
+
+                if lc == "gu":
+                    if gu_sum:
+                        item_state["gujarati_summary"] = gu_sum
+                    if gu_bal:
+                        item_state["gujarati_balance_view"] = gu_bal
+
+                ok_nat = publish_result_language_progressively(
+                    item=item,
+                    state_obj=pub_state_obj,
+                    item_state=item_state,
+                    newly_passed_lc=lc,
+                    verified_en=verified_en,
+                    new_pack=nat_pack,
+                    screener_info=screener_info,
+                    site_state=site_state,
+                    item_id=item_id,
+                    comp_key=final_comp_key,
+                    scrip_key=effective_scrip_key,
+                    file_key=file_key,
+                    scrip_code=effective_scrip,
+                    theme_index=published_count,
+                )
+                if ok_nat:
+                    any_published_for_item = True
+                    already_pub_langs = list(item_state.get("published_langs") or [])
+
+            # જ્યારે બધી 5 ભાષાઓ પૂર્ણ થઈ જાય ત્યારે જ SQLite માં કાયમી mark_posted કરો અને સ્ટેટ સાફ કરો
+            if all(lc in already_pub_langs for lc in ACTIVE_LANGS):
+                mark_posted(item_id, final_comp_key, effective_scrip_key, file_key, item["title"], item["link"])
+                remove_item_from_published_state(item_id)
+                if comp_key:
+                    site_state["comp_keys"].add(comp_key)
+                if ai_comp_key:
+                    site_state["comp_keys"].add(ai_comp_key)
+                if effective_scrip_key:
+                    site_state["scrip_keys"].add(effective_scrip_key)
+                if file_key:
+                    site_state["file_keys"].add(file_key)
+                log.info("🎉 ALL %d LANGUAGES LIVE FOR '%s' — marked complete in SQLite!", len(ACTIVE_LANGS), comp_name)
+            elif any_published_for_item:
+                rem = [lc.upper() for lc in ACTIVE_LANGS if lc not in already_pub_langs]
+                log.info("⏳ Partial result post live for '%s' — remaining %s will complete on next run.", comp_name, rem)
+
+            if any_published_for_item:
                 published_count += 1
-            time.sleep(10)
+                time.sleep(5)
+
         except DailyGeminiQuotaExhausted as qe:
             log.warning("🛑 %s", qe)
             break
         except Exception:
-            log.exception("Item processing failed (completed languages remain saved in cache): %s", item["title"])
+            log.exception("Item processing failed (already-published languages remain live): %s", item["title"])
 
-    log.info("Run finished cleanly. Total 5-LANGUAGE 200/200 RESULT posts published: %d", published_count)
+    log.info("Run finished cleanly. Total RESULT posts updated/published in this run: %d", published_count)
 
 
 if __name__ == "__main__":
