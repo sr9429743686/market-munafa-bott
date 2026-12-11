@@ -277,74 +277,76 @@ PENDING_LANG_MESSAGES = {
 }
 
 BANNED_TEMPLATE_HEADINGS = [
-    "quarterly performance overview",
-    "financial performance overview",
-    "financial summary",
-    "executive summary",
-    "key takeaways",
-    "conclusion",
-    "looking ahead",
-    "earnings overview",
-    "નાણાકીય સારાંશ",
-    "બજારનો સારાંશ",
-    "वित्तीय सारांश",
-    "निष्कर्ष",
+    "quarterly performance overview", "financial performance overview",
+    "financial summary", "executive summary", "key takeaways",
+    "conclusion", "looking ahead", "earnings overview", "final thoughts",
+    "valuation & balance-sheet standing", "key highlights",
+    "નાણાકીય સારાંશ", "બજારનો સારાંશ", "નિષ્કર્ષ", "મુખ્ય અંશો",
+    "वित्तीय सारांश", "निष्कर्ष", "मुख्य बिंदु",
+    "நிதி சுருக்கம்", "முடிவுரை", "ఆర్థిక సారాంశం", "ముగింపు",
 ]
 
 BANNED_AI_AND_POLICY_PHRASES = [
-    "delve into", "tapestry", "in conclusion", "in summary", "game-changer", "testament to",
-    "ever-evolving", "rollercoaster", "pivotal moment", "underscores the importance",
-    "in a significant development", "in a major development", "further cementing",
-    "marks a major milestone", "marks a significant milestone", "serving as a catalyst",
-    "as the company moves forward", "looking ahead,", "poised to benefit",
-    "bolsters the company's", "reinforcing its footprint", "steady operational visibility",
+    # English AI buzzwords & robotic fillers
+    "delve into", "dive into", "let's dive", "tapestry", "in conclusion", "in summary",
+    "game-changer", "testament to", "ever-evolving", "rollercoaster", "pivotal moment",
+    "pivotal session", "pivotal", "underscores", "underscore", "in a significant development",
+    "in a major development", "further cementing", "marks a major milestone",
+    "marks a significant milestone", "noteworthy milestone", "serving as a catalyst",
+    "catalyst", "as the company moves forward", "looking ahead", "poised to",
+    "bolsters", "bolster", "reinforcing its", "reinforces", "steady operational visibility",
     "double-edged sword", "landscape of", "in today's fast-paced", "it is worth noting",
-    "it is crucial to note", "paving the way", "all eyes are on", "only time will tell",
-    "market participants tracking the counter", "remains to be seen",
-    "guaranteed return", "guaranteed profit", "sure shot multibagger",
-    "strong buy recommendation", "buy now", "sell now", "must buy", "should buy",
-    "target price", "price target", "multibagger", "will surge", "will rally",
-    "(false)", "(true)", "(ખોટું)", "(સાચું)", "(गलत)", "(सही)",
-    "ટાર્ગેટ પ્રાઇસ", "શેર વધશે", "મલ્ટીબેગર", "ખરીદી કરો",
-    "टारगेट प्राइस", "शेयर भागेगा", "मल्टीबैगर", "खरीदारी करें",
-    "विकास ऑर्डर", "बाजार आदेश", "यह ध्यान देने योग्य है", "निष्कर्ष के तौर पर",
-    "इस काउंटर पर नजर रखने वाले", "तार्किक चुनौती",
-    "અંતમાં કહીએ તો", "એ નોંધવું મહત્વપૂર્ણ છે", "ગેરંટીડ નફો",
-    "આ કાઉન્ટર પર નજર રાખતા", "બૌર્સીસ", "formal ઘોષણા",
-    "முடிவாக கூறினால்", "குறிப்பிடத்தக்கது என்னவென்றால்",
-    "ముగింపులో", "గమనించదగిన విషయం ఏమిటంటే",
+    "it is crucial to note", "it is important to note", "paving the way", "all eyes are on",
+    "only time will tell", "market participants", "remains to be seen", "remains crucial",
+    "moreover,", "furthermore,", "additionally,", "notably,", "crucially,", "ultimately,",
+    "in essence,", "to sum up,", "essentially,", "significantly,", "substantially,",
+    "overall,", "in this context", "on the other hand", "key takeaways", "executive summary",
+    "vibrant", "synergy", "cutting-edge", "seamless", "unlock the potential", "in the realm of",
+    "spearhead", "boasts", "robust", "resilient", "stellar", "remarkable", "noteworthy",
+    "cornerstone", "ecosystem", "benchmark", "elevate", "foster", "fostering", "leveraging",
+    "navigating", "continues to navigate", "operational efficiency", "cost optimization",
+    "growth trajectory", "trajectory of growth", "disciplined capital allocation",
+    "meaningful expansion", "healthy momentum", "strategic tailwinds", "headwinds",
+    "showcasing", "demonstrating", "highlighting its", "amidst", "cautious optimism",
+    "heightened volatility", "awaits fresh triggers", "baseline financial parameters",
+    "position the company comfortably", "substantial boost to", "significant addition to",
+    "stakeholders will monitor", "liquidity pools", "undue pressure", "necessitating",
+    "entails", "supplant", "flight platforms", "nocturnal and diurnal", "inclement weather",
+    "investors reacted positively", "investors responded positively", "traders should closely monitor",
     # Fake / unverified attributions (zero hallucination policy)
     "market observers note", "market observers say", "market observers point out",
     "company officials confirmed", "officials confirmed", "company sources said",
     "industry watchers", "industry observers", "analysts say", "analysts note",
     "experts say", "experts believe", "experts point out", "sources say",
-    "બજારના નિરીક્ષકો", "કંપનીના અધિકારીઓએ પુષ્ટિ કરી", "નિષ્ણાતોનું માનવું છે",
-    "बाजार पर्यवेक्षकों", "कंपनी के अधिकारियों ने पुष्टि की", "विशेषज्ञों का मानना है",
-    # Heavy AI / bot / thesaurus phrasing
-    "robust balance-sheet footing", "robust balance sheet flexibility",
-    "baseline financial parameters", "position the company comfortably",
-    "strategic tailwinds", "noteworthy milestone", "substantial boost to",
-    "significant addition to", "demonstrates the company's ability",
-    "trajectory of growth", "continues to navigate", "stakeholders will monitor",
-    "liquidity pools", "undue pressure on", "necessitating the", "entails",
-    "flight platforms", "nocturnal and diurnal", "inclement weather", "supplant",
-    "investors reacted positively", "investors responded positively",
-    "સકારાત્મક પ્રતિક્રિયા આપી", "सकारात्मक प्रतिक्रिया दी",
-    # Subtle AI connectors & corporate fillers that make text feel bot-written
-    "moreover,", "furthermore,", "additionally,", "notably,", "crucially,",
-    "in essence,", "ultimately,", "to sum up,", "key takeaways", "executive summary",
-    "let's dive", "dive into", "vibrant", "synergy", "cutting-edge", "seamless",
-    "unlock the potential", "in the realm of", "spearhead", "boasts",
-    "operational efficiency", "cost optimization", "growth trajectory",
-    "disciplined capital allocation", "meaningful expansion", "healthy momentum",
-    "showcasing its", "demonstrating its", "underscoring its", "amidst a",
-    "વધુમાં જણાવીએ તો", "ખાસ નોંધનીય છે કે", "એકંદરે જોઈએ તો", "સરવાળે કહીએ તો",
-    "इसके अलावा,", "अधिक महत्वपूर्ण बात यह है", "संक्षेप में कहें तो", "कुल मिलाकर देखें तो",
-    "crucial level to watch", "pivotal session", "cautious optimism", "heightened volatility",
-    "awaits fresh triggers", "market participants", "remains crucial", "it is important to note",
-    "in this context", "on the other hand", "traders should closely monitor",
-    "એક મહત્વપૂર્ણ સ્તર", "બજારના સહભાગીઓ", "મહત્વની ભૂમિકા ભજવશે",
+    # SEBI unsafe phrases
+    "guaranteed return", "guaranteed profit", "sure shot multibagger",
+    "strong buy recommendation", "buy now", "sell now", "must buy", "should buy",
+    "target price", "price target", "multibagger", "will surge", "will rally",
+    "(false)", "(true)", "(ખોટું)", "(સાચું)", "(गलत)", "(सही)",
+    # Gujarati AI & unsafe phrases
+    "ટાર્ગેટ પ્રાઇસ", "શેર વધશે", "મલ્ટીબેગર", "ખરીદી કરો", "ગેરંટીડ નફો",
+    "અંતમાં કહીએ તો", "એ નોંધવું મહત્વપૂર્ણ છે", "ખાસ નોંધનીય છે કે", "નોંધનીય છે કે",
+    "વધુમાં જણાવીએ તો", "એકંદરે જોઈએ તો", "સરવાળે કહીએ તો", "ઉલ્લેખનીય છે કે",
+    "આ કાઉન્ટર પર નજર રાખતા", "બૌર્સીસ", "formal ઘોષણા", "બજારના નિરીક્ષકો",
+    "કંપનીના અધિકારીઓએ પુષ્ટિ કરી", "નિષ્ણાતોનું માનવું છે", "બજારના સહભાગીઓ",
+    "એક મહત્વપૂર્ણ સ્તર", "મહત્વની ભૂમિકા ભજવશે", "સકારાત્મક પ્રતિક્રિયા આપી",
+    "મજબૂત પુરાવો છે", "એક મહત્વપૂર્ણ સીમાચિહ્ન", "અસરકારક રીતે", "વિકાસની ગતિને વેગ",
+    # Hindi AI & unsafe phrases
+    "टारगेट प्राइस", "शेयर भागेगा", "मल्टीबैगर", "खरीदारी करें",
+    "विकास ऑर्डर", "बाजार आदेश", "तार्किक चुनौती", "यह ध्यान देने योग्य है",
+    "निष्कर्ष के तौर पर", "इसके अलावा,", "इसके अतिरिक्त,", "अधिक महत्वपूर्ण बात यह है",
+    "संक्षेप में कहें तो", "कुल मिलाकर देखें तो", "उल्लेखनीय है कि", "महत्वपूर्ण रूप से",
     "बाजार के प्रतिभागियों", "महत्वपूर्ण भूमिका निभाएगा", "यह देखना दिलचस्प होगा",
+    "इस काउंटर पर नजर रखने वाले", "बाजार पर्यवेक्षकों", "कंपनी के अधिकारियों ने पुष्टि की",
+    "विशेषज्ञों का मानना है", "सकारात्मक प्रतिक्रिया दी", "मील का पत्थर", "मजबूत प्रमाण है",
+    # Tamil AI & unsafe phrases
+    "முடிவாக கூறினால்", "குறிப்பிடத்தக்கது என்னவென்றால்", "குறிப்பிடத்தக்க வகையில்",
+    "மேலும் கூறவேண்டுமானால்", "சுருக்கமாகச் சொன்னால்", "முக்கிய மைல்கல்",
+    "சந்தை ஆய்வாளர்கள் கூறுகின்றனர்", "இலக்கு விலை", "மல்டிபேக்கர்",
+    # Telugu AI & unsafe phrases
+    "ముగింపులో", "గమనించదగిన విషయం ఏమిటంటే", "గమనించదగ్గ విషయం",
+    "అదనంగా చెప్పాలంటే", "సారాంశంలో", "ముఖ్యమైన మైలురాయి",
+    "మార్కెట్ విశ్లేషకులు చెబుతున్నారు", "టార్గెట్ ప్రైస్", "మల్టీబ్యాగర్",
 ]
 
 DANGLING_META_ENDINGS = {
@@ -358,37 +360,147 @@ DANGLING_META_ENDINGS = {
 }
 
 AUTO_REPLACE_CLICHES = [
-    (r"\btestament to\b", "reflection of"),
-    (r"\bpaving the way for\b", "opening room for"),
-    (r"\bgame-changer\b", "key milestone"),
+    # English cleanup
+    (r"\btestament to\b", "sign of"),
+    (r"\bpaving the way for\b", "making room for"),
+    (r"\bgame-changer\b", "big shift"),
     (r"\bdelve into\b", "look at"),
+    (r"\bdive into\b", "check"),
     (r"\bin a significant development,?\s*", ""),
     (r"\bin a major development,?\s*", ""),
     (r"\bit is worth noting that\b", ""),
     (r"\bit is crucial to note that\b", ""),
+    (r"\bit is important to note that\b", ""),
     (r"\bin conclusion,?\s*", ""),
     (r"\bin summary,?\s*", ""),
     (r"\blooking ahead,?\s*", ""),
-    (r"\ball eyes are on\b", "investors are watching"),
-    (r"\bonly time will tell\b", "upcoming quarters will clarify"),
-    (r"\blandscape of\b", "sector of"),
-    (r"\bunderscores the importance of\b", "highlights"),
+    (r"\ball eyes are on\b", "investors will watch"),
+    (r"\bonly time will tell\b", "next few quarters will show"),
+    (r"\blandscape of\b", "space of"),
+    (r"\bunderscores the importance of\b", "shows"),
+    (r"\bunderscores\b", "shows"),
+    (r"\bbolsters\b", "supports"),
+    (r"\breinforces\b", "backs"),
     (r"\brobust balance[- ]sheet footing\b", "a healthy balance sheet"),
     (r"\bsteady operational visibility\b", "clearer earnings visibility"),
-    (r"\bnecessitating\b", "requiring"),
-    (r"\bentails\b", "covers"),
-    (r"\bsupplant\b", "replace"),
-    (r"\bundue pressure\b", "strain"),
+    (r"\brobust\b", "strong"),
+    (r"\bresilient\b", "steady"),
+    (r"\bstellar\b", "strong"),
+    (r"\bremarkable\b", "sharp"),
+    (r"\bnoteworthy\b", "key"),
     (r"\bmoreover,\s*", "Also, "),
-    (r"\bfurthermore,\s*", "On top of that, "),
+    (r"\bfurthermore,\s*", "Besides that, "),
     (r"\badditionally,\s*", "Also, "),
     (r"\bnotably,\s*", ""),
+    (r"\bcrucially,\s*", ""),
+    (r"\bultimately,\s*", ""),
+    (r"\bessentially,\s*", ""),
     (r"\bamidst\b", "amid"),
     (r"\bshowcasing\b", "showing"),
     (r"\bdemonstrating\b", "showing"),
     (r"\boperational efficiency\b", "better cost control"),
     (r"\bgrowth trajectory\b", "growth pace"),
+    (r"\bnecessitating\b", "requiring"),
+    (r"\bentails\b", "covers"),
+    (r"\bsupplant\b", "replace"),
+    (r"\bundue pressure\b", "strain"),
+    (r"\s—\s", " - "),
+    # Gujarati cleanup
+    (r"વધુમાં જણાવીએ તો,?\s*", ""),
+    (r"ખાસ નોંધનીય છે કે\s*", ""),
+    (r"નોંધનીય છે કે\s*", ""),
+    (r"ઉલ્લેખનીય છે કે\s*", ""),
+    (r"અંતમાં કહીએ તો,?\s*", ""),
+    (r"એકંદરે જોઈએ તો,?\s*", ""),
+    (r"સરવાળે કહીએ તો,?\s*", ""),
+    # Hindi cleanup
+    (r"इसके अलावा,\s*", ""),
+    (r"इसके अतिरिक्त,\s*", ""),
+    (r"यह ध्यान देने योग्य है कि\s*", ""),
+    (r"उल्लेखनीय है कि\s*", ""),
+    (r"निष्कर्ष के तौर पर,?\s*", ""),
+    (r"कुल मिलाकर देखें तो,?\s*", ""),
+    # Tamil & Telugu cleanup
+    (r"குறிப்பிடத்தக்கது என்னவென்றால்,?\s*", ""),
+    (r"முடிவாக கூறினால்,?\s*", ""),
+    (r"గమనించదగిన విషయం ఏమిటంటే,?\s*", ""),
+    (r"ముగింపులో,?\s*", ""),
 ]
+
+# 5 અલગ-અલગ પોસ્ટ ફોર્મેટ્સ (દરેક ભાષા, HTML લેઆઉટ અને Google Discover થમ્બનેલ માટે)
+POST_STYLE_PROFILES = {
+    0: {
+        "name": "Breaking Wire (Numbers First)",
+        "accent": "#0f766e",
+        "lead_style": "boxed",
+        "en_prompt": "STYLE 1 (CRISP NEWSROOM WIRE): Start sentence 1 straight with the exact Net Profit (PAT) and YoY % change. Short, punchy sentences like a Mint or Business Standard market flash. Use factual direct headings.",
+        "native_prompt": {
+            "gu": "સ્ટાઇલ ૧ (બ્રેકિંગ ન્યૂઝ સ્ટાઇલ): પહેલા જ વાક્યમાં સીધો ચોખ્ખો નફો (PAT) અને YoY ટકાવારી લખો. ટૂંકા, સીધા અને સમાચારપત્ર જેવા વાક્યો રાખો.",
+            "hi": "स्टाइल 1 (ब्रेकिंग न्यूज़ वायर): पहले ही वाक्य में सीधे शुद्ध मुनाफा (PAT) और YoY प्रतिशत लिखें। छोटे, सीधी खबर जैसे वाक्य रखें।",
+            "ta": "பாணி 1 (நேரடி செய்தி): முதல் வரியிலேயே நிகர லாபம் (PAT) மற்றும் YoY மாற்றத்தை நேரடியாக எழுதுங்கள். சுருக்கமான செய்தி நடை பயன்படுத்துங்கள்.",
+            "te": "శైలి 1 (బ్రేకింగ్ న్యూస్): మొదటి వాక్యంలోనే నేరుగా నికర లాభం (PAT) మరియు YoY శాతం రాయండి. చిన్న, స్పష్టమైన వార్తా వాక్యాలు వాడండి.",
+        },
+        "layout": ["lead", "result_card", "sec0", "yoy_chart", "highlights", "sec1", "fundamentals", "outlook", "sec2", "qtr_chart", "faqs"],
+    },
+    1: {
+        "name": "Narrative Story Deep-Dive",
+        "accent": "#1d4ed8",
+        "lead_style": "editorial_plain",
+        "en_prompt": "STYLE 2 (HUMAN STORYTELLING): Open by explaining what actually happened in the business this quarter (sales momentum vs profit margin) in calm conversational English. Write like a human editor walking a friend through the numbers. Use story-like headings.",
+        "native_prompt": {
+            "gu": "સ્ટાઇલ ૨ (સરળ સ્ટોરી-ટેલિંગ): જાણે તમે કોઈ મિત્રને કંપનીના પરિણામ સમજાવી રહ્યા હોવ તેમ સરળ વાતચીતની ભાષામાં શરૂઆત કરો. આવક અને નફા પાછળની વાત સ્પષ્ટ રીતે સમજાવો.",
+            "hi": "स्टाइल 2 (आसान स्टोरी-टेलिंग): ऐसे लिखें जैसे कोई अनुभवी पाठक दूसरे निवेशक को सरल बोलचाल की भाषा में तिमाही नतीजों की कहानी समझा रहा हो।",
+            "ta": "பாணி 2 (எளிய விளக்க நடை): ஒரு நண்பருக்கு காலாண்டு முடிவுகளை எளிமையாக விளக்குவது போல இயல்பான தமிழ் நடையில் தொடங்கி எழுதுங்கள்.",
+            "te": "శైలి 2 (సరళమైన కథన శైలి): ఒక స్నేహితుడికి త్రైమాసిక ఫలితాలను సులభంగా వివరించే విధంగా సహజమైన తెలుగులో రాయండి.",
+        },
+        "layout": ["lead", "sec0", "result_card", "qtr_chart", "sec1", "outlook", "fundamentals", "sec2", "yoy_chart", "highlights", "faqs"],
+    },
+    2: {
+        "name": "Question-Led Investor Explainer",
+        "accent": "#b45309",
+        "lead_style": "left_bar",
+        "en_prompt": "STYLE 3 (QUESTION-LED EXPLAINER): Every section heading MUST be a real question a retail investor asks (e.g., 'Did Profit Grow Faster Than Sales?', 'Is the Debt Level Comfortable?', 'What Should You Watch Next Quarter?'). Answer each question straight in sentence 1 of that section.",
+        "native_prompt": {
+            "gu": "સ્ટાઇલ ૩ (સવાલ-જવાબ એક્સપ્લેનર): દરેક સેક્શનનું હેડિંગ રિટેલ રોકાણકારના મનમાં આવતા સાચા પ્રશ્ન રૂપે રાખો (જેમ કે 'શું આવક કરતા નફો વધુ ઝડપથી વધ્યો?', 'કંપની પર દેવાનું દબાણ કેટલું છે?') અને પહેલા જ વાક્યમાં સીધો જવાબ આપો.",
+            "hi": "स्टाइल 3 (सवाल-जवाब एक्सप्लेनर): हर सेक्शन की हेडिंग एक असली निवेशक के सवाल जैसी रखें (जैसे 'क्या कमाई के मुकाबले मुनाफा तेज बढ़ा?', 'कर्ज की स्थिति कैसी है?') और पहली ही लाइन में सीधा जवाब दें।",
+            "ta": "பாணி 3 (கேள்வி-பதில் விளக்கம்): ஒவ்வொரு பகுதியின் தலைப்பும் முதலீட்டாளர் கேட்கும் நேரடி கேள்வியாக இருக்கட்டும்; முதல் வரியிலேயே நேரடி பதில் எழுதுங்கள்.",
+            "te": "శైలి 3 (ప్రశ్న-జవాబు శైలి): ప్రతి సెక్షన్ హెడ్డింగ్ రిటైల్ ఇన్వెస్టర్ అడిగే నిజమైన ప్రశ్నలా ఉండాలి; మొదటి వాక్యంలోనే సూటిగా సమాధానం ఇవ్వండి.",
+        },
+        "layout": ["lead", "highlights", "sec0", "result_card", "sec1", "fundamentals", "yoy_chart", "sec2", "outlook", "qtr_chart", "faqs"],
+    },
+    3: {
+        "name": "Valuation & Balance-Sheet First",
+        "accent": "#4338ca",
+        "lead_style": "soft_tint",
+        "en_prompt": "STYLE 4 (VALUATION & DEBT LENS): Open by connecting the stock's current P/E, ROE, Debt-to-Equity, and 52-week range with the fresh quarterly profit. Put valuation and balance-sheet comfort at the center of section 1, then unpack revenue and margins in section 2.",
+        "native_prompt": {
+            "gu": "સ્ટાઇલ ૪ (વેલ્યુએશન અને દેવા પર ફોકસ): શરૂઆતમાં શેરના હાલના P/E, ROE, દેવાની સ્થિતિ અને 52-વીક ભાવને નવા રિઝલ્ટ સાથે જોડીને વાત મૂકો. પહેલા સેક્શનમાં બેલેન્સ શીટ અને વેલ્યુએશનની વાત કરો.",
+            "hi": "स्टाइल 4 (वैल्यूएशन और बैलेंस शीट फोकस): शुरुआत में शेयर के P/E, ROE, कर्ज और 52-सप्ताह के भाव को नए नतीजों से जोड़कर रखें। पहले सेक्शन में वैल्यूएशन और कर्ज की तस्वीर साफ करें।",
+            "ta": "பாணி 4 (மதிப்பீடு & கடன் பார்வை): பங்கின் P/E, ROE, கடன் நிலை மற்றும் 52-வார விலையை புதிய லாப எண்களுடன் இணைத்து தொடங்குங்கள்.",
+            "te": "శైలి 4 (వాల్యుయేషన్ & బ్యాలెన్స్ షీట్): షేర్ P/E, ROE, రుణ స్థితి మరియు 52-వారాల ధరను కొత్త త్రైమాసిక లాభంతో కలిపి వివరించండి.",
+        },
+        "layout": ["lead", "fundamentals", "sec0", "result_card", "yoy_chart", "sec1", "outlook", "sec2", "qtr_chart", "highlights", "faqs"],
+    },
+    4: {
+        "name": "Busy-Investor Margin Brief",
+        "accent": "#0369a1",
+        "lead_style": "minimal_top",
+        "en_prompt": "STYLE 5 (CRISP MARGIN BRIEF): Write for a busy reader who wants facts fast. Open with EBITDA margin movement and PAT growth in plain words. Keep every paragraph strictly 2 crisp sentences. Focus tightly on costs, margins, and concrete numbers.",
+        "native_prompt": {
+            "gu": "સ્ટાઇલ ૫ (શોર્ટ બ્રીફ અને માર્જિન ફોકસ): વ્યસ્ત વાચક માટે ટૂંકું અને સચોટ લખો. EBITDA માર્જિન અને ચોખ્ખા નફાના ફેરફારથી શરૂઆત કરો. દરેક પેરેગ્રાફ ૨ જ ટૂંકા વાક્યોનો રાખો.",
+            "hi": "स्टाइल 5 (शॉर्ट ब्रीफ और मार्जिन फोकस): व्यस्त पाठकों के लिए संक्षिप्त और सटीक लिखें। EBITDA मार्जिन और मुनाफे के बदलाव से शुरुआत करें। हर पैराग्राफ सिर्फ 2 छोटे वाक्यों का रखें।",
+            "ta": "பாணி 5 (சுருக்கமான மார்ஜின் பார்வை): பிஸியான வாசகர்களுக்கு எளிதில் புரியும் வகையில் EBITDA மார்ஜின் மற்றும் நிகர லாப மாற்றத்துடன் தொடங்கி, ஒவ்வொரு பத்தியையும் 2 சிறிய வரிகளில் எழுதுங்கள்.",
+            "te": "శైలి 5 (షార్ట్ బ్రీఫ్ & మార్జిన్ ఫోకస్): బిజీ పాఠకుల కోసం EBITDA మార్జిన్ మరియు నికర లాభం మార్పుతో మొదలుపెట్టి, ప్రతి పేరాను 2 చిన్న వాక్యాలలో స్పష్టంగా రాయండి.",
+        },
+        "layout": ["highlights", "lead", "result_card", "outlook", "sec0", "qtr_chart", "sec1", "fundamentals", "sec2", "yoy_chart", "faqs"],
+    },
+}
+
+
+def get_post_style_id(item_id):
+    if not item_id:
+        return 0
+    return int(hashlib.md5(str(item_id).encode("utf-8")).hexdigest()[:4], 16) % 5
 
 ARABIC_URDU_RE = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]")
 UNSUPPORTED_SCRIPT_RE = re.compile(r"[\u0980-\u0A7F\u0B00-\u0B7F\u0C80-\u0D7F\u0400-\u04FF\u4E00-\u9FFF]")
@@ -1014,30 +1126,51 @@ def draw_subtle_market_bg(canvas, th, seed_str):
 
     return Image.alpha_composite(canvas, overlay)
 
-
-def create_local_thumbnail(comp_short, thumb_headline, badge_text, cap_label, price_disp, slug_id, theme_index=0, exchange="BSE"):
+def create_local_thumbnail(
+    comp_short, thumb_headline, badge_text, cap_label, price_disp,
+    slug_id, theme_index=0, exchange="BSE", style_id=0
+):
+    """
+    Google Discover-Optimized 1280x720 Thumbnail (5 અલગ ક્લીન એડિટોરિયલ લેઆઉટ).
+    ઓછું લખાણ, મોટા ફોન્ટ અને ક્લીન વિઝ્યુઅલ — Discover CTR અને એપ્રુવલ માટે બેસ્ટ.
+    """
     W, H = 1280, 720
-    th = THUMB_THEMES[theme_index % len(THUMB_THEMES)]
+    st = int(style_id) % 5
+    th = THUMB_THEMES[(theme_index + st) % len(THUMB_THEMES)]
 
+    is_light_left = (st == 1)
     canvas = Image.new("RGBA", (W, H), (*th["bg1"], 255))
     draw = ImageDraw.Draw(canvas)
-    for y in range(H):
-        t = y / H
-        r = int(th["bg1"][0] + (th["bg2"][0] - th["bg1"][0]) * t)
-        g = int(th["bg1"][1] + (th["bg2"][1] - th["bg1"][1]) * t)
-        b = int(th["bg1"][2] + (th["bg2"][2] - th["bg1"][2]) * t)
-        draw.line([(0, y), (W, y)], fill=(r, g, b, 255))
 
-    canvas = draw_subtle_market_bg(canvas, th, slug_id)
+    if is_light_left:
+        # Style 1: Clean Financial Newspaper Split (Light Cream Left + Deep Accent Right)
+        draw.rectangle([0, 0, 790, H], fill=(248, 250, 252, 255))
+        for y in range(H):
+            t = y / H
+            r = int(th["bg1"][0] + (th["bg2"][0] - th["bg1"][0]) * t)
+            g = int(th["bg1"][1] + (th["bg2"][1] - th["bg1"][1]) * t)
+            b = int(th["bg1"][2] + (th["bg2"][2] - th["bg1"][2]) * t)
+            draw.line([(790, y), (W, y)], fill=(r, g, b, 255))
+        draw.rectangle([786, 0, 794, H], fill=(*th["accent"], 255))
+    else:
+        for y in range(H):
+            t = y / H
+            r = int(th["bg1"][0] + (th["bg2"][0] - th["bg1"][0]) * t)
+            g = int(th["bg1"][1] + (th["bg2"][1] - th["bg1"][1]) * t)
+            b = int(th["bg1"][2] + (th["bg2"][2] - th["bg1"][2]) * t)
+            draw.line([(0, y), (W, y)], fill=(r, g, b, 255))
+        canvas = draw_subtle_market_bg(canvas, th, f"{slug_id}_{st}")
+        lights = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ldraw = ImageDraw.Draw(lights)
+        if st == 2:
+            ldraw.ellipse([260, 40, 1020, 680], fill=(*th["glow"], 65))
+        else:
+            ldraw.ellipse([760, 40, 1300, 660], fill=(*th["glow"], 85))
+            ldraw.ellipse([-100, -60, 760, 740], fill=(6, 12, 24, 155))
+        canvas = Image.alpha_composite(canvas, lights.filter(ImageFilter.GaussianBlur(radius=48)))
 
-    lights = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ldraw = ImageDraw.Draw(lights)
-    ldraw.ellipse([730, 30, 1310, 650], fill=(*th["glow"], 95))
-    ldraw.ellipse([820, 110, 1220, 560], fill=(*th["accent"], 75))
-    ldraw.ellipse([-120, -80, 780, 740], fill=(4, 10, 22, 145))
-    canvas = Image.alpha_composite(canvas, lights.filter(ImageFilter.GaussianBlur(radius=45)))
-
-    author = load_author_photo()
+    # Style 2 & 4માં ફોટો વગર ક્લીન ડેટા/મેગેઝિન કાર્ડ, બાકીમાં ક્લીન ઓથર ફોટો
+    author = load_author_photo() if st in (0, 1, 3) else None
     if author is not None:
         try:
             w_a, h_a = author.size
@@ -1047,81 +1180,136 @@ def create_local_thumbnail(comp_short, thumb_headline, badge_text, cap_label, pr
             bbox = author.getbbox()
             if bbox:
                 author = author.crop(bbox)
-
-            rgb_p = ImageEnhance.Sharpness(ImageEnhance.Color(ImageEnhance.Contrast(author.convert("RGB")).enhance(1.07)).enhance(1.06)).enhance(1.16)
+            rgb_p = ImageEnhance.Sharpness(ImageEnhance.Contrast(author.convert("RGB")).enhance(1.06)).enhance(1.14)
             author_enh = rgb_p.convert("RGBA")
             author_enh.putalpha(author.getchannel("A"))
             author = author_enh
-
-            target_h = 590
+            target_h = 610
             target_w = int(author.width * (target_h / author.height))
-            if target_w > 490:
-                target_h = int(target_h * (490 / target_w))
-                target_w = 490
-
+            if target_w > 465:
+                target_h = int(target_h * (465 / target_w))
+                target_w = 465
             author = author.resize((target_w, target_h), Image.Resampling.LANCZOS)
-            paste_x, paste_y = W - target_w - 30, H - target_h - 44
-
+            paste_x, paste_y = W - target_w - 32, H - target_h
             rim_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-            rim_fill = Image.new("RGBA", author.size, (*th["accent"], 210))
+            rim_fill = Image.new("RGBA", author.size, (*th["accent"], 160))
             rim_fill.putalpha(author.getchannel("A"))
-            rim_layer.paste(rim_fill, (paste_x - 6, paste_y - 4))
-            canvas = Image.alpha_composite(canvas, rim_layer.filter(ImageFilter.GaussianBlur(radius=18)))
+            rim_layer.paste(rim_fill, (paste_x - 5, paste_y - 3))
+            canvas = Image.alpha_composite(canvas, rim_layer.filter(ImageFilter.GaussianBlur(radius=16)))
             canvas.paste(author, (paste_x, paste_y), author)
         except Exception as exc:
             log.warning("Thumbnail author photo warning: %s", exc)
 
     draw = ImageDraw.Draw(canvas)
-    draw.rectangle([0, 0, W, 9], fill=(*th["accent"], 255))
+    clean_badge = re.sub(r"[^A-Za-z0-9\s\-]", "", str(badge_text)).strip().upper()[:18] or "QUARTERLY RESULTS"
+    clean_comp = " ".join(re.sub(r"[^\x20-\x7E&]", "", str(comp_short)).split()).upper()[:22]
+    hl_words = " ".join(re.sub(r"[^\x20-\x7E₹%+.-]", "", str(thumb_headline)).split()).split()[:6]
+    clean_hl = " ".join(hl_words).upper()
 
-    TEXT_X, MAX_W = 125, 585
+    txt_primary = (15, 23, 42, 255) if is_light_left else (255, 255, 255, 255)
+    txt_muted = (71, 85, 105, 255) if is_light_left else (203, 213, 225, 255)
 
-    clean_badge = re.sub(r"[^A-Za-z0-9\s\-&|]", "", f"{badge_text} | {cap_label}").strip().upper()[:28]
-    f_badge = load_thumb_font(22, bold=True)
-    tb = draw.textbbox((0, 0), clean_badge, font=f_badge)
-    bw = min(MAX_W, (tb[2] - tb[0]) + 48)
-    draw.rounded_rectangle([TEXT_X, 52, TEXT_X + bw, 100], radius=10, fill=(*th["badge"], 255))
-    draw.text((TEXT_X + 24, 62), clean_badge, font=f_badge, fill=(255, 255, 255, 255))
+    if st == 2:
+        # Style 2: Clean Center Magazine Card
+        draw.rounded_rectangle([90, 82, W - 90, H - 82], radius=24, fill=(10, 18, 34, 215), outline=(*th["accent"], 220), width=4)
+        f_b = load_thumb_font(24, bold=True)
+        bb = draw.textbbox((0, 0), clean_badge, font=f_b)
+        bw = (bb[2] - bb[0]) + 46
+        bx = (W - bw) // 2
+        draw.rounded_rectangle([bx, 130, bx + bw, 178], radius=24, fill=(*th["accent"], 255))
+        draw.text((bx + 23, 140), clean_badge, font=f_b, fill=(15, 23, 42, 255))
 
-    clean_comp = " ".join(re.sub(r"[^\x20-\x7E&]", "", str(comp_short)).split()).upper()[:24]
-    f_comp, comp_lines = fit_text_box(draw, clean_comp, MAX_W - 24, start_sz=48, min_sz=30, max_lines=2)
-    y_cur = 132
-    for idx, line in enumerate(comp_lines):
-        lb = draw.textbbox((0, 0), line, font=f_comp)
-        lw, lh = lb[2] - lb[0], lb[3] - lb[1]
-        if idx == 0:
-            draw.rounded_rectangle([TEXT_X - 4, y_cur - 6, TEXT_X + lw + 22, y_cur + lh + 16], radius=10, fill=(*th["accent"], 255))
-            draw.text((TEXT_X + 9, y_cur), line, font=f_comp, fill=(*th["accent_txt"], 255))
-            y_cur += lh + 30
-        else:
-            draw.text((TEXT_X + 3, y_cur + 3), line, font=f_comp, fill=(0, 0, 0, 220))
-            draw.text((TEXT_X, y_cur), line, font=f_comp, fill=(255, 255, 255, 255))
-            y_cur += lh + 20
+        f_comp, comp_lines = fit_text_box(draw, clean_comp, 960, start_sz=68, min_sz=40, max_lines=2)
+        yc = 215
+        for line in comp_lines:
+            lb = draw.textbbox((0, 0), line, font=f_comp)
+            draw.text(((W - (lb[2] - lb[0])) // 2, yc), line, font=f_comp, fill=(255, 255, 255, 255))
+            yc += (lb[3] - lb[1]) + 22
 
-    clean_hl = " ".join(re.sub(r"[^\x20-\x7E₹%+.-]", "", str(thumb_headline)).split()).upper()
-    f_hl, hl_lines = fit_text_box(draw, clean_hl, MAX_W, start_sz=40, min_sz=26, max_lines=3)
-    y_cur += 12
-    for line in hl_lines:
-        lb = draw.textbbox((0, 0), line, font=f_hl)
-        draw.text((TEXT_X + 3, y_cur + 3), line, font=f_hl, fill=(0, 0, 0, 230))
-        draw.text((TEXT_X, y_cur), line, font=f_hl, fill=(255, 255, 255, 255), stroke_width=2, stroke_fill=(0, 0, 0, 220))
-        y_cur += (lb[3] - lb[1]) + 18
+        f_hl, hl_lines = fit_text_box(draw, clean_hl, 940, start_sz=46, min_sz=30, max_lines=2)
+        yc += 18
+        for line in hl_lines:
+            lb = draw.textbbox((0, 0), line, font=f_hl)
+            draw.text(((W - (lb[2] - lb[0])) // 2, yc), line, font=f_hl, fill=(*th["accent"], 255))
+            yc += (lb[3] - lb[1]) + 18
 
-    clean_price = re.sub(r"[^\x20-\x7E₹,.]", "", str(price_disp)).strip()
-    if clean_price and "LIVE" not in clean_price.upper():
-        draw.text((TEXT_X, min(H - 122, y_cur + 14)), f"PRICE: {clean_price}  |  OFFICIAL {exchange} FILING", font=load_thumb_font(22, bold=True), fill=(203, 213, 225, 255))
+        foot = f"MARKET MUNAFA  •  {exchange} FILING"
+        f_ft = load_thumb_font(22, bold=True)
+        fb = draw.textbbox((0, 0), foot, font=f_ft)
+        draw.text(((W - (fb[2] - fb[0])) // 2, H - 135), foot, font=f_ft, fill=(148, 163, 184, 255))
 
-    bar_y = H - 72
-    draw.rectangle([0, bar_y, W, H], fill=(10, 15, 28, 248))
-    draw.rectangle([0, bar_y, W, bar_y + 4], fill=(*th["accent"], 255))
-    draw.rounded_rectangle([TEXT_X, bar_y + 14, TEXT_X + 260, H - 12], radius=7, fill=(*th["accent"], 255))
-    draw.text((TEXT_X + 16, bar_y + 22), "MARKET MUNAFA", font=load_thumb_font(25, bold=True), fill=(15, 23, 42, 255))
-    draw.text((TEXT_X + 280, bar_y + 24), f"{exchange} RESULTS  •  {get_ist_now().strftime('%d %b %Y').upper()}", font=load_thumb_font(22, bold=False), fill=(226, 232, 240, 255))
+    elif st == 4:
+        # Style 4: Clean Visual Data Card
+        draw.rectangle([0, 0, W, 10], fill=(*th["accent"], 255))
+        TEXT_X, MAX_W = 86, 680
+        f_b = load_thumb_font(23, bold=True)
+        draw.text((TEXT_X, 96), f"{clean_badge}  |  {exchange}", font=f_b, fill=(*th["accent"], 255))
+
+        f_comp, comp_lines = fit_text_box(draw, clean_comp, MAX_W, start_sz=62, min_sz=38, max_lines=2)
+        yc = 152
+        for line in comp_lines:
+            lb = draw.textbbox((0, 0), line, font=f_comp)
+            draw.text((TEXT_X, yc), line, font=f_comp, fill=(255, 255, 255, 255))
+            yc += (lb[3] - lb[1]) + 20
+
+        draw.rectangle([TEXT_X, yc + 8, TEXT_X + 120, yc + 15], fill=(*th["accent"], 255))
+        yc += 36
+        f_hl, hl_lines = fit_text_box(draw, clean_hl, MAX_W, start_sz=44, min_sz=28, max_lines=2)
+        for line in hl_lines:
+            lb = draw.textbbox((0, 0), line, font=f_hl)
+            draw.text((TEXT_X, yc), line, font=f_hl, fill=(226, 232, 240, 255))
+            yc += (lb[3] - lb[1]) + 16
+
+        card_x1, card_y1, card_x2, card_y2 = 825, 130, 1195, 575
+        draw.rounded_rectangle([card_x1, card_y1, card_x2, card_y2], radius=22, fill=(15, 23, 42, 210), outline=(*th["glow"], 150), width=2)
+        bar_heights = [110, 155, 205, 285]
+        for idx, bh in enumerate(bar_heights):
+            bx1 = card_x1 + 48 + idx * 72
+            by1 = card_y2 - 75 - bh
+            col = (*th["accent"], 255) if idx == 3 else (*th["chart"], 180)
+            draw.rounded_rectangle([bx1, by1, bx1 + 46, card_y2 - 75], radius=8, fill=col)
+        draw.text((card_x1 + 46, card_y1 + 32), "EARNINGS TREND", font=load_thumb_font(22, bold=True), fill=(203, 213, 225, 255))
+        draw.text((TEXT_X, H - 82), "MARKET MUNAFA", font=load_thumb_font(24, bold=True), fill=(*th["accent"], 255))
+
+    else:
+        # Styles 0, 1, 3: Clean Editorial Discover Hero
+        if not is_light_left:
+            draw.rectangle([0, 0, W, 9], fill=(*th["accent"], 255))
+        TEXT_X, MAX_W = 86, 650
+
+        f_b = load_thumb_font(22, bold=True)
+        bb = draw.textbbox((0, 0), clean_badge, font=f_b)
+        bw = min(MAX_W, (bb[2] - bb[0]) + 42)
+        pill_bg = (15, 23, 42, 255) if is_light_left else (*th["badge"], 255)
+        draw.rounded_rectangle([TEXT_X, 95, TEXT_X + bw, 142], radius=10, fill=pill_bg)
+        draw.text((TEXT_X + 21, 105), clean_badge, font=f_b, fill=(255, 255, 255, 255))
+
+        f_comp, comp_lines = fit_text_box(draw, clean_comp, MAX_W, start_sz=60, min_sz=36, max_lines=2)
+        yc = 178
+        for idx, line in enumerate(comp_lines):
+            lb = draw.textbbox((0, 0), line, font=f_comp)
+            lw, lh = lb[2] - lb[0], lb[3] - lb[1]
+            if st == 3 and idx == 0:
+                draw.rounded_rectangle([TEXT_X - 6, yc - 8, TEXT_X + lw + 20, yc + lh + 16], radius=10, fill=(*th["accent"], 255))
+                draw.text((TEXT_X + 8, yc), line, font=f_comp, fill=(15, 23, 42, 255))
+                yc += lh + 32
+            else:
+                draw.text((TEXT_X, yc), line, font=f_comp, fill=txt_primary)
+                yc += lh + 20
+
+        yc += 14
+        f_hl, hl_lines = fit_text_box(draw, clean_hl, MAX_W, start_sz=44, min_sz=28, max_lines=2)
+        hl_col = (15, 118, 110, 255) if is_light_left else (*th["accent"], 255)
+        for line in hl_lines:
+            lb = draw.textbbox((0, 0), line, font=f_hl)
+            draw.text((TEXT_X, yc), line, font=f_hl, fill=hl_col)
+            yc += (lb[3] - lb[1]) + 18
+
+        draw.text((TEXT_X, H - 78), f"MARKET MUNAFA  •  {exchange} RESULTS", font=load_thumb_font(22, bold=True), fill=txt_muted)
 
     out_path = os.path.join(THUMBNAIL_DIR, f"thumb_res_{slug_id}.jpg")
-    canvas.convert("RGB").save(out_path, "JPEG", quality=90, optimize=True)
+    canvas.convert("RGB").save(out_path, "JPEG", quality=92, optimize=True)
     return out_path
-
 
 # ==========================================
 # 5. SCREENER FUNDAMENTALS (CONSOLIDATED PRIORITY)
@@ -2219,29 +2407,26 @@ def verify_result_numbers_en(en_bundle, source_text, screener_info):
 
     return errs
 
-
 def run_hard_python_gate_en(en_bundle, source_text, screener_info):
     failures = []
     en_pack = en_bundle.get("en_pack") or {}
     if en_bundle.get("meta_description") and len(str(en_bundle["meta_description"]).strip()) > 155:
         en_bundle["meta_description"] = clean_meta_description(en_bundle["meta_description"], max_len=152, lang_code="en")
-
     seo_t = str(en_bundle.get("seo_title", "")).strip()
     meta_d = " ".join(str(en_bundle.get("meta_description") or "").split()).strip()
-
-    if len(seo_t) < 40 or len(seo_t) > 82:
-        failures.append(f"seo_title length ({len(seo_t)}) must be 45-78 chars for Google Discover/News CTR.")
+    if len(seo_t) < 40 or len(seo_t) > 78:
+        failures.append(f"seo_title length ({len(seo_t)}) must be 42-76 chars for Google Discover/News CTR.")
+    if "|" in seo_t and seo_t.count("|") > 1:
+        failures.append("seo_title looks robotic with multiple '|' pipes. Write a natural Discover headline.")
     if len(meta_d) < 105 or len(meta_d) > 155 or meta_d[-1] not in ".!?":
         failures.append(f"meta_description ({len(meta_d)} chars) must be a complete 110-148 char sentence ending with a period.")
     else:
         last_word = re.sub(r"[^a-z]", "", meta_d.split()[-1].lower())
         if last_word in DANGLING_META_ENDINGS:
-            failures.append(f"meta_description ends abruptly on an incomplete word ('...{meta_d[-30:]}'). Rewrite as a complete sentence under 148 chars.")
-
+            failures.append(f"meta_description ends abruptly on an incomplete word ('...{meta_d[-30:]}').")
     th_hl = str(en_bundle.get("thumb_headline", "")).strip()
-    if not th_hl or len(th_hl.split()) > 8:
-        failures.append("thumb_headline must be a crisp 3-7 word factual English headline.")
-
+    if not th_hl or len(th_hl.split()) > 6:
+        failures.append("thumb_headline must be a crisp 3-5 word factual Discover headline.")
     en_flat = flatten_lang_pack({**en_pack, "seo_title": seo_t, "meta_description": meta_d})
     en_words = len(re.findall(r"[A-Za-z0-9]+", en_flat))
     if en_words < MIN_ENGLISH_WORDS:
@@ -2252,28 +2437,25 @@ def run_hard_python_gate_en(en_bundle, source_text, screener_info):
         failures.append("English pack must have 3 FAQs.")
     if len(en_pack.get("outlook_triggers") or []) < 2 or len(en_pack.get("outlook_risks") or []) < 2:
         failures.append("English outlook_triggers and outlook_risks must each have 2 factual points.")
-
     failures.extend(check_cross_script_contamination(en_flat, "en"))
     if "**" in en_flat or "##" in en_flat:
         failures.append("Raw markdown (** or ##) found in English report.")
+    if en_flat.count("—") > 2:
+        failures.append("Too many em-dashes (—) detected — classic AI giveaway. Use commas or simple periods instead.")
     banned = [p for p in BANNED_AI_AND_POLICY_PHRASES if p in en_flat.lower()]
     if banned:
-        failures.append(f"SEBI-unsafe or AI cliché phrases in English: {banned}.")
-
+        failures.append(f"ZERO AI WORD POLICY VIOLATION in English: {banned[:6]}. Rewrite naturally like a human.")
     overlaps = find_copyright_overlaps(source_text, en_flat, ngram_size=14)
     if overlaps:
         failures.append(f"Copyright overlap (14+ words matched source): {overlaps[:3]}.")
-
     for idx_s, sec in enumerate(en_pack.get("sections") or [], 1):
         h_low = str(sec.get("heading") or "").strip().lower()
         if any(bh in h_low for bh in BANNED_TEMPLATE_HEADINGS):
-            failures.append(f"English section #{idx_s} uses a generic/robotic heading ('{sec.get('heading')}'). Write a natural human heading.")
+            failures.append(f"English section #{idx_s} uses a generic heading ('{sec.get('heading')}'). Write a human heading.")
         paras = [p.strip() for p in re.split(r"\n\s*\n", str(sec.get("body") or "").strip()) if p.strip()]
-        if any(len(p.split()) > 95 for p in paras):
-            failures.append(f"English section #{idx_s} has an overly long paragraph (>95 words). Split into crisp 2-3 sentence paragraphs.")
-
+        if any(len(p.split()) > 85 for p in paras):
+            failures.append(f"English section #{idx_s} has a long paragraph (>85 words). Split into crisp 2-3 sentence paragraphs.")
     failures.extend(verify_result_numbers_en(en_bundle, source_text, screener_info))
-
     return (100 if not failures else max(0, 100 - len(failures) * 15)), failures
 
 
@@ -2281,86 +2463,73 @@ def run_hard_python_gate_native(lang_pack, lang_code, en_bundle, screener_info):
     failures = []
     rng = SCRIPT_RANGES[lang_code]
     lname = LANG_UI[lang_code]["name"]
-
     if lang_pack.get("meta_description") and len(str(lang_pack["meta_description"]).strip()) > 155:
         lang_pack["meta_description"] = clean_meta_description(lang_pack["meta_description"], max_len=152, lang_code=lang_code)
-
     entity_blob = " ".join([
         str(en_bundle.get("company_short_name", "")),
         str(screener_info.get("screener_company_name", "")),
     ])
     allowed_entity_words = {w.lower() for w in re.findall(r"[A-Za-z]{2,}", entity_blob)}
-
     seo_t = str(lang_pack.get("seo_title") or "").strip()
     meta_d = str(lang_pack.get("meta_description") or "").strip()
     t_c, t_r = script_stats(seo_t, rng, allowed_entity_words=allowed_entity_words)
-    if len(seo_t) < 25 or len(seo_t) > 110 or t_c < 8 or t_r < 0.30:
-        failures.append(f"{lname} seo_title ('{seo_t[:45]}') must be 30-100 chars and written naturally in {lname} script (chars={t_c}, ratio={t_r:.2f}).")
-
+    if len(seo_t) < 25 or len(seo_t) > 105 or t_c < 8 or t_r < 0.30:
+        failures.append(f"{lname} seo_title ('{seo_t[:45]}') must be 30-95 chars in natural {lname} script.")
     m_c, m_r = script_stats(meta_d, rng, allowed_entity_words=allowed_entity_words)
     if len(meta_d) < 70 or len(meta_d) > 160 or m_c < 20 or m_r < 0.40:
-        failures.append(f"{lname} meta_description ({len(meta_d)} chars) must be a complete 80-155 char sentence in {lname} script (chars={m_c}, ratio={m_r:.2f}).")
-
+        failures.append(f"{lname} meta_description ({len(meta_d)} chars) must be a complete sentence in {lname} script.")
     lead_c, lead_r = script_stats(lang_pack.get("lead", ""), rng, allowed_entity_words=allowed_entity_words)
     if lead_c < 25 or lead_r < 0.35:
-        failures.append(f"{lname} lead must be written naturally in {lname} script (chars={lead_c}, ratio={lead_r:.2f}).")
-
+        failures.append(f"{lname} lead must be written naturally in {lname} script.")
     for idx, item in enumerate((lang_pack.get("highlights") or [])[:4], 1):
         c, r = script_stats(item, rng, allowed_entity_words=allowed_entity_words)
         if c < 10 or r < 0.30:
-            failures.append(f"{lname} highlight #{idx} leaked into English (chars={c}, ratio={r:.2f}).")
-
+            failures.append(f"{lname} highlight #{idx} leaked into English.")
     secs = lang_pack.get("sections") or []
     if len(secs) < 3:
         failures.append(f"{lname} pack must have 3 complete sections.")
     for idx, sec in enumerate(secs, 1):
         hc, hr = script_stats(sec.get("heading", ""), rng, allowed_entity_words=allowed_entity_words)
         if hc < 5 or hr < 0.30:
-            failures.append(f"{lname} section #{idx} heading ('{str(sec.get('heading', ''))[:40]}') must be in {lname} script (chars={hc}, ratio={hr:.2f}).")
+            failures.append(f"{lname} section #{idx} heading must be in {lname} script.")
         bc, br = script_stats(sec.get("body", ""), rng, allowed_entity_words=allowed_entity_words)
         if bc < 90 or br < 0.40:
-            failures.append(f"{lname} section #{idx} body is too short or leaked into English (chars={bc}, ratio={br:.2f}).")
-
+            failures.append(f"{lname} section #{idx} body too short or leaked into English.")
     faqs = lang_pack.get("faqs") or []
     if len(faqs) < 3:
         failures.append(f"{lname} pack must have 3 FAQs.")
     for idx, fq in enumerate(faqs, 1):
         fc, fr = script_stats(f"{fq.get('q', '')} {fq.get('a', '')}", rng, allowed_entity_words=allowed_entity_words)
         if fc < 16 or fr < 0.35:
-            failures.append(f"{lname} FAQ #{idx} must be fully in {lname} script (chars={fc}, ratio={fr:.2f}).")
-
+            failures.append(f"{lname} FAQ #{idx} must be fully in {lname} script.")
     if len(lang_pack.get("outlook_triggers") or []) < 2 or len(lang_pack.get("outlook_risks") or []) < 2:
         failures.append(f"{lname} outlook_triggers and outlook_risks must each have 2 factual points.")
-
     flat = flatten_lang_pack(lang_pack)
     all_c, all_r = script_stats(flat, rng, allowed_entity_words=allowed_entity_words)
     if all_c < 750 or all_r < 0.45:
-        failures.append(f"{lname} full report too short or too much English (chars={all_c}, ratio={all_r:.2f}).")
-
+        failures.append(f"{lname} full report too short or too much English.")
     failures.extend(check_cross_script_contamination(flat, lang_code))
     if "**" in flat or "##" in flat:
         failures.append(f"Raw markdown (** or ##) found in {lname} report.")
+    if flat.count("—") > 2:
+        failures.append(f"Too many em-dashes (—) in {lname} report — remove AI formatting.")
     banned = [p for p in BANNED_AI_AND_POLICY_PHRASES if p in flat.lower()]
     if banned:
-        failures.append(f"Banned AI/policy phrases in {lname}: {banned}.")
-
+        failures.append(f"ZERO AI WORD POLICY VIOLATION in {lname}: {banned[:6]}. Rewrite naturally.")
     rev_c = str((en_bundle.get("revenue") or {}).get("curr", "")).replace(",", "")
     eb_c = str((en_bundle.get("gross_profit") or {}).get("curr", "")).replace(",", "")
     pat_c = str((en_bundle.get("net_profit") or {}).get("curr", "")).replace(",", "")
     flat_nc = flat.replace(",", "")
     if rev_c and rev_c != "0" and rev_c.split(".")[0] not in flat_nc:
-        failures.append(f"Verified Revenue (₹{rev_c} Cr) missing or mismatched in {lname} report.")
+        failures.append(f"Verified Revenue (₹{rev_c} Cr) missing in {lname} report.")
     if eb_c and eb_c != "0" and eb_c.lstrip("-").split(".")[0] not in flat_nc:
-        failures.append(f"Verified EBITDA (₹{eb_c} Cr) missing or mismatched in {lname} report.")
+        failures.append(f"Verified EBITDA (₹{eb_c} Cr) missing in {lname} report.")
     if pat_c and pat_c != "0" and pat_c.lstrip("-").split(".")[0] not in flat_nc:
-        failures.append(f"Verified PAT (₹{pat_c} Cr) missing or mismatched in {lname} report.")
-
+        failures.append(f"Verified PAT (₹{pat_c} Cr) missing in {lname} report.")
     for idx_s, sec in enumerate(secs, 1):
         h_low = str(sec.get("heading") or "").strip().lower()
         if any(bh in h_low for bh in BANNED_TEMPLATE_HEADINGS):
-            failures.append(f"{lname} section #{idx_s} uses a generic/robotic heading ('{sec.get('heading')}'). Write a natural human heading.")
-
-    # દરેક ₹ કરોડ આંકડો અંગ્રેજી વેરિફાઇડ માસ્ટર / Screener સાથે મેચ થવો જ જોઈએ
+            failures.append(f"{lname} section #{idx_s} uses a generic heading ('{sec.get('heading')}').")
     allowed_cr_vals = []
     for k_d in ("revenue", "gross_profit", "net_profit"):
         dct = en_bundle.get(k_d) or {}
@@ -2377,7 +2546,6 @@ def run_hard_python_gate_native(lang_pack, lang_code, en_bundle, screener_info):
             fv = abs(float(to_float(v)))
             if fv > 0:
                 allowed_cr_vals.append(fv)
-
     en_ref_nc = flatten_lang_pack(en_bundle.get("en_pack") or {}).replace(",", "")
     for m in re.finditer(r"(?:₹|Rs\.?)\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*(?:cr|crore|crores|કરોડ|करोड़|கோடி|కోట్లు|కోట్ల)", flat, flags=re.I):
         raw_c = m.group(1).replace(",", "")
@@ -2389,60 +2557,47 @@ def run_hard_python_gate_native(lang_pack, lang_code, en_bundle, screener_info):
             continue
         if raw_c in en_ref_nc or raw_c.split(".")[0] in en_ref_nc:
             continue
-        failures.append(f"UNVERIFIED FIGURE ({lname}): Mentions '₹{m.group(1)} Cr' which does not match verified results/Screener numbers. Fix or remove it.")
+        failures.append(f"UNVERIFIED FIGURE ({lname}): '₹{m.group(1)} Cr' does not match verified PDF/Screener numbers.")
         break
-
     return (100 if not failures else max(0, 100 - len(failures) * 15)), failures
 
 
-def step1_draft_organic_english(company_title, scrip_code, source_text, pdf_bytes, screener_info, pdf_text_len, item_id="", exchange="BSE", trending_queries=None):
+def step1_draft_organic_english(
+    company_title, scrip_code, source_text, pdf_bytes, screener_info, pdf_text_len,
+    item_id="", exchange="BSE", trending_queries=None, style_id=0
+):
     c_clean = screener_info.get("screener_company_name") or re.sub(r"\(\d+\)", "", company_title).split("-")[0].strip()
     ist_today = get_ist_now().strftime("%B %d, %Y")
     scr_q_ref = screener_info.get("quarters_text") or "No Screener historical quarters available"
-    trends_line = ", ".join(trending_queries or []) or f"{c_clean} quarterly results, {c_clean} net profit, {c_clean} revenue, {c_clean} debt and valuation"
-
-    open_styles = [
-        "Open directly with the exact net profit (PAT) figure and YoY percentage in sentence 1 (crisp Mint wire style).",
-        "Open by pairing top-line revenue momentum with EBITDA margin behaviour, then give the exact PAT figure.",
-        "Open by contrasting the quarterly earnings print with the company's balance-sheet leverage (debt-to-equity) and valuation.",
-    ]
-    opener_hint = open_styles[int(item_id[:2], 16) % len(open_styles)] if item_id else open_styles[0]
+    trends_line = ", ".join(trending_queries or []) or f"{c_clean} quarterly results, {c_clean} net profit, {c_clean} revenue"
+    style_cfg = POST_STYLE_PROFILES[int(style_id) % 5]
 
     prompt = f"""
-You are Sachin Patel, an Indian equity analyst and market writer explaining quarterly results directly to retail investors in plain, clear, 100% HUMAN language.
-Your article MUST sound like a real human writer sitting at a desk talking straight to investors — NEVER like an AI bot, corporate PR note, or textbook report.
-Inspect EVERY PAGE of the attached official {exchange} Financial Results PDF for {c_clean} ({exchange}{': ' + scrip_code if scrip_code else ''}).
+You are Sachin Patel, an Indian equity writer explaining quarterly results directly to everyday retail investors.
+Write 100% LIKE A REAL HUMAN — as if you personally opened the {exchange} PDF, checked Screener ratios, and are explaining what actually matters in plain, simple words.
 
-OPENING STYLE FOR THIS STORY:
-{opener_hint}
+ASSIGNED EDITORIAL FORMAT FOR THIS ARTICLE:
+{style_cfg['en_prompt']}
+
+GOOGLE DISCOVER HEADLINE & THUMBNAIL RULES:
+- `seo_title` (45-74 chars): Natural, high-CTR Google Discover news headline starting with '{c_clean}' and one concrete number (e.g., "{c_clean} Q2 Profit Jumps 38% to ₹42 Cr as Margins Expand"). NO robotic `|` pipes, NO clickbait, NO all-caps.
+- `thumb_headline` (3-5 words ONLY): Ultra-clean Discover thumbnail callout (e.g., "PAT UP 38% TO ₹42 Cr" or "PROFIT JUMPS 42% YoY"). Keep it short so the thumbnail stays clean!
 
 CRITICAL UNIT CONVERSION RULE (ZERO 100x ERRORS):
-- FIRST check the table header unit in the PDF (e.g., "Rs. in Lakhs", "Rs. in Millions", "Rs. in Thousands", or "Rs. in Crores").
-- Cross-check your extracted Crores figure against Screener's historical quarterly scale below!
-  SCREENER HISTORICAL QUARTERS (IN ₹ CRORES — USE FOR SCALE VERIFICATION):
+- Check the PDF table unit ("Rs. in Lakhs", "Rs. in Millions", "Rs. in Thousands", or "Rs. in Crores") and cross-check against Screener's historical quarters below:
   {scr_q_ref}
-- CONVERT STRICTLY INTO ₹ CRORES:
-  • If PDF says "Lakhs" -> DIVIDE BY 100 (e.g., 888.86 Lakhs = 8.89 Cr, NEVER 888.86 Cr!)
-  • If PDF says "Millions" -> DIVIDE BY 10
-  • If PDF says "Thousands" -> DIVIDE BY 10,000
-- Pick the 3-Month Quarter Ended columns: latest quarter (`curr_period_label`, e.g., "Sep 2026" or "Dec 2026") vs same quarter last year (`prev_period_label`). Prefer Consolidated over Standalone.
+- Convert STRICTLY to ₹ Crores (Lakhs ÷ 100, Millions ÷ 10, Thousands ÷ 10,000).
+- Use 3-Month Quarter Ended columns: latest quarter (`curr_period_label`) vs same quarter last year (`prev_period_label`). Prefer Consolidated over Standalone.
 
-HOW A REAL HUMAN WRITES (ZERO AI / ZERO ROBOTIC TONE):
-- WRITE LIKE A HUMAN, NOT A BOT: Use plain everyday words. Mix short 8-12 word sentences with medium 18-22 word sentences. Starting an occasional sentence with "And", "But", or "Still" is natural and good.
-- ANSWER FIRST, NO FLUFF: Put exact Revenue, Net Profit (PAT), and YoY % change in the FIRST TWO SENTENCES. Every paragraph must add a fresh fact — ZERO repeating the same numbers again and again.
-- NATURAL HUMAN HEADINGS: Write headings the way a real investor thinks — e.g. "How Profit and Margins Moved", "Debt and Valuation Check", "What Matters in the Coming Quarters" — NEVER stiff corporate headings like "Financial Performance Overview" or "Valuation & Balance-Sheet Standing".
-- KILL ALL AI WORDS & TRANSITIONS: NEVER use "moreover", "furthermore", "additionally", "notably", "crucially", "overall", "in essence", "bolsters", "reinforces", "underscores", "showcasing", "demonstrating", "operational efficiency", "cost optimization", "growth trajectory", "robust balance-sheet footing", "baseline financial parameters", "in a significant development", "marks a major milestone", "delve into", "testament to", "paving the way", "game-changer", "in conclusion", "in summary", "looking ahead", "poised to benefit", "it is worth noting", "remains to be seen", "all eyes are on".
-- ZERO FAKE QUOTES OR ATTRIBUTIONS: NEVER write "Market observers note", "Company officials confirmed", "Analysts say", "Experts believe", or "Sources say". Attribute every number strictly to the exchange filing or public financial data.
-- GOOGLE TRENDS & LIVE SEARCH QUERY SOLVER (GOOGLE NEWS POLICY-SAFE):
-  Current investor search queries for this stock: {trends_line}
-  Directly answer these real investor questions (exact profit, revenue, margin change, debt comfort, valuation vs industry) inside your sections and 3 FAQs — cleanly, naturally, with ZERO keyword stuffing and ZERO buy/sell/target claims.
-- SHORT, EASY-TO-READ PARAGRAPHS: Keep every paragraph 2-3 sentences (separate paragraphs inside section `body` using `\\n\\n`). End on a concrete number or next-quarter checkpoint — NEVER a generic wrap-up.
-- 0% NUMERIC ERROR & ZERO GUESSING:
-  • If any detail or ratio is unavailable, write `-` (NEVER guess or invent numbers or company headquarters/city).
-  • If Debt-to-Equity > 0 (e.g., 0.08), write "low debt" or "nearly debt-free" — NEVER "zero debt".
-  • Write `meta_description` as ONE complete 115-145 character sentence ending cleanly with a period (never cut off mid-phrase on an adjective).
-- STRICT SEBI & GOOGLE NEWS COMPLIANCE: ZERO price targets, ZERO Buy/Sell/Hold advice, ZERO multibagger claims, ZERO markdown (`**` or `##`).
-- QUALITY FILTER: Set `"skip_stock": false` ONLY IF the PDF shows strong, material performance (positive YoY PAT growth >= 5%, turnaround to profit, or revenue growth >= 15%). Otherwise set `"skip_stock": true`.
+STRICT ZERO-AI-WORD RULE (100% HUMAN VOICE):
+- NEVER use ANY AI words or corporate fluff: NO "robust", "resilient", "stellar", "remarkable", "pivotal", "bolsters", "reinforces", "underscores", "delve", "dive into", "tapestry", "catalyst", "landscape", "ecosystem", "trajectory", "tailwinds", "headwinds", "showcasing", "demonstrating", "moreover", "furthermore", "additionally", "notably", "crucially", "ultimately", "in essence", "in conclusion", "in summary", "looking ahead", "poised to", "worth noting", "remains to be seen", "all eyes are on", "operational efficiency", "cost optimization", "market participants", "cautious optimism".
+- DO NOT use em-dashes (—). Use plain commas, full stops, or short sentences.
+- Vary sentence length naturally: mix short 7-11 word lines with 16-20 word explanations. Starting a sentence with "And", "But", or "Still" sounds human and is encouraged.
+- Keep paragraphs short (2-3 sentences separated by `\\n\\n`). Zero repeated facts across paragraphs.
+- ZERO fake quotes or attributions ("analysts say", "experts note", "officials confirmed").
+- Answer real investor search queries naturally inside sections and FAQs: {trends_line}
+- STRICT SEBI NEUTRALITY: ZERO price targets, ZERO Buy/Sell/Hold advice, ZERO multibagger claims, ZERO markdown (`**`, `##`).
+- QUALITY FILTER: Set `"skip_stock": false` ONLY IF the PDF shows positive YoY PAT growth >= 5%, turnaround to profit, or revenue growth >= 15%. Otherwise set `"skip_stock": true`.
 
 Company: {c_clean} | Exchange: {exchange} | Category: {screener_info['cap_label']}
 Verified Screener Data:
@@ -2456,11 +2611,11 @@ Return ONLY valid JSON:
   "pdf_table_verified": true,
   "pdf_original_unit": "Lakhs or Crores or Millions or Thousands",
   "skip_stock": false,
-  "seo_title": "Crisp 48-74 char factual English Google News headline starting with '{c_clean}' with exact ₹ Cr PAT/Revenue move",
-  "meta_description": "Complete 120-148 char English sentence summarizing exact ₹ Cr result, YoY growth, and debt ratio, ending cleanly with a period.",
+  "seo_title": "Natural 46-74 char Discover-friendly headline starting with '{c_clean}' with exact ₹ Cr result",
+  "meta_description": "Complete 115-146 char English sentence with exact ₹ Cr result, YoY move, and debt ratio ending cleanly with a period.",
   "company_short_name": "Clean short brand name <= 20 chars",
-  "thumb_headline": "Factual 3-6 word English headline for thumbnail (e.g., 'PAT UP 42% YoY | REV ₹410 Cr')",
-  "thumb_badge": "2-word neutral badge e.g. 'Q2 RESULTS' or 'Q3 RESULTS'",
+  "thumb_headline": "3-5 word clean callout (e.g., 'PAT UP 42% YoY')",
+  "thumb_badge": "2-word badge e.g. 'Q2 RESULTS'",
   "result_date": "{ist_today}",
   "price_display": "{screener_info['price_str']}",
   "quarter_label": "Q2 FY27",
@@ -2471,10 +2626,10 @@ Return ONLY valid JSON:
   "gross_profit": {{"curr": "0", "prev": "0", "growth": "0%", "difference": "0 Cr"}},
   "net_profit": {{"curr": "0", "prev": "0", "growth": "0%", "difference": "0 Cr"}},
   "debt_comparison": {{"curr": "{screener_info['curr_debt_num']}", "prev": "{screener_info['prev_debt_num']}"}},
-  "fundamental_impact_note": "1-2 calm factual sentences on balance-sheet and earnings data without investment advice.",
-  "market_position_note": "1-2 factual sentences noting trading level relative to 52W High ({screener_info['high_52w']}) and Low ({screener_info['low_52w']}).",
+  "fundamental_impact_note": "1-2 plain factual sentences on balance sheet and earnings without investment advice.",
+  "market_position_note": "1-2 plain sentences noting share price vs 52W High ({screener_info['high_52w']}) and Low ({screener_info['low_52w']}).",
   "en_pack": {{
-    "lead": "55-75 word crisp newsroom lead summarizing exact ₹ Cr PDF numbers, share price ({screener_info['price_str']}), ROE ({screener_info['roe']}), and debt ratio.",
+    "lead": "50-70 word human opening following the assigned editorial style, with exact ₹ Cr PDF numbers and key ratios.",
     "highlights": [
       "Exact verified Revenue & PAT YoY figures (in ₹ Cr).",
       "EBITDA and margin movement vs same quarter last year.",
@@ -2482,17 +2637,17 @@ Return ONLY valid JSON:
       "Valuation: Stock P/E ({screener_info['pe_ratio']}) vs Industry P/E ({screener_info['industry_pe']}) and ROE ({screener_info['roe']})."
     ],
     "outlook_triggers": [
-      "Plain-language business or margin positive 1 to track next quarter.",
+      "Plain-language business or margin positive 1 to watch next quarter.",
       "Balance-sheet or demand strength 2."
     ],
     "outlook_risks": [
-      "Practical cost, margin, or debt risk 1 to keep an eye on.",
+      "Practical cost, margin, or debt risk 1 to watch.",
       "Valuation or earnings sustainability check 2."
     ],
     "sections": [
-      {{"heading": "Natural Human Heading on How {c_clean}'s Revenue & Profit Moved", "body": "150-185 words in plain, direct 2-3 sentence paragraphs (use \\n\\n between paragraphs) explaining what actually drove revenue, EBITDA margin, and net profit."}},
-      {{"heading": "Natural Human Heading on {c_clean}'s Debt, ROE & Valuation Check", "body": "150-185 words in simple retail-investor language comparing Stock P/E ({screener_info['pe_ratio']}) vs Industry P/E ({screener_info['industry_pe']}), Book Value ({screener_info['book_value']}), ROE ({screener_info['roe']}), and Total Debt ({screener_info['total_debt']}) (use \\n\\n)."}},
-      {{"heading": "Natural Human Heading on What Investors Should Track Next", "body": "130-160 words on real next-quarter checkpoints (margin sustainability, working capital, debt trend) neutrally without any buy/sell advice (use \\n\\n)."}}
+      {{"heading": "Style-Matched Human Heading 1", "body": "145-180 words in crisp 2-3 sentence paragraphs (use \\n\\n) with ZERO AI words."}},
+      {{"heading": "Style-Matched Human Heading 2", "body": "145-180 words in crisp 2-3 sentence paragraphs (use \\n\\n) covering valuation, ROE, and debt naturally."}},
+      {{"heading": "Style-Matched Human Heading 3", "body": "125-155 words on next-quarter checkpoints neutrally (use \\n\\n)."}}
     ],
     "faqs": [
       {{"q": "What did {c_clean} report in its latest {exchange} quarterly results?", "a": "Direct 2-sentence factual answer with exact verified ₹ Cr PDF numbers."}},
@@ -2501,22 +2656,22 @@ Return ONLY valid JSON:
     ]
   }}
 }}
-
 Supplementary Extracted Filing Text:
 {source_text[:MAX_TEXT_CHARS]}
 """
     require_vision = (pdf_bytes is not None and pdf_text_len < 400)
-    parsed = call_ai_parsed_json(prompt, pdf_bytes=pdf_bytes, require_pdf_vision=require_vision, temperature=0.45, max_attempts=3, label="EN-DRAFT")
+    parsed = call_ai_parsed_json(prompt, pdf_bytes=pdf_bytes, require_pdf_vision=require_vision, temperature=0.52, max_attempts=3, label="EN-DRAFT")
     if not parsed:
         return None
     return clean_grammar_typos(enforce_english_digits(auto_fix_and_verify_units(parsed, screener_info)), lang_hint="en")
 
 
-def audit_and_fix_english_result(en_bundle, source_text, screener_info, py_failures, exchange="BSE"):
+def audit_and_fix_english_result(en_bundle, source_text, screener_info, py_failures, exchange="BSE", style_id=0):
+    style_cfg = POST_STYLE_PROFILES[int(style_id) % 5]
     alerts = (
         "CRITICAL HARD ERRORS FROM PYTHON GATE (MUST FIX 100%):\n- " + "\n- ".join(py_failures)
         if py_failures else
-        "Automated Python Gate passed 100/100! Perform a ruthless Chief Editor & Human-Voice audit — kill any robotic AI phrasing, verify every ₹ Crore number against the filing, and confirm SEBI neutrality."
+        "Automated Python Gate passed 100/100! Perform a ruthless Chief Editor & Human-Voice audit — kill any robotic AI word, keep the assigned human editorial style intact, verify every ₹ Crore number against the filing, and confirm SEBI neutrality."
     )
     unit_note = ""
     if en_bundle.get("_unit_corrected"):
@@ -2531,14 +2686,15 @@ def audit_and_fix_english_result(en_bundle, source_text, screener_info, py_failu
 You are the Ruthless Chief Editor & Chartered Accountant for 'Market Munafa'.
 Audit and polish this English quarterly results JSON against the Official {exchange} Filing Text and Verified Screener Ratios.
 
+ASSIGNED STYLE TO PRESERVE: {style_cfg['name']} — {style_cfg['en_prompt']}
 {alerts}
 {unit_note}
 
 CHECKLIST:
-1. 0% NUMERIC ERROR AUDIT (₹ CRORES ONLY): Cross-check Revenue (₹{en_bundle['revenue']['curr']} Cr vs prev ₹{en_bundle['revenue']['prev']} Cr, YoY {en_bundle['revenue']['growth']}), EBITDA (₹{en_bundle['gross_profit']['curr']} Cr), PAT (₹{en_bundle['net_profit']['curr']} Cr vs prev ₹{en_bundle['net_profit']['prev']} Cr, YoY {en_bundle['net_profit']['growth']}), Price ({screener_info['price_str']}), P/E ({screener_info['pe_ratio']}), ROE ({screener_info['roe']}), D/E ({screener_info['debt_to_equity']}) everywhere — title, meta description, lead, highlights, sections, and FAQs. Zero tolerance for any unit or calculation error.
-2. ZERO BOT LANGUAGE & ZERO FAKE ATTRIBUTIONS: Delete ALL AI clichés ("in a significant development", "bolsters", "reinforces", "looking ahead", "testament to", "robust balance-sheet footing", "baseline financial parameters", "entails") AND delete any fake attributions ("Market observers note", "Company officials confirmed", "Analysts say"). Keep crisp 2-3 sentence paragraphs (`\\n\\n` between paragraphs), use `-` for missing values, zero guessed headquarters, zero markdown.
-3. META DESCRIPTION & GOOGLE NEWS COMPLIANCE: Confirm `meta_description` is a naturally complete 115-146 char sentence (never cut off on an incomplete word), `seo_title` is 45-76 chars, and ZERO buy/sell advice, price targets, or multibagger claims exist.
-4. HONEST SCORING: Give `"editor_score": 100` AND `"issues_found": []` ONLY when ZERO numeric errors and ZERO AI/bot-sounding lines remain.
+1. 0% NUMERIC ERROR AUDIT (₹ CRORES ONLY): Cross-check Revenue (₹{en_bundle['revenue']['curr']} Cr vs prev ₹{en_bundle['revenue']['prev']} Cr, YoY {en_bundle['revenue']['growth']}), EBITDA (₹{en_bundle['gross_profit']['curr']} Cr), PAT (₹{en_bundle['net_profit']['curr']} Cr vs prev ₹{en_bundle['net_profit']['prev']} Cr, YoY {en_bundle['net_profit']['growth']}), Price ({screener_info['price_str']}), P/E ({screener_info['pe_ratio']}), ROE ({screener_info['roe']}), D/E ({screener_info['debt_to_equity']}) everywhere.
+2. ZERO AI WORDS & ZERO EM-DASHES: Delete EVERY AI word ("robust", "resilient", "stellar", "pivotal", "bolsters", "reinforces", "underscores", "moreover", "furthermore", "additionally", "notably", "crucially", "trajectory", "tailwinds", "showcasing", "demonstrating", "looking ahead", "testament to", "delve") and remove em-dashes (—). Zero fake attributions ("analysts say", "experts note"). Keep crisp 2-3 sentence paragraphs (`\\n\\n`).
+3. GOOGLE DISCOVER CHECK: Confirm `seo_title` (45-75 chars) reads naturally with no robotic `|` pipes, `thumb_headline` is 3-5 words max, `meta_description` is a complete 115-146 char sentence, and ZERO buy/sell advice or price targets exist.
+4. HONEST SCORING: Give `"editor_score": 100` AND `"issues_found": []` ONLY when ZERO numeric errors and ZERO AI-sounding lines remain.
 
 OFFICIAL {exchange} FILING EXCERPT:
 {source_text[:6500]}
@@ -2548,11 +2704,10 @@ CURRENT ENGLISH JSON:
 
 Return ONLY valid JSON containing ALL original keys PLUS `"editor_score"` (int 0-100) and `"issues_found"` (list).
 """
-    parsed = call_ai_parsed_json(prompt, pdf_bytes=None, require_pdf_vision=False, temperature=0.12, max_attempts=3, label="EN-AUDIT")
+    parsed = call_ai_parsed_json(prompt, pdf_bytes=None, require_pdf_vision=False, temperature=0.14, max_attempts=3, label="EN-AUDIT")
     if not parsed:
         return None
     return clean_grammar_typos(enforce_english_digits(auto_fix_and_verify_units(parsed, screener_info)), lang_hint="en")
-
 
 def _get_native_result_rules(lang_code):
     if lang_code == "gu":
@@ -2585,26 +2740,30 @@ def _get_native_result_rules(lang_code):
         "- Use clear human headings and everyday terms: `ఆదాయం`, `నికర లాభం`, `కోట్లు`, `లక్షలు`, `స్టాక్ మార్కెట్`, `త్రైమాసిక ఫలితాలు`."
     )
 
-
-def write_native_result_pack(verified_en, comp_name, lang_code):
+def write_native_result_pack(verified_en, comp_name, lang_code, style_id=0):
     lname = LANG_UI[lang_code]["name"]
-    style, rules = _get_native_result_rules(lang_code)
+    style_desc, rules = _get_native_result_rules(lang_code)
+    st_cfg = POST_STYLE_PROFILES[int(style_id) % 5]
+    native_style_hint = st_cfg["native_prompt"].get(lang_code, st_cfg["en_prompt"])
     extra_keys = (
         ',\n  "gujarati_summary": "3 natural neutral Gujarati sentences for Telegram alert summarizing exact ₹ Cr figures",\n  "gujarati_balance_view": "2 natural neutral Gujarati sentences on Debt-to-Equity, P/E, and ROE factually without investment advice"'
         if lang_code == "gu" else ""
     )
-
     prompt = f"""
-You are a veteran native {lname} stock-market journalist writing in the crisp human newspaper style of {style}.
-Rewrite the verified English quarterly result report, headline, meta description, outlook checkpoints, and FAQs below into 100% fluent, natural, human-written {lname}.
+You are a veteran native {lname} market journalist writing in the everyday human newspaper voice of {style_desc}.
+Rewrite the verified English report below into 100% original, natural, human-written {lname} — NEVER a word-for-word translation.
 
-ZERO-ERROR RULES:
-1. WRITE EVERY SINGLE FIELD (`seo_title`, `meta_description`, `lead`, `highlights`, `hooks`, `outlook_triggers`, `outlook_risks`, EVERY section `heading` & `body`, `fundamental_overview`, and EVERY FAQ `q` & `a`) IN PURE {lname.upper()} SCRIPT.
-2. SOUND 100% HUMAN: Never translate word-for-word. Use crisp 2-3 sentence paragraphs (`\\n\\n` between paragraphs in section `body`).
+ASSIGNED EDITORIAL STYLE FOR THIS POST (MUST FOLLOW IN {lname.upper()}):
+{native_style_hint}
+
+ZERO-AI & DISCOVER RULES:
+1. WRITE EVERY SINGLE FIELD (`seo_title`, `meta_description`, `lead`, `highlights`, `outlook_triggers`, `outlook_risks`, EVERY section `heading` & `body`, `fundamental_overview`, and EVERY FAQ `q` & `a`) IN PURE {lname.upper()} SCRIPT.
+2. SOUND 100% HUMAN & CONVERSATIONAL: Use everyday spoken-journalism {lname}. ZERO robotic connectors, ZERO textbook words, ZERO translated AI idioms, ZERO em-dashes (—). Keep paragraphs crisp (2-3 sentences separated by `\\n\\n`).
 {rules}
-3. 0% NUMERIC ERROR & DIRECT ANSWER-FIRST STYLE: Keep ALL numbers in English digits (`0-9`) and exact ₹ Cr values & YoY % matching English (`Revenue: ₹{verified_en['revenue']['curr']} Cr ({verified_en['revenue']['growth']})`, `EBITDA: ₹{verified_en['gross_profit']['curr']} Cr`, `PAT: ₹{verified_en['net_profit']['curr']} Cr ({verified_en['net_profit']['growth']})`). Put `-` if any data is unavailable. NEVER add fake attributions ("બજારના નિરીક્ષકો", "बाजार पर्यवेक्षकों", "कंपनी के अधिकारियों ने पुष्टि की"). Give direct, crisp answers upfront.
-4. Keep official company name and standard market acronyms in English (`{comp_name}`, `BSE`, `NSE`, `SEBI`, `PAT`, `EBITDA`, `ROE`, `ROCE`, `P/E`, `EPS`, `YoY`).
-5. STRICT SEBI NEUTRALITY: Zero price targets, zero buy/sell tips, zero markdown (`**`, `##`). Escape quotes properly inside JSON strings.
+3. GOOGLE DISCOVER HEADLINE: Write `seo_title` (35-85 chars) like a real {lname} newspaper Discover headline — crisp, factual, starting with {comp_name} and exact ₹ Cr profit/revenue move.
+4. 0% NUMERIC ERROR: Keep ALL digits in English (`0-9`) and exact ₹ Cr values & YoY % matching English (`Revenue: ₹{verified_en['revenue']['curr']} Cr ({verified_en['revenue']['growth']})`, `EBITDA: ₹{verified_en['gross_profit']['curr']} Cr`, `PAT: ₹{verified_en['net_profit']['curr']} Cr ({verified_en['net_profit']['growth']})`).
+5. Keep official company name and market acronyms in English (`{comp_name}`, `BSE`, `NSE`, `SEBI`, `PAT`, `EBITDA`, `ROE`, `ROCE`, `P/E`, `EPS`, `YoY`).
+6. STRICT SEBI NEUTRALITY: Zero price targets, zero buy/sell tips, zero markdown (`**`, `##`).
 
 VERIFIED ENGLISH MASTER REPORT:
 {json.dumps({
@@ -2618,17 +2777,17 @@ VERIFIED ENGLISH MASTER REPORT:
 Return ONLY valid JSON:
 {{
   "pack": {{
-    "seo_title": "Crisp high-CTR {lname} Google News headline (35-88 chars) starting with {comp_name} + exact ₹ Cr result",
-    "meta_description": "Complete 95-148 char {lname} meta summary sentence for Google Search",
-    "lead": "Natural {lname} news lead",
+    "seo_title": "Crisp high-CTR {lname} Google Discover headline (35-85 chars) starting with {comp_name}",
+    "meta_description": "Complete 95-148 char {lname} meta summary sentence",
+    "lead": "Natural {lname} opening matching the assigned style",
     "fundamental_overview": "2 calm factual {lname} sentences summarizing 52W standing & balance sheet",
     "highlights": ["H1", "H2", "H3", "H4"],
     "outlook_triggers": ["Natural {lname} growth driver 1", "Driver 2"],
     "outlook_risks": ["Natural {lname} risk checkpoint 1", "Risk 2"],
     "sections": [
-      {{"heading": "Natural {lname} Heading 1", "body": "Crisp human paragraphs (use \\n\\n)"}},
-      {{"heading": "Natural {lname} Heading 2", "body": "Crisp human paragraphs (use \\n\\n)"}},
-      {{"heading": "Natural {lname} Heading 3", "body": "Crisp human paragraphs (use \\n\\n)"}}
+      {{"heading": "Style-Matched Human {lname} Heading 1", "body": "Crisp human paragraphs (use \\n\\n)"}},
+      {{"heading": "Style-Matched Human {lname} Heading 2", "body": "Crisp human paragraphs (use \\n\\n)"}},
+      {{"heading": "Style-Matched Human {lname} Heading 3", "body": "Crisp human paragraphs (use \\n\\n)"}}
     ],
     "faqs": [
       {{"q": "Natural {lname} Q1?", "a": "A1"}},
@@ -2638,24 +2797,30 @@ Return ONLY valid JSON:
   }}{extra_keys}
 }}
 """
-    parsed = call_ai_parsed_json(prompt, pdf_bytes=None, require_pdf_vision=False, temperature=0.46, max_attempts=3, label=f"{lang_code.upper()}-DRAFT")
+    parsed = call_ai_parsed_json(prompt, pdf_bytes=None, require_pdf_vision=False, temperature=0.52, max_attempts=3, label=f"{lang_code.upper()}-DRAFT")
     return clean_grammar_typos(enforce_english_digits(parsed), lang_hint=lang_code) if parsed else None
 
 
-def audit_and_fix_native_result(pack_obj, lang_code, verified_en, py_failures):
+def audit_and_fix_native_result(pack_obj, lang_code, verified_en, py_failures, style_id=0):
     lname = LANG_UI[lang_code]["name"]
     style, rules = _get_native_result_rules(lang_code)
+    st_cfg = POST_STYLE_PROFILES[int(style_id) % 5]
+    native_style_hint = st_cfg["native_prompt"].get(lang_code, st_cfg["en_prompt"])
     alerts = (
         "CRITICAL ERRORS TO FIX 100%:\n- " + "\n- ".join(py_failures)
         if py_failures else
-        f"Python Gate passed 100/100! Now perform a ruthless native {lname} Chief Editor check ({style}) — eliminate any machine-translated phrasing, typos, or mixed scripts."
+        f"Python Gate passed 100/100! Now perform a ruthless native {lname} Chief Editor check ({style}) — kill ANY AI-sounding words, literal translations, em-dashes, typos, or mixed scripts."
     )
     prompt = f"""
 You are the Ruthless Native {lname} Chief Editor of 'Market Munafa'.
-Audit and polish this {lname} quarterly result JSON so it reads 100% HUMAN-WRITTEN and matches every exact ₹ Cr figure in the Verified English Master.
+Audit and polish this {lname} quarterly result JSON so it reads 100% HUMAN-WRITTEN with ZERO AI phrasing and matches every exact ₹ Cr figure in the Verified English Master.
+
+ASSIGNED EDITORIAL STYLE TO KEEP:
+{native_style_hint}
+
 {alerts}
 {rules}
-Give `"editor_score": 100` AND `"issues_found": []` ONLY when ZERO errors and ZERO unnatural sentences remain.
+Give `"editor_score": 100` AND `"issues_found": []` ONLY when ZERO errors and ZERO AI/robotic sentences remain.
 
 VERIFIED ₹ CRORE FIGURES:
 Revenue: ₹{verified_en['revenue']['curr']} Cr (Prev: ₹{verified_en['revenue']['prev']} Cr, YoY: {verified_en['revenue']['growth']})
@@ -2667,46 +2832,41 @@ CURRENT {lname.upper()} PACK:
 
 Return ONLY valid JSON containing all keys of `pack` PLUS `"editor_score"` (int 0-100) and `"issues_found"` (list).
 """
-    parsed = call_ai_parsed_json(prompt, pdf_bytes=None, require_pdf_vision=False, temperature=0.12, max_attempts=3, label=f"{lang_code.upper()}-AUDIT")
+    parsed = call_ai_parsed_json(prompt, pdf_bytes=None, require_pdf_vision=False, temperature=0.14, max_attempts=3, label=f"{lang_code.upper()}-AUDIT")
     return clean_grammar_typos(enforce_english_digits(parsed), lang_hint=lang_code) if parsed else None
 
 
-def generate_and_verify_english_result_200(item_id, company_title, scrip_code, source_text, pdf_bytes, screener_info, pdf_text_len, exchange="BSE"):
-    """
-    Google Trends ચેક કરીને, ઓફિશિયલ PDF અને Screener ડેટા પરથી 200/200 અંગ્રેજી રિઝલ્ટ રિપોર્ટ બનાવે છે.
-    Return: (status, verified_en_or_None) જ્યાં status in ('ok', 'skip_stock', 'failed').
-    """
+def generate_and_verify_english_result_200(
+    item_id, company_title, scrip_code, source_text, pdf_bytes, screener_info, pdf_text_len,
+    exchange="BSE", style_id=0
+):
     c_for_trends = screener_info.get("screener_company_name") or company_title
     prelim_qtr = extract_quarter_period_from_text(f"{company_title} {source_text[:1500]}")
     trending_queries = fetch_live_result_trending_queries(c_for_trends, company_title.split("-")[0].strip(), prelim_qtr)
     if trending_queries:
         log.info("📈 Google Trends / Search Queries recovered (%d): %s", len(trending_queries), ", ".join(trending_queries[:4]))
-
-    log.info("✍️ [EN] Reading official %s PDF & drafting organic human English report for %s...", exchange, company_title)
+    log.info("✍️ [EN | Style #%d] Reading official %s PDF & drafting human English report for %s...", style_id + 1, exchange, company_title)
     en_bundle = step1_draft_organic_english(
         company_title, scrip_code, source_text, pdf_bytes, screener_info, pdf_text_len,
-        item_id=item_id, exchange=exchange, trending_queries=trending_queries
+        item_id=item_id, exchange=exchange, trending_queries=trending_queries, style_id=style_id
     )
     if not en_bundle or en_bundle.get("pdf_table_verified") is False or en_bundle.get("skip_stock") is True:
         log.info("Skipping stock (weak result / unverified PDF table): %s", company_title)
         return "skip_stock", None
-
     r_curr = to_float((en_bundle.get("revenue") or {}).get("curr"))
     np_curr = to_float((en_bundle.get("net_profit") or {}).get("curr"))
     curr_p = str(en_bundle.get("curr_period_label", ""))
     if (r_curr == 0 and np_curr == 0) or is_stale_result_period(curr_p):
         log.warning("Skipping result due to stale period (%s) or zero figures: %s", curr_p, company_title)
         return "skip_stock", None
-
     already_scr, scr_reason = is_quarter_already_on_screener(curr_p, screener_info)
     if already_scr:
         log.info("⏭️ Skipping '%s' — Screener Quarter Guard: %s", company_title, scr_reason)
         return "skip_stock", None
-
     time.sleep(1.5)
     for rnd in range(1, MAX_AUDIT_FIX_ROUNDS + 1):
         _, pre_fails = run_hard_python_gate_en(en_bundle, source_text, screener_info)
-        audited = audit_and_fix_english_result(en_bundle, source_text, screener_info, pre_fails, exchange=exchange)
+        audited = audit_and_fix_english_result(en_bundle, source_text, screener_info, pre_fails, exchange=exchange, style_id=style_id)
         if not audited:
             time.sleep(2)
             continue
@@ -2723,26 +2883,23 @@ def generate_and_verify_english_result_200(item_id, company_title, scrip_code, s
             return "ok", verified_en
         en_bundle = {k: v for k, v in audited.items() if k not in ("editor_score", "issues_found")}
         time.sleep(1.8)
-
     log.warning("❌ [EN] Rejected '%s': did not pass 200/200 gate.", company_title)
     return "failed", None
 
 
-def generate_and_verify_native_result_200(verified_en, comp_name, lc, screener_info):
-    """એક જ ભારતીય ભાષા (GU/HI/TA/TE) માટે 200/200 વેરિફાઇડ રિઝલ્ટ પેક બનાવે છે."""
-    log.info("✍️ [%s] Writing native %s results report for %s...", lc.upper(), LANG_UI[lc]["name"], comp_name)
-    res = write_native_result_pack(verified_en, comp_name, lc)
+def generate_and_verify_native_result_200(verified_en, comp_name, lc, screener_info, style_id=0):
+    log.info("✍️ [%s | Style #%d] Writing native %s results report for %s...", lc.upper(), style_id + 1, LANG_UI[lc]["name"], comp_name)
+    res = write_native_result_pack(verified_en, comp_name, lc, style_id=style_id)
     if not res or not res.get("pack"):
         log.warning("❌ [%s] Native draft failed for %s.", lc.upper(), comp_name)
         return None, "", ""
-
     gu_summary = str(res.get("gujarati_summary") or "").strip() if lc == "gu" else ""
     gu_balance = str(res.get("gujarati_balance_view") or "").strip() if lc == "gu" else ""
     cur_pack = res["pack"]
     time.sleep(1.2)
     for rnd in range(1, MAX_AUDIT_FIX_ROUNDS + 1):
         _, pre_fails = run_hard_python_gate_native(cur_pack, lc, verified_en, screener_info)
-        audited = audit_and_fix_native_result(cur_pack, lc, verified_en, pre_fails)
+        audited = audit_and_fix_native_result(cur_pack, lc, verified_en, pre_fails, style_id=style_id)
         if not audited:
             time.sleep(2)
             continue
@@ -2759,10 +2916,8 @@ def generate_and_verify_native_result_200(verified_en, comp_name, lc, screener_i
             return verified_native, gu_summary, gu_balance
         cur_pack = {k: v for k, v in audited.items() if k not in ("editor_score", "issues_found")}
         time.sleep(1.5)
-
     log.warning("❌ [%s] Rejected '%s': did not pass 200/200 gate — continuing to next language!", lc.upper(), comp_name)
     return None, "", ""
-
 
 # ==========================================
 # 9. CHARTS & STANDALONE 5-LANGUAGE HTML BUILDER
@@ -2902,23 +3057,23 @@ def _paragraphs_html(body_text):
         for ch in chunks
     )
 
-
 def build_single_lang_result_html(
     lang_code, data, pack, screener_info, analytics, source_url, related_posts,
-    yoy_chart_url, quarter_chart_url, ist_now, comp_key="", scrip_key="", file_key="", scrip_code="", exchange="BSE",
-    available_langs=None
+    yoy_chart_url, quarter_chart_url, ist_now, comp_key="", scrip_key="", file_key="",
+    scrip_code="", exchange="BSE", available_langs=None, style_id=0
 ):
     ui = LANG_UI[lang_code]
+    st_cfg = POST_STYLE_PROFILES[int(style_id) % 5]
+    accent_col = st_cfg["accent"]
+
     comp_name_raw = html.unescape(str(data.get("company_short_name", "Company"))).strip()
     comp_name = html.escape(comp_name_raw)
     res_date = html.escape(str(data.get("result_date", ist_now.strftime("%B %d, %Y"))))
     ist_time_str = ist_now.strftime("%B %d, %Y, %I:%M %p IST")
     iso_time = ist_now.isoformat(timespec="seconds")
-
     price_disp = html.escape(str(data.get("price_display", screener_info["price_str"])))
     curr_lbl = html.escape(shorten_period_label(data.get("curr_period_label", "Sep 2026")))
     prev_lbl = html.escape(shorten_period_label(data.get("prev_period_label", "Sep 2025")))
-
     mkt_cap = html.escape(str(screener_info["market_cap"]))
     cap_label = html.escape(str(screener_info.get("cap_label", "Listed")))
     pe_ratio = html.escape(str(screener_info["pe_ratio"]))
@@ -2936,7 +3091,6 @@ def build_single_lang_result_html(
     dist_high = html.escape(str(screener_info.get("dist_from_high", "-")))
     dist_low = html.escape(str(screener_info.get("dist_from_low", "-")))
     fund_overview = html.escape(str(pack.get("fundamental_overview") or f"{data.get('market_position_note', '')} {data.get('fundamental_impact_note', '')}".strip()))
-
     uid = hashlib.md5(f"{comp_name_raw}|{res_date}|{scrip_code}|{lang_code}".encode("utf-8")).hexdigest()[:8]
     hero_placeholder = "__MM_THUMB_URL__"
 
@@ -2986,102 +3140,130 @@ def build_single_lang_result_html(
         }})();
       </script>"""
 
+    lead_txt = html.escape(str(pack.get("lead", "")))
+    if st_cfg["lead_style"] == "editorial_plain":
+        lead_html = f'<p style="font-size:17px; line-height:1.9; color:#0f172a; font-weight:500; margin:0 0 20px 0;">{lead_txt}</p>'
+    elif st_cfg["lead_style"] == "left_bar":
+        lead_html = f'<blockquote style="margin:0 0 20px 0; padding:12px 16px; border-left:4px solid {accent_col}; background:#fffbeb; color:#0f172a; font-size:16px; line-height:1.85; border-radius:0 8px 8px 0;">{lead_txt}</blockquote>'
+    elif st_cfg["lead_style"] == "soft_tint":
+        lead_html = f'<div style="background:#eef2ff; border:1px solid #c7d2fe; border-radius:10px; padding:15px 18px; margin-bottom:20px; font-size:16px; line-height:1.85; color:#0f172a;"><strong>{html.escape(ui["summary_lbl"])}:</strong> {lead_txt}</div>'
+    elif st_cfg["lead_style"] == "minimal_top":
+        lead_html = f'<p style="font-size:16px; line-height:1.85; color:#1e293b; border-top:2px solid {accent_col}; border-bottom:1px solid #e2e8f0; padding:14px 2px; margin:0 0 20px 0;">{lead_txt}</p>'
+    else:
+        lead_html = f'<p style="font-size:16px; line-height:1.85; color:#0f172a; background:#f8fafc; padding:15px 18px; border-radius:8px; border:1px solid #e2e8f0; border-left:4px solid {accent_col}; margin-bottom:18px;"><strong>{html.escape(ui["summary_lbl"])}:</strong> {lead_txt}</p>'
+
+    high_li = "".join(f"<li style='margin-bottom:8px; color:#1e293b; line-height:1.7;'>{html.escape(str(k))}</li>" for k in (pack.get("highlights") or []) if k)
+    highlights_html = f"""
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-top:3px solid {accent_col}; border-radius:8px; padding:15px 18px; margin-bottom:22px;">
+      <h2 style="margin:0 0 10px 0; font-size:17.5px; font-weight:800; color:#0f172a;">{html.escape(ui['highlights_lbl'])}</h2>
+      <ul style="margin:0; padding-left:20px; font-size:15px;">{high_li}</ul>
+    </div>
+    """
+
     res_title = ui["res_card_title"].format(comp=comp_name_raw, qtr=str(data.get("quarter_label", "Quarterly")), ex=exchange, rtype=str(data.get("result_type", "Consolidated")))
     result_card = f"""
-    <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 24px; box-sizing: border-box;">
-      <h2 style="margin: 0 0 8px 0; font-size: 18px; color: #0f172a; border-left:4px solid #0f766e; padding-left:10px;">{html.escape(res_title)}</h2>
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; color: #64748b; font-size: 12.5px; margin-bottom: 10px;">
+    <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:14px; margin-bottom:22px; box-sizing:border-box;">
+      <h2 style="margin:0 0 8px 0; font-size:18px; color:#0f172a; border-left:4px solid {accent_col}; padding-left:10px;">{html.escape(res_title)}</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; color:#64748b; font-size:12.5px; margin-bottom:10px;">
         <span>{res_date} | {html.escape(ui['price_lbl'])}: <strong style="color:#0f172a;">{price_disp}</strong></span>
         <span>{html.escape(ui['unit_lbl'])}</span>
       </div>
-      <table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12.5px; text-align: right;">
+      <table style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:12.5px; text-align:right;">
         <thead>
-          <tr style="border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; color: #0f172a; font-weight: 700; background: #f8fafc;">
-            <th style="text-align: left; padding: 8px 4px; width: 28%;">{html.escape(ui['th_res'][0])}</th>
-            <th style="padding: 8px 4px; width: 24%;">{curr_lbl}</th>
-            <th style="padding: 8px 4px; width: 24%;">{prev_lbl}</th>
-            <th style="padding: 8px 4px; width: 24%;">{html.escape(ui['th_res'][1])}</th>
+          <tr style="border-top:1px solid #cbd5e1; border-bottom:1px solid #cbd5e1; color:#0f172a; font-weight:700; background:#f8fafc;">
+            <th style="text-align:left; padding:8px 4px; width:28%;">{html.escape(ui['th_res'][0])}</th>
+            <th style="padding:8px 4px; width:24%;">{curr_lbl}</th>
+            <th style="padding:8px 4px; width:24%;">{prev_lbl}</th>
+            <th style="padding:8px 4px; width:24%;">{html.escape(ui['th_res'][1])}</th>
           </tr>
         </thead>
         <tbody>
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="text-align: left; padding: 9px 4px; color: #1e293b; font-weight: 700;">{html.escape(ui['row_rev'])}</td>
-            <td style="padding: 9px 4px; font-weight: 700; color: #0f172a;">₹{html.escape(str(rev.get('curr', '0')))}</td>
-            <td style="padding: 9px 4px; color: #64748b;">₹{html.escape(str(rev.get('prev', '0')))}</td>
-            <td style="padding: 9px 4px; font-weight: 700; color: {growth_color(rev.get('growth', ''))};">{html.escape(str(rev.get('growth', 'N/A')))}</td>
+          <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="text-align:left; padding:9px 4px; color:#1e293b; font-weight:700;">{html.escape(ui['row_rev'])}</td>
+            <td style="padding:9px 4px; font-weight:700; color:#0f172a;">₹{html.escape(str(rev.get('curr', '0')))}</td>
+            <td style="padding:9px 4px; color:#64748b;">₹{html.escape(str(rev.get('prev', '0')))}</td>
+            <td style="padding:9px 4px; font-weight:700; color:{growth_color(rev.get('growth', ''))};">{html.escape(str(rev.get('growth', 'N/A')))}</td>
           </tr>
-          <tr style="border-bottom: 1px solid #e2e8f0; background:#f8fafc;">
-            <td style="text-align: left; padding: 9px 4px; color: #1e293b; font-weight: 700;">{html.escape(ui['row_ebitda'])}</td>
-            <td style="padding: 9px 4px; font-weight: 700; color: #0f172a;">₹{html.escape(str(gp.get('curr', '0')))}</td>
-            <td style="padding: 9px 4px; color: #64748b;">₹{html.escape(str(gp.get('prev', '0')))}</td>
-            <td style="padding: 9px 4px; font-weight: 700; color: {growth_color(gp.get('growth', ''))};">{html.escape(str(gp.get('growth', 'N/A')))}</td>
+          <tr style="border-bottom:1px solid #e2e8f0; background:#f8fafc;">
+            <td style="text-align:left; padding:9px 4px; color:#1e293b; font-weight:700;">{html.escape(ui['row_ebitda'])}</td>
+            <td style="padding:9px 4px; font-weight:700; color:#0f172a;">₹{html.escape(str(gp.get('curr', '0')))}</td>
+            <td style="padding:9px 4px; color:#64748b;">₹{html.escape(str(gp.get('prev', '0')))}</td>
+            <td style="padding:9px 4px; font-weight:700; color:{growth_color(gp.get('growth', ''))};">{html.escape(str(gp.get('growth', 'N/A')))}</td>
           </tr>
           <tr>
-            <td style="text-align: left; padding: 9px 4px; color: #1e293b; font-weight: 700;">{html.escape(ui['row_pat'])}</td>
-            <td style="padding: 9px 4px; font-weight: 700; color: #0f172a;">₹{html.escape(str(np_d.get('curr', '0')))}</td>
-            <td style="padding: 9px 4px; color: #64748b;">₹{html.escape(str(np_d.get('prev', '0')))}</td>
-            <td style="padding: 9px 4px; font-weight: 700; color: {growth_color(np_d.get('growth', ''))};">{html.escape(str(np_d.get('growth', 'N/A')))}</td>
+            <td style="text-align:left; padding:9px 4px; color:#1e293b; font-weight:700;">{html.escape(ui['row_pat'])}</td>
+            <td style="padding:9px 4px; font-weight:700; color:#0f172a;">₹{html.escape(str(np_d.get('curr', '0')))}</td>
+            <td style="padding:9px 4px; color:#64748b;">₹{html.escape(str(np_d.get('prev', '0')))}</td>
+            <td style="padding:9px 4px; font-weight:700; color:{growth_color(np_d.get('growth', ''))};">{html.escape(str(np_d.get('growth', 'N/A')))}</td>
           </tr>
         </tbody>
       </table>
     </div>
+    """
 
-    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 22px; text-align: center;">
-      <h3 style="margin: 0 0 12px 0; font-size: 16.5px; color: #0f172a;">{html.escape(ui['yoy_chart'].format(comp=comp_name_raw))}</h3>
-      <img src="{yoy_chart_url}" alt="{comp_name} Quarterly Results YoY Chart" width="750" height="420" loading="lazy" style="max-width: 100%; height: auto; border-radius: 8px;" />
+    yoy_chart_html = f"""
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:16px; margin-bottom:22px; text-align:center;">
+      <h3 style="margin:0 0 12px 0; font-size:16.5px; color:#0f172a;">{html.escape(ui['yoy_chart'].format(comp=comp_name_raw))}</h3>
+      <img src="{yoy_chart_url}" alt="{comp_name} Quarterly Results YoY Chart" width="750" height="420" loading="lazy" style="max-width:100%; height:auto; border-radius:8px;" />
     </div>
-    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 22px; text-align: center;">
-      <h3 style="margin: 0 0 12px 0; font-size: 16.5px; color: #0f172a;">{html.escape(ui['qtr_chart'].format(comp=comp_name_raw))}</h3>
-      <img src="{quarter_chart_url}" alt="{comp_name} Multi-Quarter Profit Trend" width="750" height="420" loading="lazy" style="max-width: 100%; height: auto; border-radius: 8px;" />
+    """
+
+    qtr_chart_html = f"""
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:16px; margin-bottom:22px; text-align:center;">
+      <h3 style="margin:0 0 12px 0; font-size:16.5px; color:#0f172a;">{html.escape(ui['qtr_chart'].format(comp=comp_name_raw))}</h3>
+      <img src="{quarter_chart_url}" alt="{comp_name} Multi-Quarter Profit Trend" width="750" height="420" loading="lazy" style="max-width:100%; height:auto; border-radius:8px;" />
     </div>
     """
 
     vc = ui["val_cells"]
     fundamentals_card = f"""
-    <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; margin-bottom: 24px; box-sizing: border-box;">
-      <h2 style="margin: 0 0 12px 0; font-size: 18px; color: #0f172a; border-left:4px solid #1d4ed8; padding-left:10px;">{html.escape(ui['val_title'].format(comp=comp_name_raw))}</h2>
-      <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+    <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:16px; margin-bottom:22px; box-sizing:border-box;">
+      <h2 style="margin:0 0 12px 0; font-size:18px; color:#0f172a; border-left:4px solid {accent_col}; padding-left:10px;">{html.escape(ui['val_title'].format(comp=comp_name_raw))}</h2>
+      <table style="width:100%; border-collapse:collapse; font-size:13px;">
         <tbody>
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 8px 5px; color: #64748b;">{html.escape(vc[0])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 700; color: #0f172a;">{price_disp}</td>
-            <td style="padding: 8px 5px; color: #64748b; border-left: 1px solid #e2e8f0;">{html.escape(vc[1])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{high_52w} / {low_52w}</td>
+          <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:8px 5px; color:#64748b;">{html.escape(vc[0])}</td><td style="padding:8px 5px; text-align:right; font-weight:700; color:#0f172a;">{price_disp}</td>
+            <td style="padding:8px 5px; color:#64748b; border-left:1px solid #e2e8f0;">{html.escape(vc[1])}</td><td style="padding:8px 5px; text-align:right; font-weight:600; color:#0f172a;">{high_52w} / {low_52w}</td>
           </tr>
-          <tr style="border-bottom: 1px solid #e2e8f0; background:#f8fafc;">
-            <td style="padding: 8px 5px; color: #64748b;">{html.escape(vc[2])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{dist_high}</td>
-            <td style="padding: 8px 5px; color: #64748b; border-left: 1px solid #e2e8f0;">{html.escape(vc[3])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f766e;">{dist_low}</td>
+          <tr style="border-bottom:1px solid #e2e8f0; background:#f8fafc;">
+            <td style="padding:8px 5px; color:#64748b;">{html.escape(vc[2])}</td><td style="padding:8px 5px; text-align:right; font-weight:600; color:#0f172a;">{dist_high}</td>
+            <td style="padding:8px 5px; color:#64748b; border-left:1px solid #e2e8f0;">{html.escape(vc[3])}</td><td style="padding:8px 5px; text-align:right; font-weight:600; color:#0f766e;">{dist_low}</td>
           </tr>
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 8px 5px; color: #64748b;">{html.escape(vc[4])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{mkt_cap} ({cap_label})</td>
-            <td style="padding: 8px 5px; color: #64748b; border-left: 1px solid #e2e8f0;">{html.escape(vc[5])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{roe}</td>
+          <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:8px 5px; color:#64748b;">{html.escape(vc[4])}</td><td style="padding:8px 5px; text-align:right; font-weight:600; color:#0f172a;">{mkt_cap} ({cap_label})</td>
+            <td style="padding:8px 5px; color:#64748b; border-left:1px solid #e2e8f0;">{html.escape(vc[5])}</td><td style="padding:8px 5px; text-align:right; font-weight:600; color:#0f172a;">{roe}</td>
           </tr>
-          <tr style="border-bottom: 1px solid #e2e8f0; background:#f8fafc;">
-            <td style="padding: 8px 5px; color: #64748b;">{html.escape(vc[6])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{pe_ratio}</td>
-            <td style="padding: 8px 5px; color: #64748b; border-left: 1px solid #e2e8f0;">{html.escape(vc[7])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{ind_pe}</td>
+          <tr style="border-bottom:1px solid #e2e8f0; background:#f8fafc;">
+            <td style="padding:8px 5px; color:#64748b;">{html.escape(vc[6])}</td><td style="padding:8px 5px; text-align:right; font-weight:600; color:#0f172a;">{pe_ratio}</td>
+            <td style="padding:8px 5px; color:#64748b; border-left:1px solid #e2e8f0;">{html.escape(vc[7])}</td><td style="padding:8px 5px; text-align:right; font-weight:600; color:#0f172a;">{ind_pe}</td>
           </tr>
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 8px 5px; color: #64748b;">{html.escape(vc[8])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{eps}</td>
-            <td style="padding: 8px 5px; color: #64748b; border-left: 1px solid #e2e8f0;">{html.escape(vc[9])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{book_value} ({pb_ratio}x)</td>
+          <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:8px 5px; color:#64748b;">{html.escape(vc[8])}</td><td style="padding:8px 5px; text-align:right; font-weight:600; color:#0f172a;">{eps}</td>
+            <td style="padding:8px 5px; color:#64748b; border-left:1px solid #e2e8f0;">{html.escape(vc[9])}</td><td style="padding:8px 5px; text-align:right; font-weight:600; color:#0f172a;">{book_value} ({pb_ratio}x)</td>
           </tr>
           <tr style="background:#f8fafc;">
-            <td style="padding: 8px 5px; color: #64748b;">{html.escape(vc[10])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{de_ratio} ({total_debt})</td>
-            <td style="padding: 8px 5px; color: #64748b; border-left: 1px solid #e2e8f0;">{html.escape(vc[11])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{div_yield} (₹{face_val})</td>
+            <td style="padding:8px 5px; color:#64748b;">{html.escape(vc[10])}</td><td style="padding:8px 5px; text-align:right; font-weight:600; color:#0f172a;">{de_ratio} ({total_debt})</td>
+            <td style="padding:8px 5px; color:#64748b; border-left:1px solid #e2e8f0;">{html.escape(vc[11])}</td><td style="padding:8px 5px; text-align:right; font-weight:600; color:#0f172a;">{div_yield} (₹{face_val})</td>
           </tr>
         </tbody>
       </table>
-      <p style="margin: 11px 0 0 0; font-size: 14px; color: #334155; line-height:1.65;"><strong>{html.escape(ui['fund_lbl'])}:</strong> {fund_overview}</p>
+      <p style="margin:11px 0 0 0; font-size:14px; color:#334155; line-height:1.65;"><strong>{html.escape(ui['fund_lbl'])}:</strong> {fund_overview}</p>
     </div>
     """
 
-    high_li = "".join(f"<li style='margin-bottom:8px; color:#1e293b; line-height:1.7;'>{html.escape(str(k))}</li>" for k in (pack.get("highlights") or []) if k)
+    secs_raw = [s for s in (pack.get("sections") or []) if s.get("body")]
+    def _render_sec(s):
+        return (
+            f"<section style='margin:22px 0;'>"
+            f"<h2 style='font-size:19px; font-weight:800; color:#0f172a; margin:0 0 10px 0; border-left:4px solid {accent_col}; padding-left:10px; line-height:1.4;'>{html.escape(str(s.get('heading', '')))}</h2>"
+            f"{_paragraphs_html(s.get('body', ''))}"
+            f"</section>"
+        )
+    sec0_html = _render_sec(secs_raw[0]) if len(secs_raw) > 0 else ""
+    sec1_html = _render_sec(secs_raw[1]) if len(secs_raw) > 1 else ""
+    sec2_html = "".join(_render_sec(s) for s in secs_raw[2:]) if len(secs_raw) > 2 else ""
 
-    sec_html = "".join(
-        f"<h2 style='font-size:19px; font-weight:800; color:#0f172a; margin:24px 0 10px 0; border-left:4px solid #1d4ed8; padding-left:10px; line-height:1.4;'>{html.escape(str(s.get('heading', '')))}</h2>"
-        f"{_paragraphs_html(s.get('body', ''))}"
-        for s in (pack.get("sections") or []) if s.get("body")
-    )
-
-    faq_cards = ""
-    faq_schema_entities = []
+    faq_cards, faq_schema_entities = "", []
     for f_item in (pack.get("faqs") or []):
         q_raw, a_raw = str(f_item.get("q", "")).strip(), str(f_item.get("a", "")).strip()
         if q_raw and a_raw:
@@ -3097,8 +3279,29 @@ def build_single_lang_result_html(
                 "name": html.unescape(q_clean),
                 "acceptedAnswer": {"@type": "Answer", "text": html.unescape(a_raw)},
             })
+    faqs_html = f"""
+    <div style="margin:24px 0;">
+      <h2 style="font-size:19px; font-weight:800; color:#0f172a; margin-bottom:12px; border-left:4px solid {accent_col}; padding-left:10px;">{html.escape(ui['faq_prefix'])} ({comp_name})</h2>
+      {faq_cards}
+    </div>
+    """
 
     outlook_html = render_sebi_safe_result_outlook_box(analytics, pack, lang_code, comp_name_raw)
+
+    blocks_map = {
+        "lead": lead_html,
+        "highlights": highlights_html,
+        "result_card": result_card,
+        "yoy_chart": yoy_chart_html,
+        "qtr_chart": qtr_chart_html,
+        "fundamentals": fundamentals_card,
+        "outlook": outlook_html,
+        "sec0": sec0_html,
+        "sec1": sec1_html,
+        "sec2": sec2_html,
+        "faqs": faqs_html,
+    }
+    ordered_content_html = "\n".join(blocks_map[k] for k in st_cfg["layout"] if blocks_map.get(k))
 
     related_li = ""
     for rp in (related_posts or [])[:3]:
@@ -3112,9 +3315,9 @@ def build_single_lang_result_html(
             related_li += f"<li style='margin-bottom:7px;'><a href='{html.escape(rp_url, quote=True)}' style='color:#1d4ed8; font-weight:600; text-decoration:none;'>{html.escape(rp_ttl)}</a></li>"
 
     internal_links_html = f"""
-    <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px 18px; margin: 22px 0; font-size: 14.5px; color: #0f172a;">
+    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:15px 18px; margin:22px 0; font-size:14.5px; color:#0f172a;">
       <strong>{html.escape(ui['also_read'])}</strong>
-      <ul style="margin: 8px 0 0 0; padding-left: 20px; line-height: 1.75;">
+      <ul style="margin:8px 0 0 0; padding-left:20px; line-height:1.75;">
         {related_li}
         <li style="margin-bottom:6px;"><a href="{SITE_BASE_URL}/results" style="color:#0f766e; font-weight:700; text-decoration:none;">{html.escape(ui['res_dash'])}</a></li>
         <li style="margin-bottom:6px;"><a href="{SITE_BASE_URL}/orders" style="color:#1d4ed8; font-weight:700; text-decoration:none;">{html.escape(ui['ord_dash'])}</a></li>
@@ -3135,6 +3338,7 @@ def build_single_lang_result_html(
         {
             "@context": "https://schema.org",
             "@type": "NewsArticle",
+            "mainEntityOfPage": {"@type": "WebPage", "@id": f"__MM_URL_{lang_code.upper()}__"},
             "headline": headline_clean,
             "description": meta_desc_clean,
             "articleSection": "Indian Stock Market",
@@ -3142,7 +3346,12 @@ def build_single_lang_result_html(
             "isAccessibleForFree": True,
             "datePublished": iso_time,
             "dateModified": iso_time,
-            "image": [hero_placeholder],
+            "image": [{
+                "@type": "ImageObject",
+                "url": hero_placeholder,
+                "width": 1280,
+                "height": 720,
+            }],
             "author": {
                 "@type": "Person",
                 "name": AUTHOR_NAME,
@@ -3162,55 +3371,32 @@ def build_single_lang_result_html(
 
     ex_code = f"{exchange}: {html.escape(str(scrip_code))}" if scrip_code else f"{exchange} Listed"
     esc_hl_attr = html.escape(headline_clean, quote=True)
-    meta_comment = f"<!-- MM_META:type=result|lang={lang_code}|comp_key={comp_key}|scrip={scrip_key}|file={file_key}|comp_name={comp_name} -->"
+    meta_comment = f"<!-- MM_META:type=result|lang={lang_code}|style={int(style_id)%5}|comp_key={comp_key}|scrip={scrip_key}|file={file_key}|comp_name={comp_name} -->"
 
     html_body = f"""
     {meta_comment}
     <script type="application/ld+json">{json.dumps(schema_bundle, ensure_ascii=False)}</script>
-    <article id="mm-post-{uid}" style="font-family: {ui['font_css']}; max-width: 820px; margin: 0 auto; color: #1e293b; line-height: 1.85; box-sizing: border-box;">
-      <figure style="margin: 0 0 18px 0; text-align: center;">
-        <img src="{hero_placeholder}" alt="{esc_hl_attr}" title="{esc_hl_attr}" width="1280" height="720" loading="eager" fetchpriority="high" style="width: 100%; height: auto; border-radius: 12px; box-shadow: 0 4px 16px rgba(15,23,42,0.12);" />
-        <figcaption style="font-size: 12.5px; color: #64748b; margin-top: 6px;">{comp_name} ({ex_code}) | {cap_label} | Market Munafa</figcaption>
+    <article id="mm-post-{uid}" style="font-family:{ui['font_css']}; max-width:820px; margin:0 auto; color:#1e293b; line-height:1.85; box-sizing:border-box;">
+      <figure style="margin:0 0 18px 0; text-align:center;">
+        <img src="{hero_placeholder}" alt="{esc_hl_attr}" title="{esc_hl_attr}" width="1280" height="720" loading="eager" fetchpriority="high" style="width:100%; height:auto; border-radius:12px; box-shadow:0 4px 16px rgba(15,23,42,0.12);" />
+        <figcaption style="font-size:12.5px; color:#64748b; margin-top:6px;">{comp_name} ({ex_code}) | {cap_label} | Market Munafa</figcaption>
       </figure>
-
-      <div style="font-size: 13px; color: #64748b; text-align: center; margin-bottom: 14px;">
+      <div style="font-size:13px; color:#64748b; text-align:center; margin-bottom:14px;">
         {html.escape(ui['updated_lbl'])}: <time datetime="{iso_time}">{ist_time_str}</time> &nbsp;|&nbsp; {html.escape(ui['by_lbl'])} {html.escape(AUTHOR_NAME)} (Market Munafa Desk)
       </div>
-
       <nav class="mm-langbar" aria-label="Language Switcher" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center; background:#f8fafc; padding:12px 14px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:18px;">
         {"".join(lang_links)}
       </nav>{pending_notice_html}
-
-      <p style="font-size: 16px; line-height: 1.85; color: #0f172a; background: #f8fafc; padding: 15px 18px; border-radius: 8px; border: 1px solid #e2e8f0; border-left: 4px solid #1d4ed8; margin-bottom: 18px;">
-        <strong>{html.escape(ui['summary_lbl'])}:</strong> {html.escape(str(pack.get('lead', '')))}
-      </p>
-
-      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #0f766e; border-radius: 8px; padding: 15px 18px; margin-bottom: 20px;">
-        <h2 style="margin: 0 0 10px 0; font-size: 18px; font-weight: 800; color: #0f172a;">{html.escape(ui['highlights_lbl'])}</h2>
-        <ul style="margin: 0; padding-left: 20px; font-size: 15px;">{high_li}</ul>
-      </div>
-
-      {result_card}
-      {fundamentals_card}
-      {outlook_html}
-      {sec_html}
-
-      <div style="margin: 24px 0;">
-        <h2 style="font-size: 19px; font-weight: 800; color: #0f172a; margin-bottom: 12px; border-left:4px solid #0f766e; padding-left:10px;">{html.escape(ui['faq_prefix'])} ({comp_name})</h2>
-        {faq_cards}
-      </div>
-
+      {ordered_content_html}
       {internal_links_html}
       {source_link_html}
-
-      <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 22px 0;" />
-      <p style="font-size: 12.5px; color: #64748b; line-height: 1.6;">
+      <hr style="border:none; border-top:1px solid #e2e8f0; margin:22px 0;" />
+      <p style="font-size:12.5px; color:#64748b; line-height:1.6;">
         <strong>{html.escape(ui['disclaimer_lbl'])}:</strong> {html.escape(ui['disclaimer_txt'].format(ex=exchange))}
       </p>
     </article>
     """
     return html_body, meta_desc_clean
-
 
 def run_final_pre_publish_html_gate(lang_payloads):
     errors = []
@@ -3377,7 +3563,6 @@ def _make_result_post_slug(comp_short, curr_period_label, item_id):
         base = "quarterly-results"
     return f"{base}-{str(item_id)[:6]}"
 
-
 def publish_result_language_progressively(
     item,
     state_obj,
@@ -3398,6 +3583,7 @@ def publish_result_language_progressively(
     જેમ જેમ કોઈ ભાષા 200/200 પાસ થાય તેમ તેમ તરત જ એ જ એક પોસ્ટ (એક જ custom_slug) માં
     પબ્લિશ થાય છે. અગાઉ પબ્લિશ થયેલી ભાષાઓ અકબંધ રહે છે અને સ્વિચર ઓટોમેટિક અપડેટ થાય છે.
     """
+    style_id = get_post_style_id(item_id)
     source_url = item["link"]
     exchange = item.get("exchange", "BSE")
     c_short = verified_en.get("company_short_name") or screener_info.get("screener_company_name") or item["title"]
@@ -3434,6 +3620,7 @@ def publish_result_language_progressively(
             slug_id=slug_id,
             theme_index=theme_index,
             exchange=exchange,
+            style_id=style_id,
         )
 
     curr_lbl = shorten_period_label(verified_en.get("curr_period_label", "Sep 2026"))
@@ -3477,6 +3664,7 @@ def publish_result_language_progressively(
             scrip_code=scrip_code,
             exchange=exchange,
             available_langs=ready_langs,
+            style_id=style_id,
         )
         l_title = re.sub(r"[\r\n\t]+", " ", re.sub(r"<[^>]+>", "", html.unescape(str(pack.get("seo_title") or en_title)))).strip()[:120]
         lang_payloads[lc] = {
@@ -3543,7 +3731,6 @@ def publish_result_language_progressively(
 
     return True
 
-
 # ==========================================
 # 11. MAIN RUNNER (BSE + NSE FINANCIAL RESULTS ONLY)
 # ==========================================
@@ -3602,6 +3789,7 @@ def run():
         scrip_key = f"result_{scrip_code}" if scrip_code else ""
         file_key = extract_file_key(item["link"])
         item_id = make_item_id(comp_key, file_key, item)
+        style_id = get_post_style_id(item_id)
 
         run_dedup_token = scrip_key or comp_key or item_id
         if run_dedup_token in seen_in_run:
@@ -3689,7 +3877,7 @@ def run():
                         continue
 
                 status_en, verified_en = generate_and_verify_english_result_200(
-                    item_id, item["title"], effective_scrip, source_text, pdf_bytes, screener_info, pdf_text_len, exchange=exchange
+                    item_id, item["title"], effective_scrip, source_text, pdf_bytes, screener_info, pdf_text_len, exchange=exchange, style_id=style_id
                 )
                 if status_en != "ok" or not verified_en:
                     continue
@@ -3750,7 +3938,7 @@ def run():
                     break
 
                 try:
-                    nat_pack, gu_sum, gu_bal = generate_and_verify_native_result_200(verified_en, comp_name, lc, screener_info)
+                    nat_pack, gu_sum, gu_bal = generate_and_verify_native_result_200(verified_en, comp_name, lc, screener_info, style_id=style_id)
                 except DailyGeminiQuotaExhausted:
                     raise
                 except Exception as nat_exc:
