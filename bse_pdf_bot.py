@@ -2684,7 +2684,7 @@ def render_sebi_safe_result_outlook_box(analytics, pack, lang_code, comp_name_ra
     """ if (trig_li or risk_li) else ""
 
     return f"""
-    <div style="margin:22px 0; background:#ffffff; border:1.5px solid #cbd5e1; border-top:4px solid #0f172a; border-radius:10px; padding:16px 18px; box-shadow:0 2px 8px rgba(15,23,42,0.04);">
+    <div style="margin:22px 0; background:#ffffff; border:1.5px solid #cbd5e1; border-top:4px solid #b91c1c; border-radius:10px; padding:16px 18px; box-shadow:0 2px 8px rgba(15,23,42,0.04);">
       <div style="font-size:17px; font-weight:800; color:#0f172a; margin-bottom:12px;">{html.escape(box_title)}</div>
       <div style="display:grid; gap:8px; font-size:14px; color:#334155;">
         <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:9px 12px;">
@@ -2756,7 +2756,7 @@ def build_single_lang_result_html(
 
     def growth_color(growth_str):
         gs = str(growth_str).lower()
-        return "#b91c1c" if ("-" in gs or ("loss" in gs and "reduced" not in gs)) else "#0f766e"
+        return "#b91c1c" if ("-" in gs or ("loss" in gs and "reduced" not in gs)) else "#15803d"
 
     live_set = set(available_langs or ACTIVE_LANGS)
     pending_codes = [c for c in ACTIVE_LANGS if c not in live_set]
@@ -2783,7 +2783,7 @@ def build_single_lang_result_html(
             ensure_ascii=False,
         )
         pending_notice_html = f"""
-      <div id="mm-pending-{uid}" role="status" aria-live="polite" style="display:none; background:#fffbeb; border:1.5px solid #f59e0b; border-left:4px solid #d97706; color:#92400e; border-radius:8px; padding:12px 16px; margin:-8px 0 18px 0; font-size:14.5px; font-weight:700; text-align:center; line-height:1.6;"></div>
+      <div id="mm-pending-{uid}" role="status" aria-live="polite" style="display:none; background:#fef2f2; border:1.5px solid #fecaca; border-left:4px solid #b91c1c; color:#991b1b; border-radius:8px; padding:12px 16px; margin:-8px 0 18px 0; font-size:14.5px; font-weight:700; text-align:center; line-height:1.6;"></div>
       <script>
         (function(){{
           var m = {pending_map_json};
@@ -2798,94 +2798,110 @@ def build_single_lang_result_html(
 
     res_title = ui["res_card_title"].format(comp=comp_name_raw, qtr=str(data.get("quarter_label", "Quarterly")), ex=exchange, rtype=str(data.get("result_type", "Consolidated")))
     result_card = f"""
-    <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 24px; box-sizing: border-box;">
-      <h2 style="margin: 0 0 8px 0; font-size: 18px; color: #0f172a; border-left:4px solid #0f766e; padding-left:10px;">{html.escape(res_title)}</h2>
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; color: #64748b; font-size: 12.5px; margin-bottom: 10px;">
+    <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:15px; margin-bottom:24px; box-sizing:border-box;">
+      <h2 style="margin:0 0 8px 0; font-size:18px; font-weight:800; color:#0f172a; border-left:4px solid #b91c1c; padding-left:10px; line-height:1.35;">{html.escape(res_title)}</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; color:#64748b; font-size:12.5px; margin-bottom:12px;">
         <span>{res_date} | {html.escape(ui['price_lbl'])}: <strong style="color:#0f172a;">{price_disp}</strong></span>
         <span>{html.escape(ui['unit_lbl'])}</span>
       </div>
-      <table style="width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12.5px; text-align: right;">
-        <thead>
-          <tr style="border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; color: #0f172a; font-weight: 700; background: #f8fafc;">
-            <th style="text-align: left; padding: 8px 4px; width: 28%;">{html.escape(ui['th_res'][0])}</th>
-            <th style="padding: 8px 4px; width: 24%;">{curr_lbl}</th>
-            <th style="padding: 8px 4px; width: 24%;">{prev_lbl}</th>
-            <th style="padding: 8px 4px; width: 24%;">{html.escape(ui['th_res'][1])}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="text-align: left; padding: 9px 4px; color: #1e293b; font-weight: 700;">{html.escape(ui['row_rev'])}</td>
-            <td style="padding: 9px 4px; font-weight: 700; color: #0f172a;">₹{html.escape(str(rev.get('curr', '0')))}</td>
-            <td style="padding: 9px 4px; color: #64748b;">₹{html.escape(str(rev.get('prev', '0')))}</td>
-            <td style="padding: 9px 4px; font-weight: 700; color: {growth_color(rev.get('growth', ''))};">{html.escape(str(rev.get('growth', 'N/A')))}</td>
-          </tr>
-          <tr style="border-bottom: 1px solid #e2e8f0; background:#f8fafc;">
-            <td style="text-align: left; padding: 9px 4px; color: #1e293b; font-weight: 700;">{html.escape(ui['row_ebitda'])}</td>
-            <td style="padding: 9px 4px; font-weight: 700; color: #0f172a;">₹{html.escape(str(gp.get('curr', '0')))}</td>
-            <td style="padding: 9px 4px; color: #64748b;">₹{html.escape(str(gp.get('prev', '0')))}</td>
-            <td style="padding: 9px 4px; font-weight: 700; color: {growth_color(gp.get('growth', ''))};">{html.escape(str(gp.get('growth', 'N/A')))}</td>
-          </tr>
-          <tr>
-            <td style="text-align: left; padding: 9px 4px; color: #1e293b; font-weight: 700;">{html.escape(ui['row_pat'])}</td>
-            <td style="padding: 9px 4px; font-weight: 700; color: #0f172a;">₹{html.escape(str(np_d.get('curr', '0')))}</td>
-            <td style="padding: 9px 4px; color: #64748b;">₹{html.escape(str(np_d.get('prev', '0')))}</td>
-            <td style="padding: 9px 4px; font-weight: 700; color: {growth_color(np_d.get('growth', ''))};">{html.escape(str(np_d.get('growth', 'N/A')))}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="mm-table-wrap" style="width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid #cbd5e1; border-radius:8px; background:#ffffff;">
+        <table class="mm-data-table" style="width:100%; min-width:440px; border-collapse:collapse; font-size:13.5px; text-align:right; margin:0;">
+          <thead>
+            <tr style="background:#111827; border-bottom:2.5px solid #b91c1c; color:#ffffff; font-weight:700;">
+              <th style="text-align:left; padding:10px; border:1px solid #334155; white-space:nowrap;">{html.escape(ui['th_res'][0])}</th>
+              <th style="text-align:right; padding:10px; border:1px solid #334155; white-space:nowrap;">{curr_lbl}</th>
+              <th style="text-align:right; padding:10px; border:1px solid #334155; white-space:nowrap;">{prev_lbl}</th>
+              <th style="text-align:right; padding:10px; border:1px solid #334155; white-space:nowrap;">{html.escape(ui['th_res'][1])}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="background:#ffffff; border-bottom:1px solid #e2e8f0;">
+              <td style="text-align:left; padding:10px; border:1px solid #e2e8f0; color:#111827; font-weight:700; white-space:nowrap;">{html.escape(ui['row_rev'])}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; font-weight:700; color:#0f172a; white-space:nowrap;">₹{html.escape(str(rev.get('curr', '0')))}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; color:#475569; white-space:nowrap;">₹{html.escape(str(rev.get('prev', '0')))}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; font-weight:700; color:{growth_color(rev.get('growth', ''))}; white-space:nowrap;">{html.escape(str(rev.get('growth', 'N/A')))}</td>
+            </tr>
+            <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0;">
+              <td style="text-align:left; padding:10px; border:1px solid #e2e8f0; color:#111827; font-weight:700; white-space:nowrap;">{html.escape(ui['row_ebitda'])}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; font-weight:700; color:#0f172a; white-space:nowrap;">₹{html.escape(str(gp.get('curr', '0')))}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; color:#475569; white-space:nowrap;">₹{html.escape(str(gp.get('prev', '0')))}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; font-weight:700; color:{growth_color(gp.get('growth', ''))}; white-space:nowrap;">{html.escape(str(gp.get('growth', 'N/A')))}</td>
+            </tr>
+            <tr style="background:#ffffff;">
+              <td style="text-align:left; padding:10px; border:1px solid #e2e8f0; color:#111827; font-weight:700; white-space:nowrap;">{html.escape(ui['row_pat'])}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; font-weight:700; color:#0f172a; white-space:nowrap;">₹{html.escape(str(np_d.get('curr', '0')))}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; color:#475569; white-space:nowrap;">₹{html.escape(str(np_d.get('prev', '0')))}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; font-weight:700; color:{growth_color(np_d.get('growth', ''))}; white-space:nowrap;">{html.escape(str(np_d.get('growth', 'N/A')))}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
-    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 22px; text-align: center;">
-      <h3 style="margin: 0 0 12px 0; font-size: 16.5px; color: #0f172a;">{html.escape(ui['yoy_chart'].format(comp=comp_name_raw))}</h3>
-      <img src="{yoy_chart_url}" alt="{comp_name} Quarterly Results YoY Chart" width="750" height="420" loading="lazy" style="max-width: 100%; height: auto; border-radius: 8px;" />
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:16px; margin-bottom:22px; text-align:center;">
+      <h3 style="margin:0 0 12px 0; font-size:16.5px; color:#0f172a;">{html.escape(ui['yoy_chart'].format(comp=comp_name_raw))}</h3>
+      <img src="{yoy_chart_url}" alt="{comp_name} Quarterly Results YoY Chart" width="750" height="420" loading="lazy" style="max-width:100%; height:auto; border-radius:8px;" />
     </div>
-    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 22px; text-align: center;">
-      <h3 style="margin: 0 0 12px 0; font-size: 16.5px; color: #0f172a;">{html.escape(ui['qtr_chart'].format(comp=comp_name_raw))}</h3>
-      <img src="{quarter_chart_url}" alt="{comp_name} Multi-Quarter Profit Trend" width="750" height="420" loading="lazy" style="max-width: 100%; height: auto; border-radius: 8px;" />
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:16px; margin-bottom:22px; text-align:center;">
+      <h3 style="margin:0 0 12px 0; font-size:16.5px; color:#0f172a;">{html.escape(ui['qtr_chart'].format(comp=comp_name_raw))}</h3>
+      <img src="{quarter_chart_url}" alt="{comp_name} Multi-Quarter Profit Trend" width="750" height="420" loading="lazy" style="max-width:100%; height:auto; border-radius:8px;" />
     </div>
     """
 
     vc = ui["val_cells"]
     fundamentals_card = f"""
-    <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; margin-bottom: 24px; box-sizing: border-box;">
-      <h2 style="margin: 0 0 12px 0; font-size: 18px; color: #0f172a; border-left:4px solid #1d4ed8; padding-left:10px;">{html.escape(ui['val_title'].format(comp=comp_name_raw))}</h2>
-      <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
-        <tbody>
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 8px 5px; color: #64748b;">{html.escape(vc[0])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 700; color: #0f172a;">{price_disp}</td>
-            <td style="padding: 8px 5px; color: #64748b; border-left: 1px solid #e2e8f0;">{html.escape(vc[1])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{high_52w} / {low_52w}</td>
-          </tr>
-          <tr style="border-bottom: 1px solid #e2e8f0; background:#f8fafc;">
-            <td style="padding: 8px 5px; color: #64748b;">{html.escape(vc[2])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{dist_high}</td>
-            <td style="padding: 8px 5px; color: #64748b; border-left: 1px solid #e2e8f0;">{html.escape(vc[3])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f766e;">{dist_low}</td>
-          </tr>
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 8px 5px; color: #64748b;">{html.escape(vc[4])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{mkt_cap} ({cap_label})</td>
-            <td style="padding: 8px 5px; color: #64748b; border-left: 1px solid #e2e8f0;">{html.escape(vc[5])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{roe}</td>
-          </tr>
-          <tr style="border-bottom: 1px solid #e2e8f0; background:#f8fafc;">
-            <td style="padding: 8px 5px; color: #64748b;">{html.escape(vc[6])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{pe_ratio}</td>
-            <td style="padding: 8px 5px; color: #64748b; border-left: 1px solid #e2e8f0;">{html.escape(vc[7])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{ind_pe}</td>
-          </tr>
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 8px 5px; color: #64748b;">{html.escape(vc[8])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{eps}</td>
-            <td style="padding: 8px 5px; color: #64748b; border-left: 1px solid #e2e8f0;">{html.escape(vc[9])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{book_value} ({pb_ratio}x)</td>
-          </tr>
-          <tr style="background:#f8fafc;">
-            <td style="padding: 8px 5px; color: #64748b;">{html.escape(vc[10])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{de_ratio} ({total_debt})</td>
-            <td style="padding: 8px 5px; color: #64748b; border-left: 1px solid #e2e8f0;">{html.escape(vc[11])}</td><td style="padding: 8px 5px; text-align: right; font-weight: 600; color: #0f172a;">{div_yield} (₹{face_val})</td>
-          </tr>
-        </tbody>
-      </table>
-      <p style="margin: 11px 0 0 0; font-size: 14px; color: #334155; line-height:1.65;"><strong>{html.escape(ui['fund_lbl'])}:</strong> {fund_overview}</p>
+    <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:15px; margin-bottom:24px; box-sizing:border-box;">
+      <h2 style="margin:0 0 12px 0; font-size:18px; font-weight:800; color:#0f172a; border-left:4px solid #b91c1c; padding-left:10px; line-height:1.35;">{html.escape(ui['val_title'].format(comp=comp_name_raw))}</h2>
+      <div class="mm-table-wrap" style="width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid #cbd5e1; border-radius:8px; background:#ffffff;">
+        <table class="mm-data-table" style="width:100%; min-width:500px; border-collapse:collapse; font-size:13.5px; margin:0;">
+          <tbody>
+            <tr style="background:#ffffff;">
+              <td style="padding:10px; border:1px solid #e2e8f0; color:#475569; font-weight:600; white-space:nowrap;">{html.escape(vc[0])}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; text-align:right; font-weight:700; color:#0f172a; white-space:nowrap;">{price_disp}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; color:#475569; font-weight:600; white-space:nowrap;">{html.escape(vc[1])}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; text-align:right; font-weight:700; color:#0f172a; white-space:nowrap;">{high_52w} / {low_52w}</td>
+            </tr>
+            <tr style="background:#f8fafc;">
+              <td style="padding:10px; border:1px solid #e2e8f0; color:#475569; font-weight:600; white-space:nowrap;">{html.escape(vc[2])}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; text-align:right; font-weight:600; color:#0f172a; white-space:nowrap;">{dist_high}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; color:#475569; font-weight:600; white-space:nowrap;">{html.escape(vc[3])}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; text-align:right; font-weight:700; color:#15803d; white-space:nowrap;">{dist_low}</td>
+            </tr>
+            <tr style="background:#ffffff;">
+              <td style="padding:10px; border:1px solid #e2e8f0; color:#475569; font-weight:600; white-space:nowrap;">{html.escape(vc[4])}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; text-align:right; font-weight:600; color:#0f172a; white-space:nowrap;">{mkt_cap} ({cap_label})</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; color:#475569; font-weight:600; white-space:nowrap;">{html.escape(vc[5])}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; text-align:right; font-weight:600; color:#0f172a; white-space:nowrap;">{roe}</td>
+            </tr>
+            <tr style="background:#f8fafc;">
+              <td style="padding:10px; border:1px solid #e2e8f0; color:#475569; font-weight:600; white-space:nowrap;">{html.escape(vc[6])}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; text-align:right; font-weight:600; color:#0f172a; white-space:nowrap;">{pe_ratio}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; color:#475569; font-weight:600; white-space:nowrap;">{html.escape(vc[7])}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; text-align:right; font-weight:600; color:#0f172a; white-space:nowrap;">{ind_pe}</td>
+            </tr>
+            <tr style="background:#ffffff;">
+              <td style="padding:10px; border:1px solid #e2e8f0; color:#475569; font-weight:600; white-space:nowrap;">{html.escape(vc[8])}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; text-align:right; font-weight:600; color:#0f172a; white-space:nowrap;">{eps}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; color:#475569; font-weight:600; white-space:nowrap;">{html.escape(vc[9])}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; text-align:right; font-weight:600; color:#0f172a; white-space:nowrap;">{book_value} ({pb_ratio}x)</td>
+            </tr>
+            <tr style="background:#f8fafc;">
+              <td style="padding:10px; border:1px solid #e2e8f0; color:#475569; font-weight:600; white-space:nowrap;">{html.escape(vc[10])}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; text-align:right; font-weight:600; color:#0f172a; white-space:nowrap;">{de_ratio} ({total_debt})</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; color:#475569; font-weight:600; white-space:nowrap;">{html.escape(vc[11])}</td>
+              <td style="padding:10px; border:1px solid #e2e8f0; text-align:right; font-weight:600; color:#0f172a; white-space:nowrap;">{div_yield} (₹{face_val})</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin:12px 0 0 0; font-size:14px; color:#334155; line-height:1.65;"><strong>{html.escape(ui['fund_lbl'])}:</strong> {fund_overview}</p>
     </div>
     """
 
     high_li = "".join(f"<li style='margin-bottom:8px; color:#1e293b; line-height:1.7;'>{html.escape(str(k))}</li>" for k in (pack.get("highlights") or []) if k)
 
     sec_html = "".join(
-        f"<h2 style='font-size:19px; font-weight:800; color:#0f172a; margin:24px 0 10px 0; border-left:4px solid #1d4ed8; padding-left:10px; line-height:1.4;'>{html.escape(str(s.get('heading', '')))}</h2>"
+        f"<h2 style='font-size:19px; font-weight:800; color:#0f172a; margin:24px 0 10px 0; border-left:4px solid #b91c1c; padding-left:10px; line-height:1.4;'>{html.escape(str(s.get('heading', '')))}</h2>"
         f"{_paragraphs_html(s.get('body', ''))}"
         for s in (pack.get("sections") or []) if s.get("body")
     )
@@ -2919,22 +2935,22 @@ def build_single_lang_result_html(
         if rp_url.startswith("/"):
             rp_url = f"{SITE_BASE_URL}{rp_url}"
         if rp_url and rp_ttl:
-            related_li += f"<li style='margin-bottom:7px;'><a href='{html.escape(rp_url, quote=True)}' style='color:#1d4ed8; font-weight:600; text-decoration:none;'>{html.escape(rp_ttl)}</a></li>"
+            related_li += f"<li style='margin-bottom:7px;'><a href='{html.escape(rp_url, quote=True)}' class='mm-theme-link' style='color:#b91c1c; font-weight:700; text-decoration:none;'>{html.escape(rp_ttl)}</a></li>"
 
     internal_links_html = f"""
-    <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px 18px; margin: 22px 0; font-size: 14.5px; color: #0f172a;">
+    <div class="mm-also-read" style="background: #fffafa; border: 1px solid #fecaca; border-left:4px solid #b91c1c; border-radius: 8px; padding: 15px 18px; margin: 22px 0; font-size: 14.5px; color: #0f172a;">
       <strong>{html.escape(ui['also_read'])}</strong>
       <ul style="margin: 8px 0 0 0; padding-left: 20px; line-height: 1.75;">
         {related_li}
-        <li style="margin-bottom:6px;"><a href="{SITE_BASE_URL}/results" style="color:#0f766e; font-weight:700; text-decoration:none;">{html.escape(ui['res_dash'])}</a></li>
-        <li style="margin-bottom:6px;"><a href="{SITE_BASE_URL}/orders" style="color:#1d4ed8; font-weight:700; text-decoration:none;">{html.escape(ui['ord_dash'])}</a></li>
-        <li><a href="{SITE_BASE_URL}/tools" style="color:#1d4ed8; font-weight:600; text-decoration:none;">{html.escape(ui['calc_dash'])}</a></li>
+        <li style="margin-bottom:6px;"><a href="{SITE_BASE_URL}/results" class="mm-theme-link" style="color:#b91c1c; font-weight:700; text-decoration:none;">{html.escape(ui['res_dash'])}</a></li>
+        <li style="margin-bottom:6px;"><a href="{SITE_BASE_URL}/orders" class="mm-theme-link" style="color:#b91c1c; font-weight:700; text-decoration:none;">{html.escape(ui['ord_dash'])}</a></li>
+        <li><a href="{SITE_BASE_URL}/tools" class="mm-theme-link" style="color:#b91c1c; font-weight:700; text-decoration:none;">{html.escape(ui['calc_dash'])}</a></li>
       </ul>
     </div>
     """
 
     source_link_html = (
-        f'<p style="margin-top:14px; font-size:14px;"><strong>{html.escape(ui["ref_lbl"])}:</strong> <a href="{html.escape(source_url, quote=True)}" target="_blank" rel="nofollow noopener" style="color:#1d4ed8; font-weight:600; text-decoration:none;">{html.escape(ui["ref_link"].format(ex=exchange))}</a></p>'
+        f'<p style="margin-top:14px; font-size:14px;"><strong>{html.escape(ui["ref_lbl"])}:</strong> <a href="{html.escape(source_url, quote=True)}" target="_blank" rel="nofollow noopener" class="mm-theme-link" style="color:#b91c1c; font-weight:700; text-decoration:none;">{html.escape(ui["ref_link"].format(ex=exchange))}</a></p>'
         if source_url else ""
     )
 
@@ -2978,6 +2994,19 @@ def build_single_lang_result_html(
     {meta_comment}
     <script type="application/ld+json">{json.dumps(schema_bundle, ensure_ascii=False)}</script>
     <article id="mm-post-{uid}" style="font-family: {ui['font_css']}; max-width: 820px; margin: 0 auto; color: #1e293b; line-height: 1.85; box-sizing: border-box;">
+      <style>
+        #mm-post-{uid} .mm-table-wrap {{ width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; border: 1px solid #cbd5e1 !important; border-radius: 8px !important; background: #ffffff; }}
+        #mm-post-{uid} .mm-data-table {{ width: 100% !important; min-width: 440px; border-collapse: collapse !important; margin: 0 !important; font-size: 13.5px !important; line-height: 1.45 !important; }}
+        #mm-post-{uid} .mm-data-table th {{ background: #111827 !important; color: #ffffff !important; padding: 10px !important; border: 1px solid #334155 !important; font-weight: 700 !important; white-space: nowrap !important; }}
+        #mm-post-{uid} .mm-data-table td {{ padding: 10px !important; border: 1px solid #e2e8f0 !important; vertical-align: middle !important; }}
+        #mm-post-{uid} .mm-data-table tbody tr:nth-child(even) td {{ background: #f8fafc !important; }}
+        #mm-post-{uid} .mm-theme-link {{ color: #b91c1c !important; text-decoration: none; }}
+        #mm-post-{uid} .mm-theme-link:hover {{ color: #991b1b !important; text-decoration: underline !important; }}
+        #mm-post-{uid} ul, #mm-post-{uid} ol {{ padding-left: 26px !important; list-style-position: outside !important; }}
+        body.dark-mode #mm-post-{uid} .mm-data-table td {{ border-color: #253041 !important; color: #e5e7eb !important; background: #0f141c !important; }}
+        body.dark-mode #mm-post-{uid} .mm-data-table tbody tr:nth-child(even) td {{ background: #161d28 !important; }}
+        body.dark-mode #mm-post-{uid} .mm-theme-link {{ color: #f87171 !important; }}
+      </style>
       <figure style="margin: 0 0 18px 0; text-align: center;">
         <img src="{hero_placeholder}" alt="{esc_hl_attr}" title="{esc_hl_attr}" width="1280" height="720" loading="eager" fetchpriority="high" style="width: 100%; height: auto; border-radius: 12px; box-shadow: 0 4px 16px rgba(15,23,42,0.12);" />
         <figcaption style="font-size: 12.5px; color: #64748b; margin-top: 6px;">{comp_name} ({ex_code}) | {cap_label} | Market Munafa</figcaption>
@@ -2991,11 +3020,11 @@ def build_single_lang_result_html(
         {"".join(lang_links)}
       </nav>{pending_notice_html}
 
-      <p style="font-size: 16px; line-height: 1.85; color: #0f172a; background: #f8fafc; padding: 15px 18px; border-radius: 8px; border: 1px solid #e2e8f0; border-left: 4px solid #1d4ed8; margin-bottom: 18px;">
+      <p style="font-size: 16px; line-height: 1.85; color: #0f172a; background: #f8fafc; padding: 15px 18px; border-radius: 8px; border: 1px solid #e2e8f0; border-left:4px solid #b91c1c; margin-bottom: 18px;">
         <strong>{html.escape(ui['summary_lbl'])}:</strong> {html.escape(str(pack.get('lead', '')))}
       </p>
 
-      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #0f766e; border-radius: 8px; padding: 15px 18px; margin-bottom: 20px;">
+      <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left:4px solid #b91c1c; border-radius: 8px; padding: 15px 18px; margin-bottom: 20px;">
         <h2 style="margin: 0 0 10px 0; font-size: 18px; font-weight: 800; color: #0f172a;">{html.escape(ui['highlights_lbl'])}</h2>
         <ul style="margin: 0; padding-left: 20px; font-size: 15px;">{high_li}</ul>
       </div>
@@ -3006,7 +3035,7 @@ def build_single_lang_result_html(
       {sec_html}
 
       <div style="margin: 24px 0;">
-        <h2 style="font-size: 19px; font-weight: 800; color: #0f172a; margin-bottom: 12px; border-left:4px solid #0f766e; padding-left:10px;">{html.escape(ui['faq_prefix'])} ({comp_name})</h2>
+        <h2 style="font-size: 19px; font-weight: 800; color: #0f172a; margin-bottom: 12px; border-left:4px solid #b91c1c; padding-left:10px;">{html.escape(ui['faq_prefix'])} ({comp_name})</h2>
         {faq_cards}
       </div>
 
