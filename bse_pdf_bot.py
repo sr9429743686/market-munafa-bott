@@ -1530,10 +1530,12 @@ def run():
                 "debt_to_equity": screener_info.get("debt_to_equity", "-"),
                 "exchange": exchange,
                 "filing_url": item.get("link") or "",
-                "iso_date": now_ist.isoformat(timespec="seconds"),
+                "iso_date": get_ist_now().isoformat(timespec="seconds"),
+                "added_ts": time.time(),
             }
 
-            daily_state["results"].append(record)
+            # Insert at TOP so newest incoming results always appear first (#1) above earlier results
+            daily_state["results"].insert(new_results_added, record)
             save_daily_results_state(daily_state)
             mark_posted(item_id, final_comp_key, eff_scrip_key, file_key, item["title"], item.get("link") or "")
             existing_ids.add(res_id)
@@ -1561,8 +1563,7 @@ def run():
         log.info("✅ Today's Daily Results Digest (%d companies) is already up-to-date in all 5 languages.", len(all_today_results))
         return
 
-    # Sort biggest companies by Market Cap first for best reader experience
-    all_today_results.sort(key=lambda x: float(x.get("market_cap_num") or 0), reverse=True)
+    # Keep newest-arrived quarterly results strictly at the TOP (chronological newest-first order)
     uid_short = hashlib.md5(today_str.encode()).hexdigest()[:8]
     related_posts = [p for p in recent_posts if daily_slug not in str(p.get("url") or "")][:3]
 
