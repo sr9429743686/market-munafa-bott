@@ -1,9 +1,6 @@
 name: Market Munafa BSE/NSE Quarterly Results 5-Language Bot
 
 on:
-  schedule:
-    # દર 30 મિનિટે (સવારે 9:00 IST થી રાત્રે 11:00 IST, સોમવાર થી શનિવાર)
-    - cron: '*/30 3-17 * * 1-6'
   workflow_dispatch:
 
 permissions:
