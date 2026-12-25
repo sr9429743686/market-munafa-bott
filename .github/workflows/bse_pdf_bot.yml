@@ -44,6 +44,8 @@ jobs:
           GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -65,7 +67,7 @@ jobs:
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "MarketMunafa Bot"
-          for f in marketmunafa_seen.sqlite3 .gemini_quota_state.json .result_draft_cache.json .used_thumb_photos.json; do
+          for f in marketmunafa_seen.sqlite3 .gemini_quota_state.json .result_draft_cache.json .used_thumb_photos.json .screener_thumb_cache.json; do
             if [ -f "$f" ]; then
               git add "$f"
             fi
