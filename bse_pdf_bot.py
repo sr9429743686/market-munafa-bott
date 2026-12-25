@@ -18,7 +18,10 @@ warnings.filterwarnings("ignore")
 
 from curl_cffi import requests as c_requests
 import requests
-import PyPDF2
+try:
+    from pypdf import PdfReader as _PdfReader
+except ImportError:
+    from PyPDF2 import PdfReader as _PdfReader
 from bs4 import BeautifulSoup
 
 try:
@@ -72,6 +75,7 @@ MAX_PDF_PAGES = int(os.getenv("MAX_PDF_PAGES", "20"))
 MAX_TEXT_CHARS = int(os.getenv("MAX_TEXT_CHARS", "20000"))
 REQUEST_TIMEOUT = int(os.getenv("REQUEST_TIMEOUT", "35"))
 MAX_FIX_ROUNDS = 2
+RESULTS_LAYOUT_VERSION = 2  # Bump to trigger 1-time clean refresh of today's Results Digest
 
 POST_TO_WEBSITE = os.getenv("POST_TO_WEBSITE", "true").lower() == "true"
 SEND_TO_TELEGRAM = os.getenv("SEND_TO_TELEGRAM", "true").lower() == "true"
@@ -188,7 +192,7 @@ LANG_UI = {
         "also_read": "Market Munafa లో మరిన్ని వార్తలు",
         "res_dash": "లైవ్ త్రైమాసిక ఫలితాలు",
         "ord_dash": "కార్పొరేట్ ఆర్డర్ ట్రాకర్",
-        "live_dash": "లైవ్ మార్కెట్ స్క्रीనర్",
+        "live_dash": "లైవ్ మార్కెట్ స్క్రీనర్",
         "disclaimer_lbl": "గమనిక (Disclaimer)",
         "disclaimer_txt": "ఈ రోజువారీ నివేదిక అధికారిక BSE/NSE ఫైలింగ్స్ ఆధారంగా కేవలం సమాచారం కోసం మాత్రమే. ఇది పెట్టుబడి సలహా కాదు.",
     },
@@ -224,7 +228,7 @@ AUTO_CLEAN_PATTERNS = [
     (r"\bgoing forward,?\s*", ""),
     (r"\bbolsters\b", "adds to"),
     (r"\breinforces\b", "supports"),
-    (r"ત્રैમાસિક", "ક્વાર્ટરલી"),
+    (r"ત્રૈમાસિક", "ક્વાર્ટરલી"),
     (r"त्रैमासिक", "तिमाही"),
     (r"વધુમાં જણાવીએ તો,?\s*", ""),
     (r"નોંધનીય છે કે,?\s*", ""),
@@ -506,6 +510,37 @@ def get_daily_results_slug(now_ist=None):
     return f"today-quarterly-results-{dt.strftime('%d-%b-%Y').lower()}"
 
 
+def build_dynamic_results_digest_slug(results, now_ist=None):
+    """Builds a crisp SEO slug anchored to today's top/largest quarterly result company."""
+    dt = now_ist or get_ist_now()
+    date_part = dt.strftime("%d-%b-%Y").lower()
+    valid = [r for r in (results or []) if isinstance(r, dict) and r.get("company_name")]
+    if not valid:
+        return get_daily_results_slug(dt)
+    ranked = sorted(
+        valid,
+        key=lambda x: (float(x.get("market_cap_num") or 0), float((x.get("net_profit") or {}).get("curr_num") or 0)),
+        reverse=True,
+    )
+    def _co_slug(name):
+        s = re.sub(r"\b(?:private\s+limited|pvt\.?\s*ltd\.?|limited|ltd\.?|india)\b", " ", str(name or ""), flags=re.I)
+        toks = [w for w in re.sub(r"[^a-z0-9]+", " ", s.lower()).split() if len(w) >= 2]
+        return "-".join(toks[:2]).strip("-")
+    lead_s = _co_slug(ranked[0].get("company_name"))
+    if not lead_s:
+        return get_daily_results_slug(dt)
+    q_tag = re.sub(r"[^a-z0-9]+", "-", str(ranked[0].get("quarter_label") or "").lower()).strip("-")
+    q_part = q_tag if re.fullmatch(r"q[1-4]-fy\d{2}", q_tag) else "quarterly"
+    if len(ranked) >= 2:
+        sec_s = _co_slug(ranked[1].get("company_name"))
+        if sec_s and sec_s != lead_s:
+            cand2 = f"{lead_s}-{sec_s}-{q_part}-results-{date_part}"
+            if len(cand2) <= 68:
+                return cand2
+    cand = f"{lead_s}-{q_part}-results-{date_part}"
+    return re.sub(r"-{2,}", "-", cand).strip("-")[:68].rstrip("-")
+
+
 def load_daily_results_state():
     now_ist = get_ist_now()
     today_str = now_ist.strftime("%Y-%m-%d")
@@ -513,6 +548,8 @@ def load_daily_results_state():
     state = {
         "date": today_str,
         "slug": slug,
+        "prev_slugs": [],
+        "layout_ver": 1,
         "results": [],
         "published_langs": [],
         "last_published_count": 0,
@@ -529,7 +566,10 @@ def load_daily_results_state():
     for r in state["results"]:
         if isinstance(r, dict) and r.get("company_name"):
             r["short_company_name"] = clean_short_company_name(r.get("short_company_name") or r["company_name"])
-    state["slug"] = slug
+    if state["results"]:
+        state["slug"] = build_dynamic_results_digest_slug(state["results"], now_ist)
+    else:
+        state["slug"] = slug
     return state
 
 
@@ -896,7 +936,7 @@ def get_document_payload(item, scrip_code=""):
                     tmp.write(pdf_bytes)
                     tmp.flush()
                     with open(tmp.name, "rb") as f:
-                        for page in PyPDF2.PdfReader(f).pages[:MAX_PDF_PAGES]:
+                        for page in _PdfReader(f).pages[:MAX_PDF_PAGES]:
                             text_parts.append(page.extract_text() or "")
                 extracted_pdf_text = clean_text("\n".join(text_parts))[:MAX_TEXT_CHARS]
                 if extracted_pdf_text:
@@ -1144,7 +1184,7 @@ REQUIREMENTS:
    - `id`: exact `id` from input
    - `heading`: Crisp natural {lname} heading with company name & quarter (e.g. "Company — Q2 FY27 Results (PAT +34% YoY)")
    - `summary`: Crisp 2-3 sentence human-written "quick fact" paragraph explaining exact Revenue, Net Profit (PAT), YoY move, and debt/valuation standing.
-5. `faqs`: 3 short, factual {lname} FAQs covering today's standout result, total companies covered today, and official filing source.
+5. `faqs`: 3 short, factual {lname} FAQs naming TODAY'S SPECIFIC COMPANIES (e.g., "<Company Name> નો ચોખ્ખો નફો અને આવક કેટલી રહી?" — NEVER write generic bot questions like "આ માહિતી ક્યાંથી લેવામાં આવી છે?" or "What is the official filing source?").
 6. Keep all numbers in English digits (0-9). Keep company names and BSE/NSE/PAT/EBITDA/YoY/P/E acronyms in English.
 
 Return ONLY valid JSON:
@@ -1216,18 +1256,18 @@ def build_daily_results_html(lang_code, draft, results, now_ist, related_posts, 
         "publisher": {"@type": "Organization", "name": "Market Munafa", "url": SITE_BASE_URL, "logo": {"@type": "ImageObject", "url": SITE_LOGO_URL}},
     }, ensure_ascii=False)
 
-    faq_schema = json.dumps({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": re.sub(r"^(?:Q|પ્ર|प्र|கே|ప్ర)\s*[:：]\s*", "", str(f.get("q", "")).strip(), flags=re.I),
-                "acceptedAnswer": {"@type": "Answer", "text": str(f.get("a", "")).strip()},
-            }
-            for f in faqs if isinstance(f, dict) and f.get("q") and f.get("a")
-        ],
-    }, ensure_ascii=False)
+    valid_faq_entities = [
+        {
+            "@type": "Question",
+            "name": re.sub(r"^(?:Q|પ્ર|प्र|கே|ప్ర)\s*[:：]\s*", "", str(f.get("q", "")).strip(), flags=re.I),
+            "acceptedAnswer": {"@type": "Answer", "text": str(f.get("a", "")).strip()},
+        }
+        for f in faqs if isinstance(f, dict) and str(f.get("q") or "").strip() and str(f.get("a") or "").strip()
+    ]
+    faq_schema_tag = (
+        f'<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": valid_faq_entities}, ensure_ascii=False)}</script>'
+        if valid_faq_entities else ""
+    )
 
     lang_links = []
     for lc in ACTIVE_LANGS:
@@ -1252,12 +1292,14 @@ def build_daily_results_html(lang_code, draft, results, now_ist, related_posts, 
         heading = str(b.get("heading") or f"{r['short_company_name']} — {r['quarter_label']}").strip()
         summary_p = str(b.get("summary") or r.get("fact_summary") or "").strip()
 
+        rev_cls = "mm-neg-chg" if _g_col(rev["growth"]) == "#b91c1c" else "mm-pos-chg"
+        pat_cls = "mm-neg-chg" if _g_col(pat["growth"]) == "#b91c1c" else "mm-pos-chg"
         table_rows.append(
             f"<tr>"
             f"<td><strong>{idx}</strong></td>"
-            f"<td><a href='#{html.escape(r['id'])}' style='color:#0f172a; font-weight:700; text-decoration:none;'>{html.escape(r['short_company_name'])}</a></td>"
-            f"<td><strong>₹{html.escape(str(rev['curr']))} Cr</strong> <span style='color:{_g_col(rev['growth'])}; font-weight:700;'>({html.escape(str(rev['growth']))})</span></td>"
-            f"<td><strong>₹{html.escape(str(pat['curr']))} Cr</strong> <span style='color:{_g_col(pat['growth'])}; font-weight:700;'>({html.escape(str(pat['growth']))})</span></td>"
+            f"<td><a class='mm-tbl-link' href='#{html.escape(r['id'])}' style='color:#0f172a; font-weight:700; text-decoration:none;'>{html.escape(r['short_company_name'])}</a></td>"
+            f"<td><strong>₹{html.escape(str(rev['curr']))} Cr</strong> <span class='{rev_cls}' style='color:{_g_col(rev['growth'])}; font-weight:700;'>({html.escape(str(rev['growth']))})</span></td>"
+            f"<td><strong>₹{html.escape(str(pat['curr']))} Cr</strong> <span class='{pat_cls}' style='color:{_g_col(pat['growth'])}; font-weight:700;'>({html.escape(str(pat['growth']))})</span></td>"
             f"<td>{html.escape(r['quarter_label'])}</td>"
             f"</tr>"
         )
@@ -1271,9 +1313,9 @@ def build_daily_results_html(lang_code, draft, results, now_ist, related_posts, 
             (ui["lbl_de"], str(r.get("debt_to_equity") or "-")),
         ]
         meta_grid_cells = "".join(
-            f"<div style='background:#f8fafc; border:1px solid #e2e8f0; border-radius:7px; padding:8px 10px;'>"
-            f"<div style='font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:2px;'>{html.escape(lbl)}</div>"
-            f"<div style='font-size:13.5px; font-weight:700; color:#0f172a; line-height:1.35; word-break:break-word;'>{html.escape(val)}</div>"
+            f"<div class='mm-meta-cell' style='background:#f8fafc; border:1px solid #e2e8f0; border-radius:7px; padding:8px 10px;'>"
+            f"<div class='mm-meta-lbl' style='font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:2px;'>{html.escape(lbl)}</div>"
+            f"<div class='mm-meta-val' style='font-size:13.5px; font-weight:700; color:#0f172a; line-height:1.35; word-break:break-word;'>{html.escape(val)}</div>"
             f"</div>"
             for lbl, val in meta_items
         )
@@ -1287,9 +1329,9 @@ def build_daily_results_html(lang_code, draft, results, now_ist, related_posts, 
             )
 
         company_cards.append(f"""
-  <section id="{html.escape(r['id'])}" style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #b91c1c; border-radius:10px; padding:16px 18px; margin-bottom:16px; box-shadow:0 2px 6px rgba(15,23,42,0.03);">
-    <h2 style="margin:0 0 8px 0; padding:0; border:none !important; font-size:18.5px; color:#0f172a; line-height:1.38;">{idx}. {html.escape(heading)}</h2>
-    <p style="margin:0 0 12px 0; font-size:15px; color:#1e293b; line-height:1.75;">{html.escape(summary_p)}</p>
+  <section id="{html.escape(r['id'])}" class="mm-res-card" style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #b91c1c; border-radius:10px; padding:16px 18px; margin-bottom:16px; box-shadow:0 2px 6px rgba(15,23,42,0.03);">
+    <h2 class="mm-card-h" style="margin:0 0 8px 0; padding:0; border:none !important; font-size:18.5px; color:#0f172a; line-height:1.38;">{idx}. {html.escape(heading)}</h2>
+    <p class="mm-card-p" style="margin:0 0 12px 0; font-size:15px; color:#1e293b; line-height:1.75;">{html.escape(summary_p)}</p>
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:8px;">
       {meta_grid_cells}
     </div>
@@ -1302,15 +1344,18 @@ def build_daily_results_html(lang_code, draft, results, now_ist, related_posts, 
             continue
         q_clean = re.sub(r"^(?:Q|પ્ર|प्र|கே|ప్ర)\s*[:：]\s*", "", str(f["q"]), flags=re.I).strip()
         faq_cards_list.append(
-            f"<div style='background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:13px 15px; margin-bottom:10px;'>"
-            f"<h3 style='margin:0 0 6px 0; font-size:15.5px; font-weight:700; color:#0f172a;'>{html.escape(ui['q_prefix'])} {html.escape(q_clean)}</h3>"
-            f"<p style='margin:0; color:#334155; font-size:14.5px; line-height:1.7;'>{html.escape(str(f['a']))}</p></div>"
+            f"<div class='mm-faq-card' style='background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:13px 15px; margin-bottom:10px;'>"
+            f"<h3 class='mm-faq-q' style='margin:0 0 6px 0; font-size:15.5px; font-weight:700; color:#0f172a;'>{html.escape(ui['q_prefix'])} {html.escape(q_clean)}</h3>"
+            f"<p class='mm-faq-a' style='margin:0; color:#334155; font-size:14.5px; line-height:1.7;'>{html.escape(str(f['a']))}</p></div>"
         )
     faq_cards = "".join(faq_cards_list)
 
     rel_links = []
     for rp in (related_posts or [])[:3]:
-        rp_u, rp_t = str(rp.get("url") or "").strip(), str(rp.get("title") or "").strip()
+        rp_langs = rp.get("langs") if isinstance(rp.get("langs"), dict) else {}
+        rp_loc = rp_langs.get(lang_code) if isinstance(rp_langs.get(lang_code), dict) else {}
+        rp_u = str(rp_loc.get("url") or rp.get("url") or "").strip()
+        rp_t = str(rp_loc.get("title") or rp.get("title") or "").strip()
         if rp_u.startswith("/"):
             rp_u = f"{SITE_BASE_URL}{rp_u}"
         if rp_u and rp_t:
@@ -1319,8 +1364,28 @@ def build_daily_results_html(lang_code, draft, results, now_ist, related_posts, 
     esc_title = html.escape(title, quote=True)
     return f"""
 <script type="application/ld+json">{news_schema}</script>
-<script type="application/ld+json">{faq_schema}</script>
-<article id="mm-daily-results-{uid_short}-{lang_code}" style="font-family: {ui['font_css']}; line-height: 1.82; color: #1e293b;">
+{faq_schema_tag}
+<style>
+  body.dark-mode .mm-results-art {{ color:#e2e8f0 !important; }}
+  body.dark-mode .mm-results-art p, body.dark-mode .mm-results-art li {{ color:#cbd5e1 !important; }}
+  body.dark-mode .mm-results-art h2, body.dark-mode .mm-results-art h3, body.dark-mode .mm-results-art .mm-card-h, body.dark-mode .mm-results-art .mm-faq-q {{ color:#f8fafc !important; }}
+  body.dark-mode .mm-results-art .mm-langbar {{ background:#161d28 !important; border-color:#253041 !important; }}
+  body.dark-mode .mm-results-art .mm-langbar a {{ background:#0f141c !important; color:#e2e8f0 !important; border-color:#334155 !important; }}
+  body.dark-mode .mm-results-art .mm-langbar span[aria-current="page"] {{ background:#ef4444 !important; border-color:#ef4444 !important; color:#ffffff !important; }}
+  body.dark-mode .mm-results-art .mm-tbl-link, body.dark-mode .mm-results-art table a {{ color:#93c5fd !important; }}
+  body.dark-mode .mm-results-art .mm-pos-chg {{ color:#4ade80 !important; }}
+  body.dark-mode .mm-results-art .mm-neg-chg {{ color:#f87171 !important; }}
+  body.dark-mode .mm-results-art .mm-res-card {{ background:#161d28 !important; border-color:#253041 !important; border-left-color:#ef4444 !important; }}
+  body.dark-mode .mm-results-art .mm-res-card .mm-card-p {{ color:#cbd5e1 !important; }}
+  body.dark-mode .mm-results-art .mm-meta-cell {{ background:#0f141c !important; border-color:#253041 !important; }}
+  body.dark-mode .mm-results-art .mm-meta-lbl {{ color:#94a3b8 !important; }}
+  body.dark-mode .mm-results-art .mm-meta-val {{ color:#f8fafc !important; }}
+  body.dark-mode .mm-results-art .mm-faq-card, body.dark-mode .mm-results-art .mm-disclaimer {{ background:#161d28 !important; border-color:#253041 !important; color:#cbd5e1 !important; }}
+  body.dark-mode .mm-results-art .mm-also-read {{ background:#1b151a !important; border-color:#4c1d24 !important; border-left-color:#ef4444 !important; }}
+  body.dark-mode .mm-results-art .mm-also-read div {{ color:#f8fafc !important; }}
+  body.dark-mode .mm-results-art .mm-also-read a, body.dark-mode .mm-results-art .mm-res-card a {{ color:#f87171 !important; }}
+</style>
+<article id="mm-daily-results-{uid_short}-{lang_code}" class="mm-results-art" style="font-family: {ui['font_css']}; line-height: 1.82; color: #1e293b;">
   <figure style="text-align:center; margin:0 0 16px 0;">
     <img src="{hero_ph}" alt="{esc_title}" title="{esc_title}" width="1280" height="720" loading="eager" fetchpriority="high" style="width:100%; max-width:820px; height:auto; border-radius:12px; box-shadow:0 4px 16px rgba(15,23,42,0.10);" />
     <figcaption style="font-size:12.5px; color:#64748b; margin-top:6px;">{esc_title} | Market Munafa</figcaption>
@@ -1351,11 +1416,8 @@ def build_daily_results_html(lang_code, draft, results, now_ist, related_posts, 
   </div>
   <h2 style="color:#0f172a; font-size:20px; margin:26px 0 14px 0; border-left:4px solid #b91c1c; padding-left:10px;">{html.escape(ui['briefs_title'])}</h2>
   {"".join(company_cards)}
-  <div style="margin:26px 0 18px 0;">
-    <h2 style="color:#0f172a; font-size:20px; margin:0 0 12px 0; border-left:4px solid #b91c1c; padding-left:10px;">{html.escape(ui['faq_title'])}</h2>
-    {faq_cards}
-  </div>
-  <div style="margin-top:24px; padding:16px 18px; background:#fffafa; border:1px solid #fecaca; border-left:4px solid #b91c1c; border-radius:8px;">
+  {f'<div style="margin:26px 0 18px 0;"><h2 style="color:#0f172a; font-size:20px; margin:0 0 12px 0; border-left:4px solid #b91c1c; padding-left:10px;">{html.escape(ui["faq_title"])}</h2>{faq_cards}</div>' if faq_cards else ''}
+  <div class="mm-also-read" style="margin-top:24px; padding:16px 18px; background:#fffafa; border:1px solid #fecaca; border-left:4px solid #b91c1c; border-radius:8px;">
     <div style="font-size:16px; font-weight:800; color:#0f172a; margin-bottom:10px;">{html.escape(ui['also_read'])}</div>
     <ul style="margin:0; padding-left:20px; line-height:1.75;">
       {"".join(rel_links)}
@@ -1365,7 +1427,7 @@ def build_daily_results_html(lang_code, draft, results, now_ist, related_posts, 
     </ul>
   </div>
   <hr style="margin:22px 0; border:0; border-top:1px solid #e2e8f0;" />
-  <div style="background:#f8fafc; padding:13px 16px; border-radius:8px; border:1px solid #e2e8f0; font-size:13px; color:#475569;">
+  <div class="mm-disclaimer" style="background:#f8fafc; padding:13px 16px; border-radius:8px; border:1px solid #e2e8f0; font-size:13px; color:#475569;">
     <strong>{html.escape(ui['disclaimer_lbl'])}:</strong> {html.escape(ui['disclaimer_txt'])}
   </div>
 </article>
@@ -1554,18 +1616,35 @@ def run():
         log.info("ℹ️ No verified quarterly results found yet for %s.", date_display)
         return
 
+    old_slug_today = str(daily_state.get("slug") or "").strip()
+    daily_slug = build_dynamic_results_digest_slug(all_today_results, now_ist)
+    slug_changed = bool(old_slug_today and old_slug_today != daily_slug)
+    if slug_changed:
+        prev_slugs = list(daily_state.get("prev_slugs") or [])
+        if old_slug_today not in prev_slugs:
+            prev_slugs.append(old_slug_today)
+        daily_state["prev_slugs"] = prev_slugs[-6:]
+        daily_state["slug"] = daily_slug
+        log.info("🔄 Dynamic Results Slug updated -> /%s (previous: /%s)", daily_slug, old_slug_today)
+
     needs_publish = (
         new_results_added > 0
+        or slug_changed
+        or int(daily_state.get("layout_ver") or 1) < RESULTS_LAYOUT_VERSION
         or len(all_today_results) != int(daily_state.get("last_published_count") or 0)
         or not all(lc in (daily_state.get("published_langs") or []) for lc in ACTIVE_LANGS)
     )
     if not needs_publish:
-        log.info("✅ Today's Daily Results Digest (%d companies) is already up-to-date in all 5 languages.", len(all_today_results))
+        log.info("✅ Today's Daily Results Digest (%d companies | /%s) is already up-to-date in all 5 languages.", len(all_today_results), daily_slug)
         return
 
     # Keep newest-arrived quarterly results strictly at the TOP (chronological newest-first order)
     uid_short = hashlib.md5(today_str.encode()).hexdigest()[:8]
-    related_posts = [p for p in recent_posts if daily_slug not in str(p.get("url") or "")][:3]
+    skip_slugs = set([daily_slug, get_daily_results_slug(now_ist)] + list(daily_state.get("prev_slugs") or []))
+    related_posts = [
+        p for p in recent_posts
+        if not any(sk and sk in str(p.get("url") or "") for sk in skip_slugs)
+    ][:3]
 
     log.info("✍️ Building 100%% Human-Written Daily Results Digest for %d companies across %d languages...", len(all_today_results), len(ACTIVE_LANGS))
     lang_payloads = {}
@@ -1603,6 +1682,8 @@ def run():
     )
 
     all_urls = pub_res.get("urls") or {"en": pub_res.get("url", "")}
+    daily_state["slug"] = daily_slug
+    daily_state["layout_ver"] = RESULTS_LAYOUT_VERSION
     daily_state["last_published_count"] = len(all_today_results)
     daily_state["published_langs"] = list(ACTIVE_LANGS)
     daily_state["thumb_url"] = pub_res.get("thumbnail") or daily_state.get("thumb_url", "")
