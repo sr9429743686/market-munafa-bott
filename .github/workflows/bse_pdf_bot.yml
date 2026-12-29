@@ -1,4 +1,4 @@
-name: Market Munafa BSE/NSE Quarterly Results 5-Language Bot
+name: Market Munafa BSE/NSE Quarterly Results Bot (EN + HI)
 
 on:
   workflow_dispatch:
@@ -18,6 +18,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -27,7 +29,7 @@ jobs:
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install requests curl_cffi PyPDF2 beautifulsoup4 numpy pillow google-genai openai
+          pip install requests curl_cffi pypdf PyPDF2 beautifulsoup4 numpy pillow google-genai openai
 
       - name: Run BSE/NSE Quarterly Results Bot
         env:
@@ -35,7 +37,7 @@ jobs:
           WEB_REPO: "sr9429743686/marketmunafa-web"
           WEB_BRANCH: "main"
           WEB_GH_TOKEN: ${{ secrets.WEB_GH_TOKEN }}
-          PUBLISH_LANGS: "en,gu,hi,ta,te"
+          PUBLISH_LANGS: "en,hi"
           CLEAN_POST_URLS: "1"
           MAX_POSTS_PER_RUN: "4"
           MIN_MARKET_CAP_CR: "500.0"
@@ -65,13 +67,17 @@ jobs:
       - name: Save History, Quota & Result Draft Cache
         if: always()
         run: |
-          git config --local user.email "action@github.com"
           git config --local user.name "MarketMunafa Bot"
+          git config --local user.email "action@github.com"
           for f in marketmunafa_seen.sqlite3 .gemini_quota_state.json .result_draft_cache.json .used_thumb_photos.json .screener_thumb_cache.json; do
             if [ -f "$f" ]; then
               git add "$f"
             fi
           done
-          git diff --cached --quiet || git commit -m "Update results history, quota, draft & thumb cache"
-          git pull --rebase || true
-          git push || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update results history, quota, draft & thumb cache [skip ci]"
+            git pull --rebase -X theirs origin main || { git rebase --abort 2>/dev/null || true; }
+            git push origin HEAD:main || true
+          else
+            echo "ℹ️ No state changes to commit."
+          fi
